@@ -1,0 +1,46 @@
+# One-off: generates the official Laravel 13 skeleton and composer.lock.
+# It does nothing once apps/api/composer.lock exists.
+name: Bootstrap API
+
+on:
+  push:
+    branches: [stage-0]
+    paths: [.github/workflows/bootstrap-api.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, intl, mbstring, pdo_pgsql, redis, zip
+          tools: composer:v2
+      - name: Generate Laravel skeleton and lock file
+        run: |
+          set -euo pipefail
+          if [ -f apps/api/composer.lock ]; then echo "Already bootstrapped"; exit 0; fi
+          composer create-project 'laravel/laravel:^13.0' /tmp/laravel --no-interaction
+          cd /tmp/laravel
+          composer remove --dev phpunit/phpunit --no-interaction || true
+          composer config allow-plugins.pestphp/pest-plugin true
+          composer require laravel/sanctum league/flysystem-aws-s3-v3 --no-interaction
+          composer require --dev pestphp/pest pestphp/pest-plugin-laravel larastan/larastan laravel/pint --with-all-dependencies --no-interaction
+          php artisan vendor:publish --tag=sanctum-config
+          cd "$GITHUB_WORKSPACE"
+          rsync -a --ignore-existing \
+            --exclude vendor --exclude node_modules --exclude .env --exclude '*.sqlite' \
+            --exclude package.json --exclude vite.config.js --exclude resources/js --exclude resources/css \
+            --exclude .github --exclude .git \
+            /tmp/laravel/ apps/api/
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/api
+          git diff --cached --quiet || git commit -m "chore(api): add Laravel 13 skeleton and lock file"
+          git push
