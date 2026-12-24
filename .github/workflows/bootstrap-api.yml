@@ -14,7 +14,7 @@ jobs:
   bootstrap:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -32,6 +32,7 @@ jobs:
           composer require --dev pestphp/pest pestphp/pest-plugin-laravel larastan/larastan laravel/pint --with-all-dependencies --no-interaction
           php artisan vendor:publish --tag=sanctum-config
           cd "$GITHUB_WORKSPACE"
+          mkdir -p apps/api
           rsync -a --ignore-existing \
             --exclude vendor --exclude node_modules --exclude .env --exclude '*.sqlite' \
             --exclude package.json --exclude vite.config.js --exclude resources/js --exclude resources/css \
