@@ -32,6 +32,9 @@ return [
     |
     */
 
+    // Rate limits must keep working when Redis is down, so that health can report it.
+    'limiter' => env('CACHE_LIMITER', 'file'),
+
     'stores' => [
 
         'array' => [

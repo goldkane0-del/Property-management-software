@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'pgsql'),
 
     /*
     |--------------------------------------------------------------------------
@@ -84,17 +84,44 @@ return [
             ]) : [],
         ],
 
+        // The application: restricted role, through PgBouncer in transaction mode. No charset or
+        // search_path here, because those would send session-level SET statements through the pool.
         'pgsql' => [
             'driver' => 'pgsql',
-            'url' => env('DB_URL'),
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '5432'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
-            'password' => env('DB_PASSWORD', ''),
-            'charset' => env('DB_CHARSET', 'utf8'),
+            'host' => env('DB_HOST'),
+            'port' => env('DB_PORT', '6432'),
+            'database' => env('DB_DATABASE'),
+            'username' => env('DB_USERNAME'),
+            'password' => env('DB_PASSWORD'),
             'prefix' => '',
-            'prefix_indexes' => true,
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'options' => [PDO::ATTR_TIMEOUT => 3],
+        ],
+
+        // Owns the schema. Connects directly; used only by migrations and checks.
+        'migrator' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_DIRECT_HOST'),
+            'port' => env('DB_DIRECT_PORT', '5432'),
+            'database' => env('DB_DATABASE'),
+            'username' => env('DB_MIGRATOR_USERNAME'),
+            'password' => env('DB_MIGRATOR_PASSWORD'),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
+
+        // Bypasses row security. Reserved for audited platform administration.
+        'platform' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_DIRECT_HOST'),
+            'port' => env('DB_DIRECT_PORT', '5432'),
+            'database' => env('DB_DATABASE'),
+            'username' => env('DB_PLATFORM_USERNAME'),
+            'password' => env('DB_PLATFORM_PASSWORD'),
+            'charset' => 'utf8',
+            'prefix' => '',
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
