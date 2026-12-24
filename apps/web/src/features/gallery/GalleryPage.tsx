@@ -33,7 +33,11 @@ export function GalleryPage() {
         className="space-y-3"
         onSubmit={form.handleSubmit(({ name }) => toast(`Valid: ${name}`))}
       >
-        <TextField label="Name" error={form.formState.errors.name?.message} {...form.register('name')} />
+        <TextField
+          label="Name"
+          error={form.formState.errors.name?.message}
+          {...form.register('name')}
+        />
         <Button type="submit">Check form</Button>
       </form>
       <DataTable
