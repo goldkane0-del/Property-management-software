@@ -130,7 +130,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 26
-          cache: pnpm
+          package-manager-cache: false
       - run: pnpm audit --audit-level=high
       - name: Secret scan of the full history
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact --verbose
