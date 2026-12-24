@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Models\Membership;
+use App\Models\Organisation;
+use App\Models\Role;
+use App\Support\Access\AccessControl;
+use App\Support\Access\Permissions;
+use App\Support\Audit\Audit;
+use App\Support\Database\TenantContext;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+final class StaffController
+{
+    public function __construct(
+        private readonly TenantContext $context,
+        private readonly AccessControl $access,
+        private readonly Audit $audit,
+    ) {}
+
+    public function index(): JsonResponse
+    {
+        $page = DB::table('memberships as m')
+            ->join('users as u', 'u.id', '=', 'm.user_id')
+            ->where('m.organisation_id', $this->context->organisationId())
+            ->orderBy('u.name')
+            ->paginate(25, ['m.id', 'u.name', 'u.email', 'm.status']);
+
+        $page->through(fn (object $row) => (array) $row + ['roles' => $this->access->rolesOf($row->id)]);
+
+        return response()->json($page);
+    }
+
+    public function roles(): JsonResponse
+    {
+        return response()->json(['data' => Role::query()->orderBy('name')->get(['key', 'name'])]);
+    }
+
+    public function setRoles(Request $request, string $id): JsonResponse
+    {
+        $data = $request->validate([
+            'roles' => ['required', 'array', 'min:1'],
+            'roles.*' => ['string', 'distinct', Rule::in(array_keys(Permissions::ROLES))],
+        ]);
+        /** @var list<string> $roles */
+        $roles = array_values($data['roles']);
+
+        $membership = $this->lockedMember($id);
+        $before = $this->access->rolesOf($membership->id);
+        $this->guardOwnership($request, $before, $roles);
+        $this->access->setRoles($membership, $roles);
+        $this->requireAnOwner();
+        $this->record($request, 'staff.roles_changed', $membership, ['roles' => $before], ['roles' => $roles]);
+
+        return response()->json(['data' => ['id' => $membership->id, 'roles' => $this->access->rolesOf($membership->id)]]);
+    }
+
+    public function setStatus(Request $request, string $id): JsonResponse
+    {
+        $data = $request->validate(['status' => ['required', Rule::in(['active', 'suspended'])]]);
+
+        $membership = $this->lockedMember($id);
+        $roles = $this->access->rolesOf($membership->id);
+        $this->guardOwnership($request, $roles, []);
+        $before = ['status' => $membership->status];
+        $membership->update($data);
+        $this->requireAnOwner();
+        $this->record($request, 'staff.status_changed', $membership, $before, $data);
+
+        return response()->json(['data' => ['id' => $membership->id, 'status' => $membership->status]]);
+    }
+
+    public function activity(): JsonResponse
+    {
+        return response()->json(
+            DB::table('audit_logs')
+                ->where('organisation_id', $this->context->organisationId())
+                ->orderByDesc('created_at')->orderByDesc('id')
+                ->paginate(25, ['id', 'user_id', 'action', 'subject_type', 'subject_id', 'before', 'after', 'created_at']),
+        );
+    }
+
+    /** Changes to ownership are serialised, so two requests cannot remove the last two owners. */
+    private function lockedMember(string $id): Membership
+    {
+        Organisation::query()->lockForUpdate()->findOrFail($this->context->organisationId());
+
+        return Membership::query()->findOrFail($id);
+    }
+
+    /**
+     * Only an owner may grant ownership or change an owner.
+     *
+     * @param  list<string>  $current
+     * @param  list<string>  $next
+     */
+    private function guardOwnership(Request $request, array $current, array $next): void
+    {
+        /** @var Membership $actor */
+        $actor = $request->attributes->get('membership');
+
+        if (in_array(Permissions::OWNER_ROLE, [...$current, ...$next], true)) {
+            abort_unless(in_array(Permissions::OWNER_ROLE, $this->access->rolesOf($actor->id), true), 403);
+        }
+    }
+
+    private function requireAnOwner(): void
+    {
+        // A conflict response rolls the whole request back.
+        abort_if($this->access->activeOwnerCount() === 0, 409);
+    }
+
+    /**
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     */
+    private function record(Request $request, string $action, Membership $member, array $before, array $after): void
+    {
+        $this->audit->record((string) $request->user()?->getAuthIdentifier(), $action, 'membership', $member->id, $before, $after);
+    }
+}
