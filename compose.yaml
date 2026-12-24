@@ -1,0 +1,182 @@
+# Local development and CI only. Not a production deployment.
+name: pms
+
+x-api: &api
+  build:
+    context: infra/docker
+    dockerfile: api.Dockerfile
+  image: pms-api:dev
+  volumes:
+    - ./apps/api:/app
+    - api-vendor:/app/vendor
+
+# The running application holds only the restricted database role.
+x-app-env: &app-env
+  APP_NAME: PMS
+  APP_ENV: ${APP_ENV:-local}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_KEY: ${APP_KEY:?run make setup}
+  LOG_CHANNEL: stderr
+  LOG_STDERR_FORMATTER: Monolog\Formatter\JsonFormatter
+  DB_CONNECTION: pgsql
+  DB_HOST: pgbouncer
+  DB_PORT: "6432"
+  DB_DATABASE: pms
+  DB_USERNAME: pms_app
+  DB_PASSWORD: ${DB_PASSWORD:?}
+  REDIS_HOST: redis
+  REDIS_PREFIX: pms-
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  SESSION_DRIVER: redis
+  MAIL_MAILER: smtp
+  MAIL_HOST: mail
+  MAIL_PORT: "1025"
+  FILESYSTEM_DISK: s3
+  AWS_ENDPOINT: http://storage:8333
+  AWS_USE_PATH_STYLE_ENDPOINT: "true"
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_BUCKET: ${AWS_BUCKET:?}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?}
+
+# Schema owner and platform credentials, for one-off containers only.
+x-admin-env: &admin-env
+  <<: *app-env
+  DB_DIRECT_HOST: postgres
+  DB_DIRECT_PORT: "5432"
+  DB_MIGRATOR_USERNAME: pms_migrator
+  DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?}
+  DB_PLATFORM_USERNAME: pms_platform
+  DB_PLATFORM_PASSWORD: ${DB_PLATFORM_PASSWORD:?}
+
+services:
+  postgres:
+    image: postgres:18-trixie
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?}
+      DB_PLATFORM_PASSWORD: ${DB_PLATFORM_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      # TCP only: the temporary server used during initialisation listens on the socket alone.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      retries: 40
+
+  pgbouncer:
+    build: infra/pgbouncer
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6432"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  storage:
+    image: chrislusf/seaweedfs:latest
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /tmp/s3.json <<JSON
+        {"identities":[{"name":"local","credentials":[{"accessKey":"$$AWS_ACCESS_KEY_ID","secretKey":"$$AWS_SECRET_ACCESS_KEY"}],"actions":["Admin","Read","Write","List","Tagging"]}]}
+        JSON
+        exec weed server -dir=/data -ip.bind=0.0.0.0 -volume.max=50 -master.volumeSizeLimitMB=512 -s3 -s3.config=/tmp/s3.json
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?}
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8333"]
+      interval: 3s
+      retries: 40
+
+  mail:
+    image: axllent/mailpit:v1
+    ports: ["127.0.0.1:8025:8025"]
+
+  setup:
+    <<: *api
+    environment: *admin-env
+    command:
+      - sh
+      - -ec
+      - |
+        composer install --no-interaction --prefer-dist
+        php artisan system:check-config
+        php artisan migrate --database=migrator --force
+        php artisan storage:ensure-bucket
+    depends_on:
+      pgbouncer: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      storage: { condition: service_healthy }
+
+  api:
+    <<: *api
+    environment:
+      <<: *app-env
+      PHP_CLI_SERVER_WORKERS: "4"
+    # --no-reload is required for multiple workers. This is a development server.
+    command: ["sh", "-ec", "php artisan system:check-config && exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8000) ? 0 : 1);"]
+      interval: 3s
+      retries: 20
+
+  worker:
+    <<: *api
+    environment: *app-env
+    command: ["sh", "-ec", "php artisan system:check-config && exec php artisan queue:work redis --tries=3 --max-time=3600"]
+    restart: unless-stopped
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  scheduler:
+    <<: *api
+    environment: *app-env
+    command: ["sh", "-ec", "php artisan system:check-config && exec php artisan schedule:work"]
+    restart: unless-stopped
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  # Tests and administrative commands: make test, make check.
+  tools:
+    <<: *api
+    profiles: ["tools"]
+    environment: *admin-env
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    volumes:
+      - ./apps/web/src:/repo/apps/web/src
+      - ./apps/web/index.html:/repo/apps/web/index.html
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  storage-data:
+  api-vendor:
