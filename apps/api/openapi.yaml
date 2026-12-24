@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info:
+  title: Property Management System API
+  version: 0.1.0
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Status of the services the system depends on
+      security: []
+      responses:
+        "200":
+          description: Every dependency passed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: At least one dependency failed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "429":
+          description: Too many requests
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+components:
+  schemas:
+    CheckResult:
+      type: string
+      enum: [ok, fail]
+    Health:
+      type: object
+      required: [status, checks, checked_at]
+      properties:
+        status: { $ref: "#/components/schemas/CheckResult" }
+        checked_at: { type: string, format: date-time }
+        checks:
+          type: object
+          required: [database, redis, queue, scheduler, storage]
+          properties:
+            database: { $ref: "#/components/schemas/CheckResult" }
+            redis: { $ref: "#/components/schemas/CheckResult" }
+            queue: { $ref: "#/components/schemas/CheckResult" }
+            scheduler: { $ref: "#/components/schemas/CheckResult" }
+            storage: { $ref: "#/components/schemas/CheckResult" }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        request_id: { type: string }
+        errors:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }

@@ -1,0 +1,12 @@
+{
+  "name": "@pms/api-types",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "types": "./src/schema.d.ts",
+  "exports": { ".": { "types": "./src/schema.d.ts" } },
+  "scripts": {
+    "generate": "openapi-typescript ../../apps/api/openapi.yaml -o src/schema.d.ts"
+  },
+  "devDependencies": { "openapi-typescript": "7.13.0", "typescript": "~6.0.0" }
+}
