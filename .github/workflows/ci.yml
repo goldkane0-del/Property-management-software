@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 26
@@ -84,7 +84,7 @@ jobs:
             sleep 5
           done
           curl -s http://127.0.0.1:8000/api/v1/health; exit 1
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 26
@@ -94,7 +94,11 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm --filter @pms/web exec playwright install --with-deps chromium
           pnpm --filter @pms/web e2e
-      - name: Stopping a service shows it as failed
+      - uses: actions/upload-artifact@v5
+        with:
+          name: screenshots
+          path: apps/web/screenshots
+      - name: Stopping a service shows it as failed and recovers
         run: |
           # The health endpoint allows 30 requests a minute; wait for a clean window.
           sleep 60
@@ -104,7 +108,12 @@ jobs:
             echo "$1 stopped: $body"
             echo "$body" | jq -e ".status == \"fail\" and .checks.$2 == \"fail\""
             docker compose start "$1"
-            sleep 8
+            # Recovery matters too: every check must pass again before the next outage.
+            for i in $(seq 1 30); do
+              sleep 6
+              curl -sf --max-time 40 http://127.0.0.1:8000/api/v1/health > /dev/null && return 0
+            done
+            echo "$1 did not recover"; curl -s http://127.0.0.1:8000/api/v1/health; return 1
           }
           expect_fail redis redis
           expect_fail storage storage
@@ -126,7 +135,7 @@ jobs:
           tools: composer:v2
       - run: composer audit --locked
         working-directory: apps/api
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 26
