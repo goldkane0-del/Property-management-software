@@ -1,5 +1,31 @@
-# Property Management Software
+# Property Management System
 
-Global, multi-tenant property management SaaS (Laravel + React + PostgreSQL).
+A multi-tenant property management SaaS. **Current stage: 0 (foundation).** There are no business
+features yet: no accounts, properties, leases or payments.
 
-Status: Stage 0 (project foundation) is in progress on the `stage-0` branch.
+## Quick start
+
+Needs Docker with Compose v2, `make` and `openssl`. On Windows, use WSL.
+
+```sh
+cp .env.example .env
+make setup
+```
+
+| Address | What it is |
+| --- | --- |
+| http://localhost:5173 | Web app (system status) |
+| http://localhost:5173/gallery | Component gallery (development builds only) |
+| http://localhost:8000/api/v1/health | Health check |
+| http://localhost:8025 | Captured email |
+
+The queue worker and scheduler report in once a minute, so both can show "Failed" for up to a minute
+or two after the first start.
+
+## Documentation
+
+- [Setup](docs/setup.md)
+- [Testing](docs/testing.md)
+- [Decisions](docs/decisions/)
+- [Stage 0 summary and known limits](docs/stage-0-summary.md)
+- [Contributing](CONTRIBUTING.md)

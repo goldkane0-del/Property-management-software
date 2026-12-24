@@ -50,8 +50,14 @@ test('navigation is reachable from the keyboard', async ({ page }, testInfo) => 
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Component gallery' })).toBeVisible();
 
-  await page.screenshot({ path: `screenshots/gallery-${testInfo.project.name}.png`, fullPage: true });
+  await page.screenshot({
+    path: `screenshots/gallery-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
   await page.goto('/');
   await expect(page.getByTestId('check-database')).toHaveText('Working');
-  await page.screenshot({ path: `screenshots/status-${testInfo.project.name}.png`, fullPage: true });
+  await page.screenshot({
+    path: `screenshots/status-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
 });
