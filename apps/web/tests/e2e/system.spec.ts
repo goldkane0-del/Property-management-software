@@ -81,6 +81,8 @@ test('register, set up, invite, join and reset a password', async ({ page, brows
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await page.getByRole('link', { name: 'Register a company' }).click();
+  // Wait for the new page, so the next fill cannot land in the old form.
+  await expect(page.getByRole('heading', { name: 'Create your company account' })).toBeVisible();
   await page.getByLabel('Company name').fill('Harbour Homes');
   await page.getByLabel('Your name').fill('Ada Owner');
   await page.getByLabel('Email').fill(owner);
@@ -121,6 +123,8 @@ test('register, set up, invite, join and reset a password', async ({ page, brows
   await openMenu(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  // Wait for the new page, so the next fill cannot land in the old form.
+  await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible();
   await page.getByLabel('Email').fill(owner);
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByText('reset link is on its way')).toBeVisible();
@@ -130,6 +134,8 @@ test('register, set up, invite, join and reset a password', async ({ page, brows
   await page.getByRole('button', { name: 'Save password' }).click();
   await expect(page.getByText('Password saved')).toBeVisible();
   await page.getByRole('link', { name: 'Sign in' }).click();
+  // Wait for the new page, so the next fill cannot land in the old form.
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await page.getByLabel('Email').fill(owner);
   await page.getByLabel('Password').fill('a brand new password');
   await page.getByRole('button', { name: 'Sign in' }).click();
