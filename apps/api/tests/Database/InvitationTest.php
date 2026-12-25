@@ -19,6 +19,14 @@ beforeEach(function () {
     $this->headers = ['X-Organisation-Id' => $this->organisation->id];
 });
 
+/** Ends the test session, so the next request does not inherit the last user. */
+function signOut(): void
+{
+    auth('web')->logout();
+    app('auth')->forgetGuards();
+    session()->flush();
+}
+
 /** Sends an invitation as the owner and returns the token from the queued email. */
 function inviteAndReadToken(object $test, string $email = 'new@example.test'): string
 {
@@ -34,8 +42,7 @@ function inviteAndReadToken(object $test, string $email = 'new@example.test'): s
 
         return true;
     });
-    auth('web')->logout();
-    app('auth')->forgetGuards();
+    signOut();
 
     return explode('#', $url)[1];
 }
@@ -54,8 +61,7 @@ it('lets an invited person create an account and join once', function () {
     $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.organisations.0.name', 'Ada Homes');
     $this->getJson('/api/v1/organisation', $this->headers)->assertOk()->assertJsonPath('data.permissions', ['legal_entities.view']);
 
-    auth('web')->logout();
-    app('auth')->forgetGuards();
+    signOut();
     $this->postJson('/api/v1/invitations/accept', newAccount($token))->assertNotFound();
 });
 
@@ -69,8 +75,7 @@ it('refuses expired, revoked and altered tokens alike', function () {
 
     $id = $this->actingAs($this->owner)->getJson('/api/v1/invitations', $this->headers)->json('data.0.id');
     $this->deleteJson("/api/v1/invitations/{$id}", [], $this->headers)->assertNoContent();
-    auth('web')->logout();
-    app('auth')->forgetGuards();
+    signOut();
     $this->postJson('/api/v1/invitations/accept', newAccount($token))->assertNotFound();
 });
 
@@ -81,6 +86,7 @@ it('makes an existing account sign in, and only as the invited address', functio
 
     $this->postJson('/api/v1/invitations/accept', ['token' => $token])->assertStatus(409);
     $this->actingAs($other, 'web')->postJson('/api/v1/invitations/accept', ['token' => $token])->assertForbidden();
+    signOut();
     $this->actingAs($invited, 'web')->postJson('/api/v1/invitations/accept', ['token' => $token])->assertNoContent();
 });
 

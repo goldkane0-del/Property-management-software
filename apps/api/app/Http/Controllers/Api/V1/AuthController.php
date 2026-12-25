@@ -34,6 +34,8 @@ final class AuthController
             return $user;
         });
 
+        // A previous user's stored password hash would sign the new one straight out.
+        $request->session()->forget('password_hash_web');
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
@@ -45,6 +47,8 @@ final class AuthController
         abort_unless($request->hasSession(), 400);
         $data = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
 
+        // A previous user's stored password hash would sign the new one straight out.
+        $request->session()->forget('password_hash_web');
         if (! Auth::guard('web')->attempt(['email' => mb_strtolower(trim($data['email'])), 'password' => $data['password']])) {
             // One message for a wrong password and an unknown address.
             throw ValidationException::withMessages(['email' => 'These details do not match our records.']);
