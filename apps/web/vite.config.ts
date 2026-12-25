@@ -7,7 +7,10 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:8000' },
+    proxy: {
+      '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:8000',
+      '/sanctum': process.env.API_PROXY_TARGET ?? 'http://localhost:8000',
+    },
   },
   test: {
     environment: 'jsdom',

@@ -10,6 +10,8 @@
     <source><include><directory>app</directory></include></source>
     <php>
         <server name="APP_ENV" value="testing"/>
+        <server name="BCRYPT_ROUNDS" value="4"/>
+        <server name="SANCTUM_STATEFUL_DOMAINS" value="localhost:5173"/>
         <!-- <server> overrides container variables. Tests use real PostgreSQL through PgBouncer. -->
         <server name="DB_CONNECTION" value="pgsql"/>
         <server name="DB_DATABASE" value="pms_test"/>
