@@ -43,7 +43,7 @@ final class TenantSchema
         $db->statement("alter table {$table} enable row level security");
         $db->statement("alter table {$table} force row level security");
         $db->statement("create policy tenant_isolation on {$table} "
-            .'using ({$column} = current_org()) with check ({$column} = current_org())');
+            ."using ({$column} = current_org()) with check ({$column} = current_org())");
     }
 
     private static function assertIdentifier(string $name): void
