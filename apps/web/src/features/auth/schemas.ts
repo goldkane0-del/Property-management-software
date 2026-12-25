@@ -2,7 +2,10 @@ import { z } from 'zod';
 import { t } from '../../lib/i18n';
 
 export const required = z.string().trim().min(1, t('validation.required'));
-export const email = z.string().trim().pipe(z.email(t('validation.email')));
+export const email = z
+  .string()
+  .trim()
+  .pipe(z.email(t('validation.email')));
 export const password = z.string().min(12, t('validation.password'));
 
 export function matching<T extends z.ZodType<Record<string, string>, Record<string, string>>>(

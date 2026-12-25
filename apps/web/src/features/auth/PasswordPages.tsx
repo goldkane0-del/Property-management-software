@@ -28,9 +28,7 @@ export function ForgotPasswordPage() {
           schema={z.object({ email })}
           submitLabel={t('auth.sendLink')}
           onSubmit={async (values) => {
-            await unwrap(
-              api.POST('/auth/password/forgot', { body: values as { email: string } }),
-            );
+            await unwrap(api.POST('/auth/password/forgot', { body: values as { email: string } }));
             setSent(true);
           }}
         />

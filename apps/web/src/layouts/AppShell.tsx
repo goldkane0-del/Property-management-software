@@ -34,11 +34,7 @@ export function AppShell() {
   const company = useQuery({
     queryKey: ['company', companyId],
     queryFn: async () =>
-      (
-        await unwrap(
-          api.GET('/organisation', { params: { header: inCompany(companyId!) } }),
-        )
-      ).data,
+      (await unwrap(api.GET('/organisation', { params: { header: inCompany(companyId!) } }))).data,
     enabled: companyId !== undefined,
   });
 

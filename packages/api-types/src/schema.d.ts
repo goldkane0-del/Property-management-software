@@ -786,7 +786,9 @@ export interface operations {
     };
     listBranches: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+            };
             header: {
                 "X-Organisation-Id": string;
             };
@@ -933,7 +935,9 @@ export interface operations {
     };
     listLegalEntities: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+            };
             header: {
                 "X-Organisation-Id": string;
             };
@@ -1170,7 +1174,9 @@ export interface operations {
     };
     listActivity: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+            };
             header: {
                 "X-Organisation-Id": string;
             };
@@ -1206,7 +1212,9 @@ export interface operations {
     };
     listInvitations: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+            };
             header: {
                 "X-Organisation-Id": string;
             };

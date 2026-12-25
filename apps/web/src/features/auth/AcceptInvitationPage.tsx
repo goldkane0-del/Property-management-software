@@ -97,9 +97,7 @@ export function AcceptInvitationPage() {
               autoComplete: 'new-password',
             },
           ]}
-          schema={matching(
-            z.object({ name: required, password, password_confirmation: required }),
-          )}
+          schema={matching(z.object({ name: required, password, password_confirmation: required }))}
           submitLabel={t('invite.accept')}
           onSubmit={accept}
         />
