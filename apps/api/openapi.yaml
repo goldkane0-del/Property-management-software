@@ -3,7 +3,7 @@ info:
   title: Property Management System API
   version: 0.1.0
 servers:
-  - url: /api/v1
+- url: /api/v1
 paths:
   /health:
     get:
@@ -11,49 +11,1116 @@ paths:
       summary: Status of the services the system depends on
       security: []
       responses:
-        "200":
+        '200':
           description: Every dependency passed
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Health" }
-        "503":
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
           description: At least one dependency failed
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Health" }
-        "429":
+              schema:
+                $ref: '#/components/schemas/Health'
+        '429':
           description: Too many requests
           content:
             application/problem+json:
-              schema: { $ref: "#/components/schemas/Problem" }
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/register:
+    post:
+      operationId: register
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - id
+                    - name
+                    - email
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      email:
+                        type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - email
+              - organisation_name
+              - password
+              - password_confirmation
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                organisation_name:
+                  type: string
+                password:
+                  type: string
+                password_confirmation:
+                  type: string
+      security: []
+  /auth/login:
+    post:
+      operationId: login
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      security: []
+  /auth/logout:
+    post:
+      operationId: logout
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/password/forgot:
+    post:
+      operationId: forgotPassword
+      responses:
+        '202':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+      security: []
+  /auth/password/reset:
+    post:
+      operationId: resetPassword
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - token
+              - password
+              - password_confirmation
+              properties:
+                email:
+                  type: string
+                token:
+                  type: string
+                password:
+                  type: string
+                password_confirmation:
+                  type: string
+      security: []
+  /me:
+    get:
+      operationId: getMe
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Me'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /organisations:
+    post:
+      operationId: createOrganisation
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Named'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  /organisation:
+    get:
+      operationId: getOrganisation
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Organisation'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    patch:
+      operationId: updateOrganisation
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Named'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /branches:
+    get:
+      operationId: listBranches
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - current_page
+                - last_page
+                - total
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Named'
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  total:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createBranch
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Named'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /branches/{id}:
+    patch:
+      operationId: updateBranch
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Named'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: archiveBranch
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /legal-entities:
+    get:
+      operationId: listLegalEntities
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - current_page
+                - last_page
+                - total
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LegalEntity'
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  total:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createLegalEntity
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LegalEntity'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - country
+              - base_currency
+              properties:
+                name:
+                  type: string
+                country:
+                  type: string
+                base_currency:
+                  type: string
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /staff:
+    get:
+      operationId: listStaff
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - current_page
+                - last_page
+                - total
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Member'
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  total:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+  /staff/{id}/roles:
+    put:
+      operationId: setStaffRoles
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - id
+                    - roles
+                    properties:
+                      id:
+                        type: string
+                      roles:
+                        type: array
+                        items:
+                          type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - roles
+              properties:
+                roles:
+                  type: array
+                  items:
+                    type: string
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /staff/{id}/status:
+    put:
+      operationId: setStaffStatus
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - id
+                    - status
+                    properties:
+                      id:
+                        type: string
+                      status:
+                        type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - active
+                  - suspended
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /roles:
+    get:
+      operationId: listRoles
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Role'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /activity-logs:
+    get:
+      operationId: listActivity
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - current_page
+                - last_page
+                - total
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Activity'
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  total:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /invitations:
+    get:
+      operationId: listInvitations
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - current_page
+                - last_page
+                - total
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invitation'
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  total:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createInvitation
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - id
+                    - email
+                    - roles
+                    properties:
+                      id:
+                        type: string
+                      email:
+                        type: string
+                      roles:
+                        type: array
+                        items:
+                          type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - roles
+              properties:
+                email:
+                  type: string
+                roles:
+                  type: array
+                  items:
+                    type: string
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /invitations/{id}:
+    delete:
+      operationId: revokeInvitation
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /invitations/preview:
+    post:
+      operationId: previewInvitation
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/InvitationPreview'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              properties:
+                token:
+                  type: string
+      security: []
+  /invitations/accept:
+    post:
+      operationId: acceptInvitation
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              properties:
+                token:
+                  type: string
+                name:
+                  type: string
+                password:
+                  type: string
+                password_confirmation:
+                  type: string
+      security: []
 components:
   schemas:
     CheckResult:
       type: string
-      enum: [ok, fail]
+      enum:
+      - ok
+      - fail
     Health:
       type: object
-      required: [status, checks, checked_at]
+      required:
+      - status
+      - checks
+      - checked_at
       properties:
-        status: { $ref: "#/components/schemas/CheckResult" }
-        checked_at: { type: string, format: date-time }
+        status:
+          $ref: '#/components/schemas/CheckResult'
+        checked_at:
+          type: string
+          format: date-time
         checks:
           type: object
-          required: [database, redis, queue, scheduler, storage]
+          required:
+          - database
+          - redis
+          - queue
+          - scheduler
+          - storage
           properties:
-            database: { $ref: "#/components/schemas/CheckResult" }
-            redis: { $ref: "#/components/schemas/CheckResult" }
-            queue: { $ref: "#/components/schemas/CheckResult" }
-            scheduler: { $ref: "#/components/schemas/CheckResult" }
-            storage: { $ref: "#/components/schemas/CheckResult" }
+            database:
+              $ref: '#/components/schemas/CheckResult'
+            redis:
+              $ref: '#/components/schemas/CheckResult'
+            queue:
+              $ref: '#/components/schemas/CheckResult'
+            scheduler:
+              $ref: '#/components/schemas/CheckResult'
+            storage:
+              $ref: '#/components/schemas/CheckResult'
     Problem:
       type: object
-      required: [type, title, status]
+      required:
+      - type
+      - title
+      - status
       properties:
-        type: { type: string }
-        title: { type: string }
-        status: { type: integer }
-        request_id: { type: string }
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        request_id:
+          type: string
         errors:
           type: object
-          additionalProperties: { type: array, items: { type: string } }
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    Named:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    Me:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      - organisations
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        organisations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Named'
+    Organisation:
+      type: object
+      required:
+      - id
+      - name
+      - permissions
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+    Member:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      - status
+      - roles
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - suspended
+        roles:
+          type: array
+          items:
+            type: string
+    Role:
+      type: object
+      required:
+      - key
+      - name
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+    Invitation:
+      type: object
+      required:
+      - id
+      - email
+      - roles
+      - expires_at
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        expires_at:
+          type: string
+    InvitationPreview:
+      type: object
+      required:
+      - organisation
+      - email
+      - has_account
+      properties:
+        organisation:
+          type: string
+        email:
+          type: string
+        has_account:
+          type: boolean
+    LegalEntity:
+      type: object
+      required:
+      - id
+      - name
+      - country
+      - base_currency
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        country:
+          type: string
+        base_currency:
+          type: string
+    Activity:
+      type: object
+      required:
+      - id
+      - user_id
+      - action
+      - subject_type
+      - subject_id
+      - created_at
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        action:
+          type: string
+        subject_type:
+          type: string
+        subject_id:
+          type: string
+        created_at:
+          type: string
+        before: {}
+        after: {}
