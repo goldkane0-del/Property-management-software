@@ -336,6 +336,11 @@ paths:
         required: true
         schema:
           type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
     post:
       operationId: createBranch
       responses:
@@ -476,6 +481,11 @@ paths:
         required: true
         schema:
           type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
     post:
       operationId: createLegalEntity
       responses:
@@ -738,6 +748,11 @@ paths:
         required: true
         schema:
           type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
   /invitations:
     get:
       operationId: listInvitations
@@ -776,6 +791,11 @@ paths:
         required: true
         schema:
           type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
     post:
       operationId: createInvitation
       responses:

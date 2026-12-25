@@ -1,14 +1,96 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Button } from '../components/ui/Button';
+import { ErrorState, LoadingState } from '../components/ui/states';
+import { can, useMe, type CompanyContext } from '../features/company/session';
+import { api, inCompany, unwrap, type Schemas } from '../lib/api';
 import { t } from '../lib/i18n';
 
-const links = [
-  { to: '/', label: t('nav.status') },
-  ...(import.meta.env.DEV ? [{ to: '/gallery', label: 'Components' }] : []),
-];
+const KEY = 'pms.company';
+
+function remembered(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+function remember(id: string) {
+  try {
+    localStorage.setItem(KEY, id);
+  } catch {
+    // The choice simply is not kept between visits.
+  }
+}
 
 export function AppShell() {
+  const me = useMe();
+  const location = useLocation();
+  const [chosen, setChosen] = useState(remembered);
+  const companyId =
+    me.data?.organisations.find((o) => o.id === chosen)?.id ?? me.data?.organisations[0]?.id;
+  const company = useQuery({
+    queryKey: ['company', companyId],
+    queryFn: async () =>
+      (
+        await unwrap(
+          api.GET('/organisation', { params: { header: inCompany(companyId!) } }),
+        )
+      ).data,
+    enabled: companyId !== undefined,
+  });
+
+  if (me.isError) {
+    return <ErrorState message={t('status.unreachable')} onRetry={() => void me.refetch()} />;
+  }
+  if (me.isPending) return <LoadingState />;
+  if (!me.data) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  if (!companyId) return <p className="p-6">{t('company.none')}</p>;
+
+  return (
+    <Frame
+      me={me.data}
+      company={company.data}
+      companyId={companyId}
+      failed={company.isError}
+      retry={() => void company.refetch()}
+      choose={(id) => {
+        remember(id);
+        setChosen(id);
+      }}
+    />
+  );
+}
+
+type FrameProps = {
+  me: Schemas['Me'];
+  company?: Schemas['Organisation'];
+  companyId: string;
+  failed: boolean;
+  retry: () => void;
+  choose: (id: string) => void;
+};
+
+function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const links = [
+    { to: '/', label: t('nav.overview'), show: true },
+    { to: '/team', label: t('nav.team'), show: company && can(company, 'team.view') },
+    { to: '/settings', label: t('nav.settings'), show: true },
+    { to: '/activity', label: t('nav.activity'), show: company && can(company, 'audit.view') },
+    { to: '/status', label: t('nav.status'), show: true },
+    { to: '/gallery', label: 'Components', show: import.meta.env.DEV },
+  ];
+
+  const signOut = async () => {
+    await unwrap(api.POST('/auth/logout'));
+    queryClient.clear();
+    await navigate('/login');
+  };
 
   return (
     <div className="min-h-screen md:flex">
@@ -25,27 +107,58 @@ export function AppShell() {
             {t('nav.menu')}
           </button>
         </div>
-        <nav id="main-nav" aria-label={t('nav.label')} className={open ? '' : 'hidden md:block'}>
-          <ul className="space-y-1 px-2 pb-4">
-            {links.map((link) => (
-              <li key={link.to}>
-                <NavLink
-                  to={link.to}
-                  end
-                  onClick={() => setOpen(false)}
-                  className={({ isActive }) =>
-                    `block rounded px-3 py-2 ${isActive ? 'bg-brand text-white' : 'text-ink hover:bg-canvas'}`
-                  }
-                >
-                  {link.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div id="main-nav" className={open ? '' : 'hidden md:block'}>
+          <label className="block px-4 pb-3 text-sm">
+            {t('nav.company')}
+            <select
+              className="mt-1 block w-full rounded border border-line bg-surface p-2"
+              value={companyId}
+              onChange={(event) => {
+                choose(event.target.value);
+                setOpen(false);
+                void navigate('/');
+              }}
+            >
+              {me.organisations.map((organisation) => (
+                <option key={organisation.id} value={organisation.id}>
+                  {organisation.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <nav aria-label={t('nav.label')}>
+            <ul className="space-y-1 px-2 pb-4">
+              {links
+                .filter((link) => link.show)
+                .map((link) => (
+                  <li key={link.to}>
+                    <NavLink
+                      to={link.to}
+                      end
+                      onClick={() => setOpen(false)}
+                      className={({ isActive }) =>
+                        `block rounded px-3 py-2 ${isActive ? 'bg-brand text-white' : 'text-ink hover:bg-canvas'}`
+                      }
+                    >
+                      {link.label}
+                    </NavLink>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+          <div className="px-4 pb-4">
+            <p className="mb-2 text-sm text-muted">{me.email}</p>
+            <Button variant="secondary" onClick={() => void signOut()}>
+              {t('nav.signOut')}
+            </Button>
+          </div>
+        </div>
       </header>
       <main className="min-w-0 flex-1 p-4 md:p-8">
-        <Outlet />
+        {failed && <ErrorState message={t('error.unexpected')} onRetry={retry} />}
+        {!failed && !company && <LoadingState />}
+        {/* The key resets page state when the company changes. */}
+        {company && <Outlet key={company.id} context={{ me, company } satisfies CompanyContext} />}
       </main>
     </div>
   );

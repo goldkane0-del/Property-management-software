@@ -21,9 +21,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @pms/api-types generate
+      - run: pnpm --filter @pms/web format
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/api-types/src
+          git add packages/api-types/src apps/web
           git diff --cached --quiet || git commit -m "chore: regenerate API types"
           git push
