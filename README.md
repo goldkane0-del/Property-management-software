@@ -1,7 +1,8 @@
 # Property Management System
 
-A multi-tenant property management SaaS. **Current stage: 0 (foundation).** There are no business
-features yet: no accounts, properties, leases or payments.
+A multi-tenant property management SaaS. **Current stage: 1, in progress** (see
+[progress](docs/stage-1-progress.md)). Accounts and companies work through the API only; there are
+no screens for them yet, and no properties, leases or payments.
 
 ## Quick start
 
