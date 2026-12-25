@@ -1,25 +1,33 @@
 # Stage 1 progress (not complete)
 
-## Done, API only
+## Done, with screens
 
-- Registration with company creation, sign-in, sign-out (cookie sessions)
-- Several companies per person, chosen with `X-Organisation-Id`
-- Seven staff roles with permissions, staff suspension, protection of the last owner
-- Branches, legal entities, append-only activity log
+- Registration with company creation, sign-in, sign-out, password reset by email
+- Team invitations by email, role changes, suspension, protection of the last owner
+- Several companies per person, with a company switcher
+- Company name, branches (add and archive), legal entities (add), activity log
+- Overview with live totals, limited by permission
 - Row level security on every new tenant table, with two read-only policies that let a signed-in
   user list their own companies before choosing one
 
-CI: 82 API tests passed (184 assertions), 12 browser tests (still the Stage 0 screens).
+CI: 89 API tests (240 assertions), the web tests from Stage 0, and 12 browser runs including
+register, invite, join and password reset against real email delivery to Mailpit.
 
 ## Not done yet
 
-- Team invitations, email verification, password reset, multi-factor sign-in
-- Staff profiles, teams, custom roles, onboarding steps, editing legal entities
+- Email address verification and multi-factor sign-in
+- Staff profiles, teams, custom roles, guided onboarding
+- Editing legal entities and renaming branches on screen
 - Sign-in events in the activity log
-- All web screens and role dashboards
-- OpenAPI entries and generated types for the new endpoints
+- A dashboard for each role: every role currently gets the same overview, filtered by permission
+- Component tests for the new screens
 
 ## Known limits
 
 - Registration says when an email address is already taken.
+- Someone whose only membership is suspended sees a message with no sign-out button.
+- Expired invitations stay under "Pending" until revoked or sent again.
+- The activity log shows action codes and not who acted.
+- Only the seven default roles exist; they cannot be customised yet.
+- Screens have not been reviewed by eye. CI attaches screenshots (artifact `screenshots`).
 - Property and portfolio assignments wait for those records (Stage 2).
