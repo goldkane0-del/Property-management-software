@@ -90,6 +90,7 @@ final class InvitationController
                 ]);
                 // The emailed token proves control of the address.
                 $user = User::create(['name' => $data['name'], 'email' => $invitation->email, 'password' => $data['password']]);
+                $user->forceFill(['email_verified_at' => now()])->save();
             }
 
             $this->invitations->accept($invitation, $user);

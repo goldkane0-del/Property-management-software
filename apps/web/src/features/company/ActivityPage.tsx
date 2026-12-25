@@ -5,7 +5,7 @@ import { Pager } from '../../components/ui/Pager';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/states';
 import { api, inCompany, unwrap } from '../../lib/api';
 import { formatInstant } from '../../lib/dates';
-import { t } from '../../lib/i18n';
+import { actionLabel, t } from '../../lib/i18n';
 import { useCompany } from './session';
 
 export function ActivityPage() {
@@ -41,7 +41,8 @@ export function ActivityPage() {
               header: t('activity.when'),
               cell: (e) => formatInstant(e.created_at, navigator.language, zone),
             },
-            { key: 'action', header: t('activity.action'), cell: (e) => e.action },
+            { key: 'who', header: t('activity.who'), cell: (e) => e.user_name },
+            { key: 'action', header: t('activity.action'), cell: (e) => actionLabel(e.action) },
           ]}
         />
       )}

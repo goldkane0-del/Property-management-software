@@ -3,6 +3,8 @@ import { AcceptInvitationPage } from '../features/auth/AcceptInvitationPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordPages';
 import { RegisterPage } from '../features/auth/RegisterPage';
+import { SecurityPage } from '../features/auth/SecurityPage';
+import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
 import { ActivityPage } from '../features/company/ActivityPage';
 import { OverviewPage } from '../features/company/OverviewPage';
 import { SettingsPage } from '../features/company/SettingsPage';
@@ -34,6 +36,7 @@ export const router = createBrowserRouter([
       { path: 'forgot-password', Component: ForgotPasswordPage },
       { path: 'reset-password', Component: ResetPasswordPage },
       { path: 'accept-invitation', Component: AcceptInvitationPage },
+      { path: 'verify-email', Component: VerifyEmailPage },
       { path: 'status', Component: StatusPage },
       ...developmentRoutes,
       {
@@ -43,6 +46,7 @@ export const router = createBrowserRouter([
           { path: 'team', Component: TeamPage },
           { path: 'settings', Component: SettingsPage },
           { path: 'activity', Component: ActivityPage },
+          { path: 'security', Component: SecurityPage },
         ],
       },
       { path: '*', Component: NotFoundPage },

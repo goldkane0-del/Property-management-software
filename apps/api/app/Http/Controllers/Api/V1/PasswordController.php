@@ -31,7 +31,12 @@ final class PasswordController
         $data['email'] = mb_strtolower(trim($data['email']));
 
         $status = Broker::reset($data, function (User $user, string $password) {
-            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+            // The emailed reset link also proves the address is theirs.
+            $user->forceFill([
+                'password' => $password,
+                'remember_token' => Str::random(60),
+                'email_verified_at' => $user->email_verified_at ?? now(),
+            ])->save();
         });
 
         if ($status !== Broker::PASSWORD_RESET) {

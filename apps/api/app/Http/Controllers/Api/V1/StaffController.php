@@ -77,10 +77,11 @@ final class StaffController
     public function activity(): JsonResponse
     {
         return response()->json(
-            DB::table('audit_logs')
-                ->where('organisation_id', $this->context->organisationId())
-                ->orderByDesc('created_at')->orderByDesc('id')
-                ->paginate(25, ['id', 'user_id', 'action', 'subject_type', 'subject_id', 'before', 'after', 'created_at']),
+            DB::table('audit_logs as a')
+                ->join('users as u', 'u.id', '=', 'a.user_id')
+                ->where('a.organisation_id', $this->context->organisationId())
+                ->orderByDesc('a.created_at')->orderByDesc('a.id')
+                ->paginate(25, ['a.id', 'a.user_id', 'u.name as user_name', 'a.action', 'a.subject_type', 'a.subject_id', 'a.before', 'a.after', 'a.created_at']),
         );
     }
 

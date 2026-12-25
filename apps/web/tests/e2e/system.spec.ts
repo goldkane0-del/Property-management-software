@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { createHmac } from 'node:crypto';
 
 const MAIL = process.env.MAIL_URL ?? 'http://localhost:8025';
 const PASSWORD = 'correct horse battery';
@@ -23,13 +24,26 @@ async function go(page: Page, link: string) {
   await page.getByRole('link', { name: link, exact: true }).click();
 }
 
+/** What an authenticator app would show for this key now. */
+function authenticatorCode(secret: string) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bits = [...secret].map((c) => alphabet.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
+  const step = Buffer.alloc(8);
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const hash = createHmac('sha1', key).update(step).digest();
+  const number = hash.readUInt32BE(hash[19]! & 0x0f) & 0x7fffffff;
+  return String(number % 1_000_000).padStart(6, '0');
+}
+
 /** Waits for the worker to deliver an email, then returns its first link. */
-async function linkSentTo(request: APIRequestContext, address: string) {
+async function linkSentTo(request: APIRequestContext, address: string, subject: string) {
   let id = '';
   await expect
     .poll(
       async () => {
-        const found = await request.get(`${MAIL}/api/v1/search?query=to:${address}`);
+        const query = encodeURIComponent(`to:${address} subject:"${subject}"`);
+        const found = await request.get(`${MAIL}/api/v1/search?query=${query}`);
         id = ((await found.json()) as { messages: { ID: string }[] }).messages[0]?.ID ?? '';
         return id;
       },
@@ -68,7 +82,7 @@ test('gallery dialog and form work from the keyboard', async ({ page }) => {
   await expectNoSidewaysScroll(page);
 });
 
-test('register, set up, invite, join and reset a password', async ({ page, browser }, testInfo) => {
+test('register, verify, invite, join, reset a password and use two steps', async ({ page, browser }, testInfo) => {
   const run = `${testInfo.project.name}-${testInfo.retry}-${Date.now()}`;
   const owner = `owner-${run}@example.test`;
   const colleague = `colleague-${run}@example.test`;
@@ -92,6 +106,12 @@ test('register, set up, invite, join and reset a password', async ({ page, brows
   await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
   await expect(page.getByTestId('count-Members')).toHaveText('1');
 
+  await page.goto(await linkSentTo(page.request, owner, 'Confirm your email address'));
+  await page.getByRole('button', { name: 'Confirm email address' }).click();
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send the link again' })).toHaveCount(0);
+
   await go(page, 'Company settings');
   await page.getByLabel('Branch name').fill('Ikeja');
   await page.getByRole('button', { name: 'Add branch' }).click();
@@ -109,7 +129,7 @@ test('register, set up, invite, join and reset a password', async ({ page, brows
 
   const invitee = await browser.newContext();
   const joining = await invitee.newPage();
-  await joining.goto(await linkSentTo(page.request, colleague));
+  await joining.goto(await linkSentTo(page.request, colleague, 'Invitation to join'));
   await joining.getByLabel('Your name').fill('Bola Accountant');
   await joining.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await joining.getByLabel('Confirm password').fill(PASSWORD);
@@ -128,7 +148,7 @@ test('register, set up, invite, join and reset a password', async ({ page, brows
   await page.getByLabel('Email').fill(owner);
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByText('reset link is on its way')).toBeVisible();
-  await page.goto(await linkSentTo(page.request, owner));
+  await page.goto(await linkSentTo(page.request, owner, 'Reset Password'));
   await page.getByLabel('New password').fill('a brand new password');
   await page.getByLabel('Confirm password').fill('a brand new password');
   await page.getByRole('button', { name: 'Save password' }).click();
@@ -141,6 +161,27 @@ test('register, set up, invite, join and reset a password', async ({ page, brows
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
   await shot('overview');
+
+  await go(page, 'Sign-in security');
+  await page.getByLabel('Password').fill('a brand new password');
+  await page.getByRole('button', { name: 'Set up two-step sign-in' }).click();
+  const secret = await page.getByTestId('mfa-secret').innerText();
+  await page.getByLabel('6-digit code').fill(authenticatorCode(secret));
+  await page.getByRole('button', { name: 'Verify' }).click();
+  const recovery = await page.getByTestId('recovery-code').first().innerText();
+  await expectNoSidewaysScroll(page);
+  await shot('security');
+
+  await openMenu(page);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await page.getByLabel('Email').fill(owner);
+  await page.getByLabel('Password').fill('a brand new password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Use a recovery code' }).click();
+  await page.getByLabel('Recovery code').fill(recovery);
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
 });
 
 test('unknown addresses show the not-found page', async ({ page }) => {

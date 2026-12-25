@@ -89,6 +89,22 @@ paths:
     post:
       operationId: login
       responses:
+        '200':
+          description: A second step is needed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - mfa_required
+                    properties:
+                      mfa_required:
+                        type: boolean
         '204':
           description: Success
         default:
@@ -937,6 +953,175 @@ paths:
                 password_confirmation:
                   type: string
       security: []
+  /auth/email/verify:
+    post:
+      operationId: verifyEmail
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - id
+              - expires
+              - signature
+              properties:
+                id:
+                  type: string
+                expires:
+                  type: integer
+                signature:
+                  type: string
+      security: []
+  /auth/email/resend:
+    post:
+      operationId: resendVerification
+      responses:
+        '202':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/mfa/challenge:
+    post:
+      operationId: mfaChallenge
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                code:
+                  type: string
+                recovery_code:
+                  type: string
+      security: []
+  /auth/mfa/setup:
+    post:
+      operationId: mfaSetup
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - secret
+                    - uri
+                    properties:
+                      secret:
+                        type: string
+                      uri:
+                        type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - password
+              properties:
+                password:
+                  type: string
+  /auth/mfa/confirm:
+    post:
+      operationId: mfaConfirm
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - recovery_codes
+                    properties:
+                      recovery_codes:
+                        type: array
+                        items:
+                          type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - code
+              properties:
+                code:
+                  type: string
+  /auth/mfa:
+    delete:
+      operationId: mfaDisable
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - password
+              properties:
+                password:
+                  type: string
 components:
   schemas:
     CheckResult:
@@ -1013,6 +1198,8 @@ components:
       - name
       - email
       - organisations
+      - email_verified
+      - mfa_enabled
       properties:
         id:
           type: string
@@ -1024,6 +1211,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Named'
+        email_verified:
+          type: boolean
+        mfa_enabled:
+          type: boolean
     Organisation:
       type: object
       required:
@@ -1129,6 +1320,7 @@ components:
       - subject_type
       - subject_id
       - created_at
+      - user_name
       properties:
         id:
           type: string
@@ -1144,3 +1336,5 @@ components:
           type: string
         before: {}
         after: {}
+        user_name:
+          type: string

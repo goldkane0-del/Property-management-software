@@ -7,6 +7,7 @@ use App\Models\Organisation;
 use App\Models\User;
 use App\Support\Access\OrganisationProvisioner;
 use App\Support\Database\TenantContext;
+use App\Support\Security\EmailVerification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 final class AuthController
 {
-    public function register(Request $request, OrganisationProvisioner $provisioner): JsonResponse
+    public function register(Request $request, OrganisationProvisioner $provisioner, EmailVerification $verification): JsonResponse
     {
         abort_unless($request->hasSession(), 400);
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
@@ -37,6 +38,7 @@ final class AuthController
         // A previous user's stored password hash would sign the new one straight out.
         $request->session()->forget('password_hash_web');
         Auth::guard('web')->login($user);
+        $verification->send($user);
         $request->session()->regenerate();
 
         return response()->json(['data' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email]], 201);
@@ -49,11 +51,23 @@ final class AuthController
 
         // A previous user's stored password hash would sign the new one straight out.
         $request->session()->forget('password_hash_web');
-        if (! Auth::guard('web')->attempt(['email' => mb_strtolower(trim($data['email'])), 'password' => $data['password']])) {
+        $credentials = ['email' => mb_strtolower(trim($data['email'])), 'password' => $data['password']];
+        if (! Auth::guard('web')->validate($credentials)) {
             // One message for a wrong password and an unknown address.
             throw ValidationException::withMessages(['email' => 'These details do not match our records.']);
         }
+        $user = User::query()->where('email', $credentials['email'])->firstOrFail();
 
+        if ($user->two_factor_confirmed_at !== null) {
+            // Not signed in yet: the session only remembers who passed the password step.
+            Auth::guard('web')->logout();
+            $request->session()->regenerate();
+            $request->session()->put('mfa', ['id' => $user->id, 'at' => now()->getTimestamp()]);
+
+            return response()->json(['data' => ['mfa_required' => true]]);
+        }
+
+        Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
         return response()->json(null, 204);
@@ -85,6 +99,8 @@ final class AuthController
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'email_verified' => $user->email_verified_at !== null,
+            'mfa_enabled' => $user->two_factor_confirmed_at !== null,
             'organisations' => $organisations,
         ]]);
     }

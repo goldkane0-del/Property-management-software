@@ -265,11 +265,13 @@ function Invitations({
                 key: 'expires',
                 header: t('team.expires'),
                 cell: (i) =>
-                  formatInstant(
-                    i.expires_at,
-                    navigator.language,
-                    Intl.DateTimeFormat().resolvedOptions().timeZone,
-                  ),
+                  new Date(i.expires_at) < new Date()
+                    ? t('team.expired')
+                    : formatInstant(
+                        i.expires_at,
+                        navigator.language,
+                        Intl.DateTimeFormat().resolvedOptions().timeZone,
+                      ),
               },
               {
                 key: 'actions',

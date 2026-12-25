@@ -6,7 +6,9 @@ use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
 use App\Http\Controllers\Api\V1\OrganisationController;
 use App\Http\Controllers\Api\V1\PasswordController;
+use App\Http\Controllers\Api\V1\SecurityController;
 use App\Http\Controllers\Api\V1\StaffController;
+use App\Http\Middleware\RequireVerifiedEmail;
 use App\Support\Access\Permissions as P;
 use Illuminate\Support\Facades\Route;
 
@@ -17,11 +19,19 @@ Route::middleware('throttle:auth')->group(function () {
     Route::post('/auth/password/reset', [PasswordController::class, 'reset']);
     Route::post('/invitations/preview', [InvitationController::class, 'preview']);
     Route::post('/invitations/accept', [InvitationController::class, 'accept']);
+    Route::post('/auth/email/verify', [SecurityController::class, 'verifyEmail']);
+    Route::post('/auth/mfa/challenge', [SecurityController::class, 'challenge']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::middleware('throttle:security')->group(function () {
+        Route::post('/auth/email/resend', [SecurityController::class, 'resendVerification']);
+        Route::post('/auth/mfa/setup', [SecurityController::class, 'setup']);
+        Route::post('/auth/mfa/confirm', [SecurityController::class, 'confirm']);
+        Route::delete('/auth/mfa', [SecurityController::class, 'disable']);
+    });
     Route::post('/organisations', [OrganisationController::class, 'store']);
 
     // Everything below acts inside the organisation named by X-Organisation-Id.
@@ -47,7 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/staff/{id}/roles', [StaffController::class, 'setRoles'])->whereUuid('id');
             Route::put('/staff/{id}/status', [StaffController::class, 'setStatus'])->whereUuid('id');
             Route::get('/invitations', [InvitationController::class, 'index']);
-            Route::post('/invitations', [InvitationController::class, 'store']);
+            Route::post('/invitations', [InvitationController::class, 'store'])->middleware(RequireVerifiedEmail::class);
             Route::delete('/invitations/{id}', [InvitationController::class, 'revoke'])->whereUuid('id');
         });
 

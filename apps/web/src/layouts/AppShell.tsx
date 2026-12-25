@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Button } from '../components/ui/Button';
 import { ErrorState, LoadingState } from '../components/ui/states';
+import { UnverifiedNotice } from '../features/auth/UnverifiedNotice';
 import { can, useMe, type CompanyContext } from '../features/company/session';
 import { api, inCompany, unwrap, type Schemas } from '../lib/api';
 import { t } from '../lib/i18n';
@@ -43,7 +44,7 @@ export function AppShell() {
   }
   if (me.isPending) return <LoadingState />;
   if (!me.data) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
-  if (!companyId) return <p className="p-6">{t('company.none')}</p>;
+  if (!companyId) return <NoCompany />;
 
   return (
     <Frame
@@ -60,6 +61,30 @@ export function AppShell() {
   );
 }
 
+function useSignOut() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  return async () => {
+    await unwrap(api.POST('/auth/logout'));
+    queryClient.clear();
+    await navigate('/login');
+  };
+}
+
+function NoCompany() {
+  const signOut = useSignOut();
+
+  return (
+    <main className="space-y-3 p-6">
+      <p>{t('company.none')}</p>
+      <Button variant="secondary" onClick={() => void signOut()}>
+        {t('nav.signOut')}
+      </Button>
+    </main>
+  );
+}
+
 type FrameProps = {
   me: Schemas['Me'];
   company?: Schemas['Organisation'];
@@ -72,21 +97,16 @@ type FrameProps = {
 function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const signOut = useSignOut();
   const links = [
     { to: '/', label: t('nav.overview'), show: true },
     { to: '/team', label: t('nav.team'), show: company && can(company, 'team.view') },
     { to: '/settings', label: t('nav.settings'), show: true },
     { to: '/activity', label: t('nav.activity'), show: company && can(company, 'audit.view') },
+    { to: '/security', label: t('nav.security'), show: true },
     { to: '/status', label: t('nav.status'), show: true },
     { to: '/gallery', label: 'Components', show: import.meta.env.DEV },
   ];
-
-  const signOut = async () => {
-    await unwrap(api.POST('/auth/logout'));
-    queryClient.clear();
-    await navigate('/login');
-  };
 
   return (
     <div className="min-h-screen md:flex">
@@ -151,6 +171,7 @@ function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
         </div>
       </header>
       <main className="min-w-0 flex-1 p-4 md:p-8">
+        {!me.email_verified && <UnverifiedNotice />}
         {failed && <ErrorState message={t('error.unexpected')} onRetry={retry} />}
         {!failed && !company && <LoadingState />}
         {/* The key resets page state when the company changes. */}

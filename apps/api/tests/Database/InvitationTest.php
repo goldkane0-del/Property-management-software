@@ -15,6 +15,7 @@ beforeEach(function () {
     $this->withHeader('Origin', 'http://localhost:5173');
 
     $this->owner = User::create(['name' => 'Ada', 'email' => 'ada@example.test', 'password' => 'correct horse battery']);
+    $this->owner->forceFill(['email_verified_at' => now()])->save();
     $this->organisation = app(OrganisationProvisioner::class)->create('Ada Homes', $this->owner->id);
     $this->headers = ['X-Organisation-Id' => $this->organisation->id];
 });
