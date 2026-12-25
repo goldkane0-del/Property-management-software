@@ -27,10 +27,16 @@ class AppServiceProvider extends ServiceProvider
         ResetPassword::createUrlUsing(fn (User $user, string $token) => rtrim((string) config('app.frontend_url'), '/')
             .'/reset-password#'.http_build_query(['token' => $token, 'email' => $user->email]));
 
-        RateLimiter::for('auth', fn (Request $request) => [
-            Limit::perMinute(5)->by('auth|'.strtolower((string) $request->input('email')).'|'.$request->ip()),
-            Limit::perMinute(30)->by('auth|'.$request->ip()),
-        ]);
+        RateLimiter::for('auth', function (Request $request) {
+            $limits = [Limit::perMinute(30)->by('auth|'.$request->ip())];
+            // Guessing against one address is limited further. Requests without one are not pooled together.
+            $email = mb_strtolower(trim((string) $request->input('email')));
+            if ($email !== '') {
+                $limits[] = Limit::perMinute(5)->by('auth|'.$email.'|'.$request->ip());
+            }
+
+            return $limits;
+        });
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
         RateLimiter::for('health', fn (Request $request) => Limit::perMinute(30)->by('health|'.$request->ip()));
     }

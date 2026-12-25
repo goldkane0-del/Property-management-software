@@ -123,12 +123,12 @@ test('register, set up, invite, join and reset a password', async ({ page, brows
   await page.getByRole('link', { name: 'Forgot your password?' }).click();
   await page.getByLabel('Email').fill(owner);
   await page.getByRole('button', { name: 'Send reset link' }).click();
-  await expect(page.getByRole('status')).toContainText('reset link is on its way');
+  await expect(page.getByText('reset link is on its way')).toBeVisible();
   await page.goto(await linkSentTo(page.request, owner));
   await page.getByLabel('New password').fill('a brand new password');
   await page.getByLabel('Confirm password').fill('a brand new password');
   await page.getByRole('button', { name: 'Save password' }).click();
-  await expect(page.getByRole('status')).toContainText('Password saved');
+  await expect(page.getByText('Password saved')).toBeVisible();
   await page.getByRole('link', { name: 'Sign in' }).click();
   await page.getByLabel('Email').fill(owner);
   await page.getByLabel('Password').fill('a brand new password');

@@ -128,3 +128,13 @@ it('resets a password without revealing which addresses exist', function () {
     $this->postJson('/api/v1/auth/password/reset', $body)->assertStatus(422);
     $this->postJson('/api/v1/auth/login', ['email' => 'ada@example.test', 'password' => 'a brand new password'])->assertNoContent();
 });
+
+it('limits attempts per address without pooling requests that have none', function () {
+    foreach (range(1, 8) as $_) {
+        $this->postJson('/api/v1/invitations/preview', ['token' => 'x'])->assertNotFound();
+    }
+    foreach (range(1, 5) as $_) {
+        $this->postJson('/api/v1/auth/login', ['email' => 'ada@example.test', 'password' => 'wrong'])->assertStatus(422);
+    }
+    $this->postJson('/api/v1/auth/login', ['email' => 'ADA@example.test', 'password' => 'wrong'])->assertStatus(429);
+});
