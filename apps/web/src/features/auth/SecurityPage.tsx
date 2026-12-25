@@ -9,7 +9,12 @@ import { useCompany } from '../company/session';
 import { required } from './schemas';
 
 const passwordField = [
-  { name: 'password', label: t('field.password'), type: 'password', autoComplete: 'current-password' },
+  {
+    name: 'password',
+    label: t('field.password'),
+    type: 'password',
+    autoComplete: 'current-password',
+  },
 ];
 
 export function SecurityPage() {
@@ -62,7 +67,12 @@ export function SecurityPage() {
           <ApiForm
             key="confirm"
             fields={[{ name: 'code', label: t('mfa.code'), autoComplete: 'one-time-code' }]}
-            schema={z.object({ code: z.string().trim().regex(/^\d{6}$/, t('validation.code')) })}
+            schema={z.object({
+              code: z
+                .string()
+                .trim()
+                .regex(/^\d{6}$/, t('validation.code')),
+            })}
             submitLabel={t('mfa.verify')}
             onSubmit={async (values) => {
               const result = await unwrap(

@@ -82,7 +82,10 @@ test('gallery dialog and form work from the keyboard', async ({ page }) => {
   await expectNoSidewaysScroll(page);
 });
 
-test('register, verify, invite, join, reset a password and use two steps', async ({ page, browser }, testInfo) => {
+test('register, verify, invite, join, reset a password and use two steps', async ({
+  page,
+  browser,
+}, testInfo) => {
   const run = `${testInfo.project.name}-${testInfo.retry}-${Date.now()}`;
   const owner = `owner-${run}@example.test`;
   const colleague = `colleague-${run}@example.test`;
