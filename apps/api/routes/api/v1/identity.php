@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
+use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
 use App\Http\Controllers\Api\V1\OrganisationController;
+use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\StaffController;
 use App\Support\Access\Permissions as P;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +13,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('throttle:auth')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/auth/password/forgot', [PasswordController::class, 'forgot']);
+    Route::post('/auth/password/reset', [PasswordController::class, 'reset']);
+    Route::post('/invitations/preview', [InvitationController::class, 'preview']);
+    Route::post('/invitations/accept', [InvitationController::class, 'accept']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -40,6 +46,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('permission:'.P::TEAM_MANAGE)->group(function () {
             Route::put('/staff/{id}/roles', [StaffController::class, 'setRoles'])->whereUuid('id');
             Route::put('/staff/{id}/status', [StaffController::class, 'setStatus'])->whereUuid('id');
+            Route::get('/invitations', [InvitationController::class, 'index']);
+            Route::post('/invitations', [InvitationController::class, 'store']);
+            Route::delete('/invitations/{id}', [InvitationController::class, 'revoke'])->whereUuid('id');
         });
 
         Route::get('/activity-logs', [StaffController::class, 'activity'])->middleware('permission:'.P::AUDIT_VIEW);

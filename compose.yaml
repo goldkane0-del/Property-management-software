@@ -30,6 +30,7 @@ x-app-env: &app-env
   QUEUE_CONNECTION: redis
   SESSION_DRIVER: redis
   SANCTUM_STATEFUL_DOMAINS: localhost:5173
+  FRONTEND_URL: http://localhost:5173
   MAIL_MAILER: smtp
   MAIL_HOST: mail
   MAIL_PORT: "1025"

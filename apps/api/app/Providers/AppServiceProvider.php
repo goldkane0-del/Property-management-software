@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Support\Database\TenantContext;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -21,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Cookie sessions only: no API tokens are issued, so bearer tokens are ignored.
         Sanctum::getAccessTokenFromRequestUsing(fn () => null);
+
+        ResetPassword::createUrlUsing(fn (User $user, string $token) => rtrim((string) config('app.frontend_url'), '/')
+            .'/reset-password#'.http_build_query(['token' => $token, 'email' => $user->email]));
 
         RateLimiter::for('auth', fn (Request $request) => [
             Limit::perMinute(5)->by('auth|'.strtolower((string) $request->input('email')).'|'.$request->ip()),
