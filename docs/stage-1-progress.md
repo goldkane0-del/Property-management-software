@@ -11,17 +11,19 @@
   the base currency is fixed), activity log
 - Custom roles (add, change, delete). Nobody can grant, assign or remove more access than they
   hold. Default roles are read-only and take their permissions from code.
+- Staff profiles (job title, phone, branch), managed by whoever manages the team
+- Teams (add, change, delete). Teams group people and grant no access.
 - Company Owner and Administrator dashboard: live totals, setup checklist, recent activity
 - Other roles see their role names and the totals they are permitted to see
 - Row level security on every new tenant table, with two read-only policies that let a signed-in
   user list their own companies before choosing one
 
-CI: 106 API tests (317 assertions), the web tests from Stage 0, and 12 browser runs including
-email confirmation, custom role, invite, join, password reset and two-step sign-in.
+CI: 109 API tests (335 assertions), the web tests from Stage 0, and 12 browser runs including
+email confirmation, custom role, invite, join, staff profile, team, password reset and two-step sign-in.
 
 ## Not done yet
 
-- Staff profiles, teams, guided onboarding (the checklist is not the onboarding flow)
+- Guided onboarding (the checklist is not the onboarding flow)
 - Sign-in events in the activity log
 - Component tests for the new screens
 
