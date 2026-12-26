@@ -8,7 +8,7 @@ const type = (label: string, value: string) =>
 
 it('does not move on with a half-filled legal entity', () => {
   renderInCompany(<OnboardingPage />, ['organisation.update']);
-  type('Legal name', 'Ada Ltd');
+  type('Legal entity name', 'Ada Ltd');
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
   expect(screen.getByRole('alert')).toBeInTheDocument();
