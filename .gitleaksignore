@@ -1,0 +1,2 @@
+# The public test key printed in RFC 6238, used to check two-step sign-in codes.
+124ce7353eb0a1b315241a4cbdeb09f4e47beadd:apps/api/tests/Unit/TotpTest.php:generic-api-key:6

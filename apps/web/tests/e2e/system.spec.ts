@@ -151,7 +151,7 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await page.getByLabel('Email').fill(owner);
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByText('reset link is on its way')).toBeVisible();
-  await page.goto(await linkSentTo(page.request, owner, 'Reset Password'));
+  await page.goto(await linkSentTo(page.request, owner, 'Reset'));
   await page.getByLabel('New password').fill('a brand new password');
   await page.getByLabel('Confirm password').fill('a brand new password');
   await page.getByRole('button', { name: 'Save password' }).click();
