@@ -40,7 +40,9 @@ class AppServiceProvider extends ServiceProvider
         // Signed-in security actions are counted per person.
         RateLimiter::for('security', fn (Request $request) => Limit::perMinute(10)
             ->by('security|'.$request->user()?->getAuthIdentifier()));
-        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)
+            // Per person once signed in, so an office sharing one address does not share one limit.
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('health', fn (Request $request) => Limit::perMinute(30)->by('health|'.$request->ip()));
     }
 }
