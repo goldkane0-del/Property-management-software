@@ -51,8 +51,10 @@ function FileInput({ onPick }: { onPick: (file?: File) => void }) {
 export function DocumentForm({
   document,
   propertyId,
+  units = [],
   done,
 }: {
+  units?: { id: string; number: string }[];
   document?: Schemas['Document'];
   propertyId?: string;
   done: () => Promise<void>;
@@ -65,6 +67,7 @@ export function DocumentForm({
   const [category, setCategory] = useState(document?.category ?? 'property');
   const [expires, setExpires] = useState(document?.expires_on ?? '');
   const [property, setProperty] = useState(propertyId ?? '');
+  const [unit, setUnit] = useState('');
   const { failure, busy, submit } = useSubmit(done);
   const choose = !document && !propertyId;
   const properties = useQuery({
@@ -89,7 +92,7 @@ export function DocumentForm({
     form.set('category', category);
     form.set('expires_on', expires);
     form.set('property_id', property);
-    form.set('unit_id', '');
+    form.set('unit_id', unit);
     return unwrap(
       api.POST('/documents', {
         params: { header },
@@ -126,6 +129,19 @@ export function DocumentForm({
         value={expires}
         onChange={(event) => setExpires(event.target.value)}
       />
+      {!document && units.length > 0 && (
+        <label className="block font-medium">
+          {t('photo.of')}
+          <select className={select} value={unit} onChange={(e) => setUnit(e.target.value)}>
+            <option value="">{t('photo.wholeProperty')}</option>
+            {units.map((u) => (
+              <option key={u.id} value={u.id}>
+                {t('unit.number')} {u.number}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {choose && (
         <label className="block font-medium">
           {t('document.property')}

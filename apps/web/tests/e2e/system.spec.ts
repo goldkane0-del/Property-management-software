@@ -168,6 +168,22 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await deed.getByRole('button', { name: 'Download' }).click();
   expect((await downloading).suggestedFilename()).toBe('deed.pdf');
   await expectNoSidewaysScroll(page);
+  await page.getByLabel('Photo', { exact: true }).setInputFiles({
+    name: 'front.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await page.getByLabel('Caption').fill('Front view');
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByRole('img', { name: 'Front view' })).toBeVisible();
+  await page.getByLabel('Value (NGN)').fill('2500000');
+  await page.getByLabel('Valuation date').fill('2026-01-31');
+  await page.getByRole('button', { name: 'Add valuation' }).click();
+  await expect(page.getByText('2,500,000.00')).toBeVisible();
+  await expectNoSidewaysScroll(page);
   await shot('property');
 
   await go(page, 'Portfolios');

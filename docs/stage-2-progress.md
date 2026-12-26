@@ -1,4 +1,4 @@
-# Stage 2 progress (not complete)
+# Stage 2 summary (ready for review)
 
 Stage 2 is built on `stage-2`, which starts from `stage-1`. Stage 1 is still awaiting review.
 
@@ -14,20 +14,20 @@ Stage 2 is built on `stage-2`, which starts from `stage-1`. Stage 1 is still awa
   download, archive. Company documents, and property documents that follow assignments.
 
 CI: 122 API tests (434 assertions), 15 web tests, 12 browser runs.
+- Photos of properties and units, amenities and facilities, valuations in the property's
+  currency, property status, and documents attached to units
+- Property and Portfolio Manager dashboards: vacancies, portfolio occupancy, expiring documents
 
-## Not done yet
+## Deferred
 
-- Malware scanning of uploads. Type, content and size are checked; files are not scanned.
-- Attaching a document to a unit from the screens (the API accepts it)
+- Malware scanning of uploads. Type, content and size are checked; files are not scanned. The
+  architecture requires a scan before real users upload files.
 - Expiry reminders (with notifications, Stage 7)
-- Property and unit photographs
-- Amenities and facilities, valuations
-- Property status beyond active and archived
-- Role dashboards for Property Manager and Portfolio Manager (only shared totals so far)
-- Component tests for the new screens
+- Ownership, financial summaries and inspection history (Stages 3, 5 and 6)
 
 ## Known limits
 
+- Photos are stored as uploaded: no thumbnails, and location data inside them is not removed.
 - Unit occupancy is set by hand until leases exist (Stage 4).
 - Ownership, financial summaries and inspection history arrive with Stages 3, 5 and 6.
 - The portfolio property picker and assignment pickers list every property at once.

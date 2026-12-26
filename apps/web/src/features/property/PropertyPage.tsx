@@ -14,6 +14,9 @@ import { actionLabel, t } from '../../lib/i18n';
 import { required } from '../auth/schemas';
 import { can, useCompany } from '../company/session';
 import { Documents } from '../document/Documents';
+import { Amenities } from './Amenities';
+import { Photos } from './Photos';
+import { Valuations } from './Valuations';
 import {
   options,
   orNull,
@@ -76,7 +79,9 @@ export function PropertyPage() {
       <div>
         <h1 className="text-2xl font-semibold">{property.name}</h1>
         <p className="text-muted">
-          {[typeLabel(property.type), property.address_line, property.city, property.country]
+          {[typeLabel(property.type),
+            t(`property.status.${property.status}`),
+            property.address_line, property.city, property.country]
             .filter(Boolean)
             .join(' · ')}
           {property.archived && ` · ${t('property.archived')}`}
@@ -230,10 +235,24 @@ export function PropertyPage() {
         )}
       </div>
 
+      <div>
+        <h2 className="mb-2 text-lg font-semibold">{t('photo.title')}</h2>
+        <Photos propertyId={id} units={property.units} editable={!property.archived} />
+      </div>
+      <div>
+        <h2 className="mb-2 text-lg font-semibold">{t('amenity.title')}</h2>
+        <Amenities propertyId={id} units={property.units} editable={!property.archived} />
+      </div>
+      {can(company, 'valuations.view') && (
+        <div>
+          <h2 className="mb-2 text-lg font-semibold">{t('valuation.title')}</h2>
+          <Valuations propertyId={id} currency={property.currency} editable={!property.archived} />
+        </div>
+      )}
       {can(company, 'documents.view') && (
         <div>
           <h2 className="mb-2 text-lg font-semibold">{t('nav.documents')}</h2>
-          <Documents propertyId={id} />
+          <Documents propertyId={id} units={property.units} />
         </div>
       )}
 

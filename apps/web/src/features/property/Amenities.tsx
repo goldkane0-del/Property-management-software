@@ -69,7 +69,7 @@ export function Amenities({
     <div>
       <ul className="divide-y divide-line">
         {rows.map((row) => (
-          <li key={row.label} className="flex items-center justify-between gap-2 py-2">
+          <li key={row.unit ?? 'property'} className="flex items-center justify-between gap-2 py-2">
             <span>
               <span className="font-medium">{row.label}:</span> {names(idsOf(row.unit))}
             </span>

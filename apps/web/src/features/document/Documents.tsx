@@ -21,7 +21,17 @@ type Open =
 const PREVIEWABLE = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
 /** All documents, or one property's when propertyId is given. */
-export function Documents({ propertyId }: { propertyId?: string }) {
+export function Documents({
+  propertyId,
+  units = [],
+}: {
+  propertyId?: string;
+  units?: { id: string; number: string }[];
+}) {
+  const unitLabel = (id: string | null) => {
+    const unit = units.find((u) => u.id === id);
+    return unit && `${t('unit.number')} ${unit.number}`;
+  };
   const { company } = useCompany();
   const header = inCompany(company.id);
   const queryClient = useQueryClient();
@@ -142,6 +152,7 @@ export function Documents({ propertyId }: { propertyId?: string }) {
                 <>
                   {d.title}
                   <span className="block text-sm text-muted">{d.file_name}</span>
+                  <span className="block text-sm text-muted">{unitLabel(d.unit_id)}</span>
                 </>
               ),
             },
@@ -210,7 +221,7 @@ export function Documents({ propertyId }: { propertyId?: string }) {
         title={t(`document.dialog.${open?.kind ?? 'upload'}`)}
         onClose={() => setOpen(undefined)}
       >
-        {open?.kind === 'upload' && <DocumentForm propertyId={propertyId} done={saved} />}
+        {open?.kind === 'upload' && <DocumentForm propertyId={propertyId} units={units} done={saved} />}
         {open?.kind === 'edit' && <DocumentForm document={open.document} done={saved} />}
         {open?.kind === 'versions' && (
           <>
