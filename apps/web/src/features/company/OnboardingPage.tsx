@@ -68,9 +68,7 @@ export function OnboardingPage() {
   return (
     <section className="max-w-md space-y-4">
       <h1 className="text-2xl font-semibold">{t('onboarding.title')}</h1>
-      <p className="text-muted">
-        {t(step === 1 ? 'onboarding.step1' : 'onboarding.step2')}
-      </p>
+      <p className="text-muted">{t(step === 1 ? 'onboarding.step1' : 'onboarding.step2')}</p>
       <form
         noValidate
         className="space-y-3"

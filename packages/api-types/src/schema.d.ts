@@ -533,6 +533,22 @@ export interface paths {
         patch: operations["updateTeam"];
         trace?: never;
     };
+    "/organisation/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["completeOnboarding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -577,6 +593,7 @@ export interface components {
             name: string;
             permissions: string[];
             roles: string[];
+            onboarded: boolean;
         };
         Member: {
             id: string;
@@ -2204,6 +2221,46 @@ export interface operations {
                         data: components["schemas"]["Team"];
                     };
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    completeOnboarding: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    legal_entity: {
+                        name: string;
+                        country: string;
+                        base_currency: string;
+                    } | null;
+                    branch_name: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {
