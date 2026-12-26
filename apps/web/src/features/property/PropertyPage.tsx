@@ -13,6 +13,7 @@ import { formatInstant } from '../../lib/dates';
 import { actionLabel, t } from '../../lib/i18n';
 import { required } from '../auth/schemas';
 import { can, useCompany } from '../company/session';
+import { Documents } from '../document/Documents';
 import {
   options,
   orNull,
@@ -228,6 +229,13 @@ export function PropertyPage() {
           </Button>
         )}
       </div>
+
+      {can(company, 'documents.view') && (
+        <div>
+          <h2 className="mb-2 text-lg font-semibold">{t('nav.documents')}</h2>
+          <Documents propertyId={id} />
+        </div>
+      )}
 
       <Modal
         open={open !== undefined}

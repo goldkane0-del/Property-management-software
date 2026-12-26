@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
+use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
 use App\Http\Controllers\Api\V1\OnboardingController;
@@ -41,6 +42,16 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
         Route::post('/auth/sessions/revoke', [SecurityController::class, 'revokeSessions']);
     });
     Route::post('/organisations', [OrganisationController::class, 'store']);
+
+    // Files: the organisation is checked first, then storage is used with no transaction open.
+    Route::middleware('organisation:deferred')->group(function () {
+        Route::get('/documents/{id}/versions/{number}/download', [DocumentController::class, 'download'])
+            ->whereUuid('id')->whereNumber('number')->middleware('permission:'.P::DOCUMENTS_VIEW);
+        Route::middleware(['permission:'.P::DOCUMENTS_MANAGE, 'throttle:uploads'])->group(function () {
+            Route::post('/documents', [DocumentController::class, 'store']);
+            Route::post('/documents/{id}/versions', [DocumentController::class, 'storeVersion'])->whereUuid('id');
+        });
+    });
 
     // Everything below acts inside the organisation named by X-Organisation-Id.
     Route::middleware('organisation')->group(function () {
@@ -116,6 +127,15 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             Route::post('/portfolios', [PortfolioController::class, 'store']);
             Route::put('/portfolios/{id}/properties', [PortfolioController::class, 'setProperties'])->whereUuid('id');
             Route::delete('/portfolios/{id}', [PortfolioController::class, 'destroy'])->whereUuid('id');
+        });
+
+        Route::middleware('permission:'.P::DOCUMENTS_VIEW)->group(function () {
+            Route::get('/documents', [DocumentController::class, 'index']);
+            Route::get('/documents/{id}', [DocumentController::class, 'show'])->whereUuid('id');
+        });
+        Route::middleware('permission:'.P::DOCUMENTS_MANAGE)->group(function () {
+            Route::patch('/documents/{id}', [DocumentController::class, 'update'])->whereUuid('id');
+            Route::delete('/documents/{id}', [DocumentController::class, 'archive'])->whereUuid('id');
         });
 
         Route::get('/activity-logs', [StaffController::class, 'activity'])->middleware('permission:'.P::AUDIT_VIEW);

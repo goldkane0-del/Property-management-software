@@ -154,6 +154,20 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await form.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('cell', { name: 'A1' })).toBeVisible();
   await expectNoSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Upload document' }).click();
+  await form.getByLabel('File').setInputFiles({
+    name: 'deed.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\ndeed\n%%EOF\n'),
+  });
+  await form.getByLabel('Title').fill('Title deed');
+  await form.getByRole('button', { name: 'Save' }).click();
+  const deed = page.getByRole('row').filter({ hasText: 'Title deed' });
+  await expect(deed).toContainText('deed.pdf');
+  const downloading = page.waitForEvent('download');
+  await deed.getByRole('button', { name: 'Download' }).click();
+  expect((await downloading).suggestedFilename()).toBe('deed.pdf');
+  await expectNoSidewaysScroll(page);
   await shot('property');
 
   await go(page, 'Portfolios');

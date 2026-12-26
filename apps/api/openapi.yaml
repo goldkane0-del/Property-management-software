@@ -2518,6 +2518,304 @@ paths:
                   type: array
                   items:
                     type: string
+  /documents:
+    get:
+      operationId: listDocuments
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Document'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: category
+        in: query
+        schema:
+          type: string
+      - name: property_id
+        in: query
+        schema:
+          type: string
+      - name: expiring
+        in: query
+        schema:
+          type: integer
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: uploadDocument
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Document'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              - title
+              - category
+              - expires_on
+              - property_id
+              - unit_id
+              properties:
+                file:
+                  type: string
+                  format: binary
+                title:
+                  type: string
+                category:
+                  type: string
+                expires_on:
+                  type:
+                  - string
+                  - 'null'
+                property_id:
+                  type:
+                  - string
+                  - 'null'
+                unit_id:
+                  type:
+                  - string
+                  - 'null'
+  /documents/{id}:
+    get:
+      operationId: showDocument
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DocumentDetail'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    patch:
+      operationId: updateDocument
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Document'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - title
+              - category
+              - expires_on
+              properties:
+                title:
+                  type: string
+                category:
+                  type: string
+                expires_on:
+                  type:
+                  - string
+                  - 'null'
+    delete:
+      operationId: archiveDocument
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /documents/{id}/versions:
+    post:
+      operationId: uploadDocumentVersion
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Document'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+  /documents/{id}/versions/{number}/download:
+    get:
+      operationId: downloadDocument
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: number
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
 components:
   schemas:
     CheckResult:
@@ -2950,3 +3248,71 @@ components:
           type: integer
         units_occupied:
           type: integer
+    Document:
+      type: object
+      required:
+      - id
+      - property_id
+      - unit_id
+      - category
+      - title
+      - expires_on
+      - version
+      - file_name
+      - mime_type
+      - size
+      properties:
+        id:
+          type: string
+        property_id:
+          type:
+          - string
+          - 'null'
+        unit_id:
+          type:
+          - string
+          - 'null'
+        category:
+          type: string
+        title:
+          type: string
+        expires_on:
+          type:
+          - string
+          - 'null'
+        version:
+          type: integer
+        file_name:
+          type: string
+        mime_type:
+          type: string
+        size:
+          type: integer
+    DocumentDetail:
+      allOf:
+      - $ref: '#/components/schemas/Document'
+      - type: object
+        required:
+        - versions
+        properties:
+          versions:
+            type: array
+            items:
+              type: object
+              required:
+              - number
+              - file_name
+              - size
+              - uploaded_by
+              - created_at
+              properties:
+                number:
+                  type: integer
+                file_name:
+                  type: string
+                size:
+                  type: integer
+                uploaded_by:
+                  type: string
+                created_at:
+                  type: string
