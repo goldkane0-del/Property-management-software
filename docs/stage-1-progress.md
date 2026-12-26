@@ -7,20 +7,22 @@
 - Several companies per person, with a company switcher
 - Email address confirmation, required before inviting people
 - Two-step sign-in with an authenticator app and single-use recovery codes
-- Company name, branches (add and archive), legal entities (add), activity log
-- Overview with live totals, limited by permission
+- Company name, branches (add, rename, archive), legal entities (add, edit name and country;
+  the base currency is fixed), activity log
+- Custom roles (add, change, delete). Nobody can grant, assign or remove more access than they
+  hold. Default roles are read-only and take their permissions from code.
+- Company Owner and Administrator dashboard: live totals, setup checklist, recent activity
+- Other roles see their role names and the totals they are permitted to see
 - Row level security on every new tenant table, with two read-only policies that let a signed-in
   user list their own companies before choosing one
 
-CI: 101 API tests (294 assertions), the web tests from Stage 0, and 12 browser runs including
-email confirmation, invite, join, password reset and two-step sign-in.
+CI: 106 API tests (317 assertions), the web tests from Stage 0, and 12 browser runs including
+email confirmation, custom role, invite, join, password reset and two-step sign-in.
 
 ## Not done yet
 
-- Staff profiles, teams, custom roles, guided onboarding
-- Editing legal entities and renaming branches on screen
+- Staff profiles, teams, guided onboarding (the checklist is not the onboarding flow)
 - Sign-in events in the activity log
-- A dashboard for each role: every role currently gets the same overview, filtered by permission
 - Component tests for the new screens
 
 ## Known limits
@@ -31,6 +33,8 @@ email confirmation, invite, join, password reset and two-step sign-in.
   administrator reset yet.
 - Two-step sign-in is optional for every role.
 - Expired invitations stay under "Pending", marked expired, until revoked or sent again.
-- Only the seven default roles exist; they cannot be customised yet.
+- Default roles cannot be changed; a company adds a custom role instead.
+- Dashboards for the other roles belong to the stages that introduce their work (2 to 8), per
+  the roadmap.
 - Screens have not been reviewed by eye. CI attaches screenshots (artifact `screenshots`).
 - Property and portfolio assignments wait for those records (Stage 2).
