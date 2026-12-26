@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Amenity;
 use App\Models\Property;
-use App\Models\Unit;
 use App\Models\Valuation;
 use App\Support\Access\PropertyScope;
 use App\Support\Audit\Audit;
