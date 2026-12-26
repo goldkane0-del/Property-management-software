@@ -64,7 +64,7 @@ final class ResolveOrganisation
                 }
 
                 if ($mode === 'deferred') {
-                    return new \Symfony\Component\HttpFoundation\Response;
+                    return new Response;
                 }
 
                 $response = $next($request);

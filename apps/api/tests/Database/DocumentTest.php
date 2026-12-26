@@ -28,6 +28,15 @@ function pdf(string $name = 'deed.pdf', string $text = 'first'): UploadedFile
     return UploadedFile::fake()->createWithContent($name, "%PDF-1.4\n{$text}\n%%EOF\n");
 }
 
+/** A real file, so its type is read from its content as it is for a genuine upload. */
+function realFile(string $name, string $contents): UploadedFile
+{
+    $path = tempnam(sys_get_temp_dir(), 'doc');
+    file_put_contents($path, $contents);
+
+    return new UploadedFile($path, $name, null, null, true);
+}
+
 function upload(object $test, ?string $property, array $with = [])
 {
     return $test->post('/api/v1/documents', $with + ['file' => pdf(), 'title' => 'Deed', 'category' => 'property',
@@ -59,7 +68,7 @@ it('stores a file, keeps earlier versions and returns the exact bytes', function
 });
 
 it('refuses disguised, unknown and oversized files and stores nothing', function () {
-    $disguised = UploadedFile::fake()->createWithContent('page.pdf', '<html><script>alert(1)</script></html>');
+    $disguised = realFile('page.pdf', '<html><script>alert(1)</script></html>');
     upload($this, $this->property, ['file' => $disguised])->assertStatus(422);
     upload($this, $this->property, ['file' => UploadedFile::fake()->createWithContent('run.exe', 'MZ')])->assertStatus(422);
     upload($this, $this->property, ['file' => UploadedFile::fake()->create('big.pdf', 10241, 'application/pdf')])
