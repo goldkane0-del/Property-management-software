@@ -79,9 +79,13 @@ export function PropertyPage() {
       <div>
         <h1 className="text-2xl font-semibold">{property.name}</h1>
         <p className="text-muted">
-          {[typeLabel(property.type),
+          {[
+            typeLabel(property.type),
             t(`property.status.${property.status}`),
-            property.address_line, property.city, property.country]
+            property.address_line,
+            property.city,
+            property.country,
+          ]
             .filter(Boolean)
             .join(' · ')}
           {property.archived && ` · ${t('property.archived')}`}

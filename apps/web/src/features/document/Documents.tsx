@@ -221,7 +221,9 @@ export function Documents({
         title={t(`document.dialog.${open?.kind ?? 'upload'}`)}
         onClose={() => setOpen(undefined)}
       >
-        {open?.kind === 'upload' && <DocumentForm propertyId={propertyId} units={units} done={saved} />}
+        {open?.kind === 'upload' && (
+          <DocumentForm propertyId={propertyId} units={units} done={saved} />
+        )}
         {open?.kind === 'edit' && <DocumentForm document={open.document} done={saved} />}
         {open?.kind === 'versions' && (
           <>
