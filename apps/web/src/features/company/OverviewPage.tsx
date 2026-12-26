@@ -99,6 +99,11 @@ export function OverviewPage() {
       </div>
       {administers ? (
         <>
+          {!company.onboarded && (
+            <Link className="inline-block text-brand underline" to="/onboarding">
+              {t('overview.finishSetup')}
+            </Link>
+          )}
           <div>
             <h2 className="mb-2 text-lg font-semibold">{t('overview.setup')}</h2>
             <ul className="divide-y divide-line rounded border border-line bg-surface">

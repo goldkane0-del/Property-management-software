@@ -1551,6 +1551,53 @@ paths:
         required: true
         schema:
           type: string
+  /organisation/onboarding:
+    post:
+      operationId: completeOnboarding
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - legal_entity
+              - branch_name
+              properties:
+                legal_entity:
+                  type:
+                  - object
+                  - 'null'
+                  required:
+                  - name
+                  - country
+                  - base_currency
+                  properties:
+                    name:
+                      type: string
+                    country:
+                      type: string
+                    base_currency:
+                      type: string
+                branch_name:
+                  type:
+                  - string
+                  - 'null'
 components:
   schemas:
     CheckResult:
@@ -1651,6 +1698,7 @@ components:
       - name
       - permissions
       - roles
+      - onboarded
       properties:
         id:
           type: string
@@ -1664,6 +1712,8 @@ components:
           type: array
           items:
             type: string
+        onboarded:
+          type: boolean
     Member:
       type: object
       required:

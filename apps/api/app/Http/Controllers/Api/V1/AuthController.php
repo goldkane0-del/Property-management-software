@@ -6,6 +6,7 @@ use App\Models\Membership;
 use App\Models\Organisation;
 use App\Models\User;
 use App\Support\Access\OrganisationProvisioner;
+use App\Support\Audit\Audit;
 use App\Support\Database\TenantContext;
 use App\Support\Security\EmailVerification;
 use Illuminate\Http\JsonResponse;
@@ -73,8 +74,20 @@ final class AuthController
         return response()->json(null, 204);
     }
 
-    public function logout(Request $request): JsonResponse
+    public function logout(Request $request, TenantContext $context, Audit $audit): JsonResponse
     {
+        $userId = (string) $request->user()?->getAuthIdentifier();
+        $companies = $request->hasSession() ? (array) $request->session()->get("companies.{$userId}") : [];
+
+        foreach ($companies as $organisation) {
+            $context->run((string) $organisation, function () use ($audit, $userId) {
+                $membership = Membership::query()->where('user_id', $userId)->first();
+                if ($membership !== null) {
+                    $audit->record($userId, 'auth.signed_out', 'membership', $membership->id);
+                }
+            });
+        }
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

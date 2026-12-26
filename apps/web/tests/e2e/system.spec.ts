@@ -106,6 +106,15 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Confirm password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Get your company ready' })).toBeVisible();
+  await page.getByLabel('Legal name').fill('Harbour Homes Ltd');
+  await page.getByLabel('Country').fill('NG');
+  await page.getByLabel('Currency').fill('NGN');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('Branch name').fill('Head office');
+  await expectNoSidewaysScroll(page);
+  await shot('onboarding');
+  await page.getByRole('button', { name: 'Finish setup' }).click();
   await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
   await expect(page.getByTestId('count-Members')).toHaveText('1');
 

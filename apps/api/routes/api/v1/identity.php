@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
+use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\OrganisationController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -40,6 +41,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('organisation')->group(function () {
         Route::get('/organisation', [OrganisationController::class, 'show']);
         Route::patch('/organisation', [OrganisationController::class, 'update'])->middleware('permission:'.P::ORGANISATION_UPDATE);
+
+        // Setup creates records, so it needs the right to create each of them.
+        Route::post('/organisation/onboarding', OnboardingController::class)->middleware([
+            'permission:'.P::ORGANISATION_UPDATE, 'permission:'.P::LEGAL_ENTITIES_MANAGE, 'permission:'.P::BRANCHES_MANAGE,
+        ]);
 
         Route::get('/branches', [BranchController::class, 'index']);
         Route::middleware('permission:'.P::BRANCHES_MANAGE)->group(function () {

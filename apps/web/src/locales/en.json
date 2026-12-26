@@ -181,5 +181,16 @@
   "action.staff.profile_changed": "Staff profile changed",
   "action.team.created": "Team added",
   "action.team.updated": "Team changed",
-  "action.team.deleted": "Team deleted"
+  "action.team.deleted": "Team deleted",
+  "onboarding.title": "Get your company ready",
+  "onboarding.step1": "Step 1 of 2: your legal entity. Leave it empty to add it later. Country is a two-letter code, currency a three-letter code.",
+  "onboarding.step2": "Step 2 of 2: your first branch. Leave it empty to add it later.",
+  "onboarding.next": "Next",
+  "onboarding.back": "Back",
+  "onboarding.finish": "Finish setup",
+  "onboarding.incomplete": "Fill in all three fields, or leave all of them empty.",
+  "overview.finishSetup": "Finish guided setup",
+  "action.organisation.onboarded": "Company setup completed",
+  "action.auth.signed_in": "Signed in",
+  "action.auth.signed_out": "Signed out"
 }

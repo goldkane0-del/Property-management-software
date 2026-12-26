@@ -6,6 +6,7 @@ import { RegisterPage } from '../features/auth/RegisterPage';
 import { SecurityPage } from '../features/auth/SecurityPage';
 import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
 import { ActivityPage } from '../features/company/ActivityPage';
+import { OnboardingPage } from '../features/company/OnboardingPage';
 import { OverviewPage } from '../features/company/OverviewPage';
 import { SettingsPage } from '../features/company/SettingsPage';
 import { StatusPage } from '../features/system-status/StatusPage';
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
         Component: AppShell,
         children: [
           { index: true, Component: OverviewPage },
+          { path: 'onboarding', Component: OnboardingPage },
           { path: 'team', Component: TeamPage },
           { path: 'settings', Component: SettingsPage },
           { path: 'activity', Component: ActivityPage },

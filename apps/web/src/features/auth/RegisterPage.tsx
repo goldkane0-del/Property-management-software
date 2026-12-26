@@ -46,7 +46,7 @@ export function RegisterPage() {
         onSubmit={async (values) => {
           await unwrap(api.POST('/auth/register', { body: values as Body }));
           queryClient.clear();
-          await navigate('/');
+          await navigate('/onboarding');
         }}
       />
       <p>

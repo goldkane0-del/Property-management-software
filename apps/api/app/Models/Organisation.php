@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property string $id
  * @property string $name
+ * @property string|null $onboarded_at
  */
 class Organisation extends Model
 {
