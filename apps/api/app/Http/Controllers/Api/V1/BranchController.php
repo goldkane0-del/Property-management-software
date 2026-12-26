@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Branch;
+use App\Models\Membership;
 use App\Support\Audit\Audit;
 use App\Support\Database\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -40,6 +41,7 @@ final class BranchController
     {
         $branch = Branch::query()->whereNull('archived_at')->findOrFail($id);
         $branch->update(['archived_at' => now()]);
+        Membership::query()->where('branch_id', $branch->id)->update(['branch_id' => null]);
         $this->log($request, 'branch.archived', $branch, ['name' => $branch->name], null);
 
         return response()->json(null, 204);

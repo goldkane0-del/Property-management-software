@@ -1280,6 +1280,277 @@ paths:
                   type: string
                 country:
                   type: string
+  /staff/directory:
+    get:
+      operationId: staffDirectory
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - members
+                    - branches
+                    properties:
+                      members:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - id
+                          - name
+                          properties:
+                            id:
+                              type: string
+                            name:
+                              type: string
+                      branches:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - id
+                          - name
+                          properties:
+                            id:
+                              type: string
+                            name:
+                              type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /staff/{id}:
+    patch:
+      operationId: updateStaffProfile
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - id
+                    - job_title
+                    - phone
+                    - branch_id
+                    properties:
+                      id:
+                        type: string
+                      job_title:
+                        type:
+                        - string
+                        - 'null'
+                      phone:
+                        type:
+                        - string
+                        - 'null'
+                      branch_id:
+                        type:
+                        - string
+                        - 'null'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - job_title
+              - phone
+              - branch_id
+              properties:
+                job_title:
+                  type:
+                  - string
+                  - 'null'
+                phone:
+                  type:
+                  - string
+                  - 'null'
+                branch_id:
+                  type:
+                  - string
+                  - 'null'
+  /teams:
+    get:
+      operationId: listTeams
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Team'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createTeam
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Team'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - member_ids
+              properties:
+                name:
+                  type: string
+                member_ids:
+                  type: array
+                  items:
+                    type: string
+  /teams/{id}:
+    patch:
+      operationId: updateTeam
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Team'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - member_ids
+              properties:
+                name:
+                  type: string
+                member_ids:
+                  type: array
+                  items:
+                    type: string
+    delete:
+      operationId: deleteTeam
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
 components:
   schemas:
     CheckResult:
@@ -1401,6 +1672,10 @@ components:
       - email
       - status
       - roles
+      - job_title
+      - phone
+      - branch_id
+      - branch_name
       properties:
         id:
           type: string
@@ -1417,6 +1692,22 @@ components:
           type: array
           items:
             type: string
+        job_title:
+          type:
+          - string
+          - 'null'
+        phone:
+          type:
+          - string
+          - 'null'
+        branch_id:
+          type:
+          - string
+          - 'null'
+        branch_name:
+          type:
+          - string
+          - 'null'
     Role:
       type: object
       required:
@@ -1512,3 +1803,18 @@ components:
         after: {}
         user_name:
           type: string
+    Team:
+      type: object
+      required:
+      - id
+      - name
+      - member_ids
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        member_ids:
+          type: array
+          items:
+            type: string

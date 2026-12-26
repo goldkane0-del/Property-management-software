@@ -167,5 +167,19 @@
   "action.role.updated": "Role changed",
   "action.role.deleted": "Role deleted",
   "action.legal_entity.updated": "Legal entity changed",
-  "company.renameBranch": "Rename"
+  "company.renameBranch": "Rename",
+  "field.jobTitle": "Job title",
+  "field.phone": "Phone",
+  "field.branch": "Branch",
+  "team.noBranch": "No branch",
+  "team.profile": "Profile",
+  "teams.title": "Teams",
+  "teams.add": "Add team",
+  "teams.edit": "Edit team",
+  "teams.name": "Team name",
+  "teams.none": "No teams yet.",
+  "action.staff.profile_changed": "Staff profile changed",
+  "action.team.created": "Team added",
+  "action.team.updated": "Team changed",
+  "action.team.deleted": "Team deleted"
 }

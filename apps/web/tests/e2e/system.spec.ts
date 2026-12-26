@@ -152,6 +152,23 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await expect(joining.getByRole('link', { name: 'Activity' })).toBeVisible();
   await invitee.close();
 
+  await page.reload();
+  const row = page.getByRole('row').filter({ hasText: colleague });
+  await row.getByRole('button', { name: 'Profile' }).click();
+  await dialog.getByLabel('Job title').fill('Senior accountant');
+  await dialog.getByLabel('Branch').selectOption({ label: 'Ikeja' });
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(row).toContainText('Senior accountant · Ikeja');
+
+  await page.getByRole('button', { name: 'Add team' }).click();
+  await dialog.getByLabel('Team name').fill('Finance');
+  await dialog.getByRole('checkbox', { name: 'Bola Accountant' }).check();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'Finance' })).toContainText(
+    'Bola Accountant',
+  );
+  await expectNoSidewaysScroll(page);
+
   await openMenu(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByRole('link', { name: 'Forgot your password?' }).click();

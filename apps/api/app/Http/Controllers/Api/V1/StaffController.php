@@ -25,13 +25,47 @@ final class StaffController
     {
         $page = DB::table('memberships as m')
             ->join('users as u', 'u.id', '=', 'm.user_id')
+            ->leftJoin('branches as b', 'b.id', '=', 'm.branch_id')
             ->where('m.organisation_id', $this->context->organisationId())
             ->orderBy('u.name')
-            ->paginate(25, ['m.id', 'u.name', 'u.email', 'm.status']);
+            ->paginate(25, ['m.id', 'u.name', 'u.email', 'm.status', 'm.job_title', 'm.phone', 'm.branch_id', 'b.name as branch_name']);
 
         $page->through(fn (object $row) => (array) $row + ['roles' => $this->access->rolesOf($row->id)]);
 
         return response()->json($page);
+    }
+
+    /** The short lists that pickers need: every member and every open branch. */
+    public function directory(): JsonResponse
+    {
+        $organisation = $this->context->organisationId();
+
+        return response()->json(['data' => [
+            'members' => DB::table('memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
+                ->where('m.organisation_id', $organisation)->orderBy('u.name')->get(['m.id', 'u.name']),
+            'branches' => DB::table('branches')->where('organisation_id', $organisation)
+                ->whereNull('archived_at')->orderBy('name')->get(['id', 'name']),
+        ]]);
+    }
+
+    public function updateProfile(Request $request, string $id): JsonResponse
+    {
+        $data = $request->validate([
+            'job_title' => ['present', 'nullable', 'string', 'max:100'],
+            'phone' => ['present', 'nullable', 'string', 'max:32', 'regex:/^\+?[0-9 ()-]{5,}$/'],
+            'branch_id' => ['bail', 'present', 'nullable', 'uuid',
+                Rule::exists('branches', 'id')->where('organisation_id', $this->context->organisationId())->whereNull('archived_at')],
+        ]);
+
+        $membership = $this->lockedMember($id);
+        $roles = $this->access->rolesOf($membership->id);
+        $this->guardOwnership($request, $roles, []);
+        $this->guardEscalation($request, $roles);
+        $before = $membership->only(['job_title', 'phone', 'branch_id']);
+        $membership->update($data);
+        $this->record($request, 'staff.profile_changed', $membership, $before, $data);
+
+        return response()->json(['data' => ['id' => $membership->id] + $data]);
     }
 
     public function setRoles(Request $request, string $id): JsonResponse

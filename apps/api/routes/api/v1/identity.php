@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SecurityController;
 use App\Http\Controllers\Api\V1\StaffController;
+use App\Http\Controllers\Api\V1\TeamController;
 use App\Http\Middleware\RequireVerifiedEmail;
 use App\Support\Access\Permissions as P;
 use Illuminate\Support\Facades\Route;
@@ -61,8 +62,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('permission:'.P::TEAM_VIEW)->group(function () {
             Route::get('/staff', [StaffController::class, 'index']);
             Route::get('/roles', [RoleController::class, 'index']);
+            Route::get('/staff/directory', [StaffController::class, 'directory']);
+            Route::get('/teams', [TeamController::class, 'index']);
         });
         Route::middleware('permission:'.P::TEAM_MANAGE)->group(function () {
+            Route::patch('/staff/{id}', [StaffController::class, 'updateProfile'])->whereUuid('id');
+            Route::post('/teams', [TeamController::class, 'store']);
+            Route::patch('/teams/{id}', [TeamController::class, 'update'])->whereUuid('id');
+            Route::delete('/teams/{id}', [TeamController::class, 'destroy'])->whereUuid('id');
             Route::put('/staff/{id}/roles', [StaffController::class, 'setRoles'])->whereUuid('id');
             Route::put('/staff/{id}/status', [StaffController::class, 'setStatus'])->whereUuid('id');
             Route::get('/invitations', [InvitationController::class, 'index']);

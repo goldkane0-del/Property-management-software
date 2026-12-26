@@ -11,11 +11,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $organisation_id
  * @property string $user_id
  * @property string $status
+ * @property string|null $job_title
+ * @property string|null $phone
+ * @property string|null $branch_id
  */
 class Membership extends Model
 {
     use BelongsToOrganisation;
     use HasUuids;
 
-    protected $fillable = ['user_id', 'status'];
+    protected $fillable = ['user_id', 'status', 'job_title', 'phone', 'branch_id'];
 }

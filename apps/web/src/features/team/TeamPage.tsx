@@ -13,6 +13,8 @@ import { t } from '../../lib/i18n';
 import { email as emailSchema } from '../auth/schemas';
 import { can, useCompany } from '../company/session';
 import { Roles } from './Roles';
+import { StaffProfile } from './StaffProfile';
+import { Teams } from './Teams';
 
 const message = (error: unknown) =>
   error instanceof ApiError
@@ -60,6 +62,7 @@ export function TeamPage() {
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Schemas['Member']>();
   const [selected, setSelected] = useState<string[]>([]);
+  const [profiling, setProfiling] = useState<Schemas['Member']>();
 
   const members = useQuery({
     queryKey: [company.id, 'staff', page],
@@ -68,6 +71,10 @@ export function TeamPage() {
   const roles = useQuery({
     queryKey: [company.id, 'roles'],
     queryFn: async () => (await unwrap(api.GET('/roles', { params: { header } }))).data,
+  });
+  const directory = useQuery({
+    queryKey: [company.id, 'directory'],
+    queryFn: async () => (await unwrap(api.GET('/staff/directory', { params: { header } }))).data,
   });
   const roleName = (key: string) => roles.data?.find((role) => role.key === key)?.name ?? key;
 
@@ -103,6 +110,9 @@ export function TeamPage() {
                   <>
                     {m.name}
                     <span className="block text-sm text-muted">{m.email}</span>
+                    <span className="block text-sm text-muted">
+                      {[m.job_title, m.branch_name, m.phone].filter(Boolean).join(' · ')}
+                    </span>
                   </>
                 ),
               },
@@ -126,6 +136,9 @@ export function TeamPage() {
                         }}
                       >
                         {t('team.editRoles')}
+                      </Button>
+                      <Button variant="secondary" onClick={() => setProfiling(m)}>
+                        {t('team.profile')}
                       </Button>
                       <Button
                         variant="secondary"
@@ -152,8 +165,29 @@ export function TeamPage() {
         )}
         <Pager page={page} lastPage={members.data?.last_page ?? 1} onPage={setPage} />
       </div>
+      {directory.data && <Teams members={directory.data.members} change={change} />}
       {roles.data && <Roles roles={roles.data} change={change} />}
       {manage && roles.data && <Invitations roles={roles.data} change={change} />}
+      <Modal
+        open={profiling !== undefined}
+        title={t('team.profile')}
+        onClose={() => setProfiling(undefined)}
+      >
+        {profiling && (
+          <StaffProfile
+            key={profiling.id}
+            member={profiling}
+            branches={directory.data?.branches ?? []}
+            onSave={(body) => {
+              const id = profiling.id;
+              setProfiling(undefined);
+              void change(() =>
+                unwrap(api.PATCH('/staff/{id}', { params: { header, path: { id } }, body })),
+              );
+            }}
+          />
+        )}
+      </Modal>
       <Modal
         open={editing !== undefined}
         title={t('team.editRoles')}
