@@ -16,6 +16,10 @@ export const PROPERTY_TYPES = [
   'retail',
 ] as const;
 
+/** The API sends the category as text; unknown ones show as themselves. */
+export const typeLabel = (type: string) =>
+  t(`property.type.${type}` as Parameters<typeof t>[0]) ?? type;
+
 export const UNIT_STATUSES = ['vacant', 'occupied', 'unavailable'] as const;
 
 type Option = { id: string; name: string };
@@ -32,7 +36,7 @@ export const propertyFields = (branches: Option[]): Field[] => [
   {
     name: 'type',
     label: t('property.type'),
-    options: PROPERTY_TYPES.map((type) => ({ value: type, label: t(`property.type.${type}`) })),
+    options: PROPERTY_TYPES.map((type) => ({ value: type, label: typeLabel(type) })),
   },
   { name: 'branch_id', label: t('field.branch'), options: options(branches, t('team.noBranch')) },
   { name: 'address_line', label: t('property.address') },

@@ -13,7 +13,7 @@ import { api, inCompany, unwrap } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import { required } from '../auth/schemas';
 import { can, useCompany } from '../company/session';
-import { options, propertyBody, propertyFields, propertyShape } from './fields';
+import { options, propertyBody, propertyFields, propertyShape, typeLabel } from './fields';
 
 export function PropertiesPage() {
   const { company } = useCompany();
@@ -80,7 +80,7 @@ export function PropertiesPage() {
               ),
             },
             { key: 'city', header: t('property.city'), cell: (p) => p.city },
-            { key: 'type', header: t('property.type'), cell: (p) => t(`property.type.${p.type}`) },
+            { key: 'type', header: t('property.type'), cell: (p) => typeLabel(p.type) },
             {
               key: 'units',
               header: t('property.units'),

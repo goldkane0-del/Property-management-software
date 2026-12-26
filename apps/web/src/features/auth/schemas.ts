@@ -16,3 +16,10 @@ export function matching<T extends z.ZodType<Record<string, string>, Record<stri
     message: t('validation.match'),
   });
 }
+
+/** A fixed-length letter code, such as a country or currency. */
+export const code = (length: number, message: string) =>
+  z
+    .string()
+    .trim()
+    .regex(new RegExp(`^[A-Za-z]{${length}}$`), message);
