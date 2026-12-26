@@ -7,7 +7,14 @@ import { t } from '../../lib/i18n';
 import { Button } from './Button';
 import { TextField } from './TextField';
 
-export type Field = { name: string; label: string; type?: string; autoComplete?: string };
+export type Field = {
+  name: string;
+  label: string;
+  type?: string;
+  autoComplete?: string;
+  /** Renders a choice list instead of a text input. */
+  options?: { value: string; label: string }[];
+};
 
 type Values = Record<string, string>;
 
@@ -48,14 +55,33 @@ export function ApiForm({ fields, schema, submitLabel, onSubmit, initial }: Prop
 
   return (
     <form noValidate onSubmit={submit} className="space-y-3">
-      {fields.map(({ name, ...field }) => (
-        <TextField
-          key={name}
-          {...field}
-          error={form.formState.errors[name]?.message}
-          {...form.register(name)}
-        />
-      ))}
+      {fields.map(({ name, options, ...field }) =>
+        options ? (
+          <label key={name} className="block font-medium">
+            {field.label}
+            <select
+              className="mt-1 block w-full rounded border border-line bg-surface p-2 font-normal"
+              {...form.register(name)}
+            >
+              {options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            {form.formState.errors[name] && (
+              <span className="text-sm text-danger">{form.formState.errors[name].message}</span>
+            )}
+          </label>
+        ) : (
+          <TextField
+            key={name}
+            {...field}
+            error={form.formState.errors[name]?.message}
+            {...form.register(name)}
+          />
+        ),
+      )}
       {failure && (
         <p role="alert" className="text-danger">
           {failure}

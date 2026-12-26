@@ -107,6 +107,16 @@ function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
   const signOut = useSignOut();
   const links = [
     { to: '/', label: t('nav.overview'), show: true },
+    {
+      to: '/properties',
+      label: t('nav.properties'),
+      show: company && can(company, 'properties.view'),
+    },
+    {
+      to: '/portfolios',
+      label: t('nav.portfolios'),
+      show: company && can(company, 'portfolios.view'),
+    },
     { to: '/team', label: t('nav.team'), show: company && can(company, 'team.view') },
     { to: '/settings', label: t('nav.settings'), show: true },
     { to: '/activity', label: t('nav.activity'), show: company && can(company, 'audit.view') },

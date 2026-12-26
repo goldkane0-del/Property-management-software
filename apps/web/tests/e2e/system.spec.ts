@@ -140,6 +140,32 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send the link again' })).toHaveCount(0);
 
+  await go(page, 'Properties');
+  await page.getByRole('button', { name: 'Add property' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Property name').fill('Marina Court');
+  await form.getByLabel('Street address').fill('1 Marina Road');
+  await form.getByLabel('City').fill('Lagos');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('link', { name: 'Marina Court' }).click();
+  await page.getByRole('button', { name: 'Add unit' }).click();
+  await form.getByLabel('Unit number').fill('A1');
+  await form.getByLabel('Unit type').fill('Flat');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('cell', { name: 'A1' })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot('property');
+
+  await go(page, 'Portfolios');
+  await page.getByRole('button', { name: 'Add portfolio' }).click();
+  await form.getByLabel('Portfolio name').fill('Island');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Choose properties' }).click();
+  await form.getByRole('checkbox', { name: 'Marina Court' }).check();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'Island' })).toContainText('0 / 1');
+  await expectNoSidewaysScroll(page);
+
   await go(page, 'Company settings');
   await page.getByLabel('Branch name').fill('Ikeja');
   await page.getByRole('button', { name: 'Add branch' }).click();

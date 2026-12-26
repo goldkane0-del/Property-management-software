@@ -12,6 +12,7 @@ import { formatInstant } from '../../lib/dates';
 import { t } from '../../lib/i18n';
 import { email as emailSchema } from '../auth/schemas';
 import { can, useCompany } from '../company/session';
+import { Checklist } from '../property/Checklist';
 import { Roles } from './Roles';
 import { StaffProfile } from './StaffProfile';
 import { Teams } from './Teams';
@@ -62,6 +63,7 @@ export function TeamPage() {
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Schemas['Member']>();
   const [selected, setSelected] = useState<string[]>([]);
+  const [assigning, setAssigning] = useState<Schemas['Member']>();
   const [profiling, setProfiling] = useState<Schemas['Member']>();
 
   const members = useQuery({
@@ -140,6 +142,11 @@ export function TeamPage() {
                       <Button variant="secondary" onClick={() => setProfiling(m)}>
                         {t('team.profile')}
                       </Button>
+                      {can(company, 'properties.all') && (
+                        <Button variant="secondary" onClick={() => setAssigning(m)}>
+                          {t('team.assign')}
+                        </Button>
+                      )}
                       <Button
                         variant="secondary"
                         onClick={() =>
@@ -198,6 +205,46 @@ export function TeamPage() {
               setProfiling(undefined);
               void change(() =>
                 unwrap(api.PATCH('/staff/{id}', { params: { header, path: { id } }, body })),
+              );
+            }}
+          />
+        )}
+      </Modal>
+      <Modal
+        open={assigning !== undefined}
+        title={t('team.assign')}
+        onClose={() => setAssigning(undefined)}
+      >
+        {assigning && directory.data && (
+          <Checklist
+            key={assigning.id}
+            groups={[
+              {
+                key: 'property_ids',
+                label: t('nav.properties'),
+                options: directory.data.properties,
+                selected: assigning.property_ids,
+              },
+              {
+                key: 'portfolio_ids',
+                label: t('nav.portfolios'),
+                options: directory.data.portfolios,
+                selected: assigning.portfolio_ids,
+              },
+            ]}
+            onSave={(selected) => {
+              const id = assigning.id;
+              setAssigning(undefined);
+              void change(() =>
+                unwrap(
+                  api.PUT('/staff/{id}/scopes', {
+                    params: { header, path: { id } },
+                    body: {
+                      property_ids: selected.property_ids ?? [],
+                      portfolio_ids: selected.portfolio_ids ?? [],
+                    },
+                  }),
+                ),
               );
             }}
           />

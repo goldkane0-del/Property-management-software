@@ -49,6 +49,13 @@ export function OverviewPage() {
     queryFn: () => unwrap(api.GET('/legal-entities', { params: { header } })),
     enabled: entities,
   });
+  const portfolio = can(company, 'properties.view');
+  const properties = useQuery({
+    queryKey: [company.id, 'property-summary'],
+    queryFn: async () =>
+      (await unwrap(api.GET('/properties/summary', { params: { header } }))).data,
+    enabled: portfolio,
+  });
   const activity = useQuery({
     queryKey: [company.id, 'activity', 1],
     queryFn: () => unwrap(api.GET('/activity-logs', { params: { header } })),
@@ -88,6 +95,13 @@ export function OverviewPage() {
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
+        {portfolio && (
+          <>
+            <Count label={t('nav.properties')} to="/properties" total={properties.data?.properties} />
+            <Count label={t('property.units')} to="/properties" total={properties.data?.units} />
+            <Count label={t('unit.vacantUnits')} to="/properties" total={properties.data?.vacant} />
+          </>
+        )}
         {team && <Count label={t('company.members')} to="/team" total={members.data?.total} />}
         {can(company, 'team.manage') && (
           <Count label={t('company.invitations')} to="/team" total={invitations.data?.total} />
