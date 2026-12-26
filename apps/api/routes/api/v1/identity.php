@@ -8,6 +8,9 @@ use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\OrganisationController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\UnitController;
+use App\Http\Controllers\Api\V1\PropertyController;
+use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\SecurityController;
 use App\Http\Controllers\Api\V1\StaffController;
 use App\Http\Controllers\Api\V1\TeamController;
@@ -79,11 +82,40 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             Route::patch('/teams/{id}', [TeamController::class, 'update'])->whereUuid('id');
             Route::delete('/teams/{id}', [TeamController::class, 'destroy'])->whereUuid('id');
             Route::put('/staff/{id}/roles', [StaffController::class, 'setRoles'])->whereUuid('id');
+            Route::put('/staff/{id}/scopes', [StaffController::class, 'setScopes'])->whereUuid('id');
             Route::post('/staff/{id}/sign-out', [StaffController::class, 'signOut'])->whereUuid('id');
             Route::put('/staff/{id}/status', [StaffController::class, 'setStatus'])->whereUuid('id');
             Route::get('/invitations', [InvitationController::class, 'index']);
             Route::post('/invitations', [InvitationController::class, 'store'])->middleware(RequireVerifiedEmail::class);
             Route::delete('/invitations/{id}', [InvitationController::class, 'revoke'])->whereUuid('id');
+        });
+
+        Route::middleware('permission:'.P::PROPERTIES_VIEW)->group(function () {
+            Route::get('/properties', [PropertyController::class, 'index']);
+            Route::get('/properties/summary', [PropertyController::class, 'summary']);
+            Route::get('/properties/{id}', [PropertyController::class, 'show'])->whereUuid('id');
+            Route::get('/units/{id}/history', [UnitController::class, 'history'])->whereUuid('id');
+        });
+        Route::middleware('permission:'.P::PROPERTIES_MANAGE)->group(function () {
+            Route::patch('/properties/{id}', [PropertyController::class, 'update'])->whereUuid('id');
+            Route::post('/properties/{propertyId}/buildings', [UnitController::class, 'storeBuilding'])->whereUuid('propertyId');
+            Route::delete('/buildings/{id}', [UnitController::class, 'destroyBuilding'])->whereUuid('id');
+            Route::post('/properties/{propertyId}/units', [UnitController::class, 'store'])->whereUuid('propertyId');
+            Route::patch('/units/{id}', [UnitController::class, 'update'])->whereUuid('id');
+            Route::delete('/units/{id}', [UnitController::class, 'archive'])->whereUuid('id');
+        });
+        Route::middleware('permission:'.P::PROPERTIES_CREATE)->group(function () {
+            Route::post('/properties', [PropertyController::class, 'store']);
+            Route::post('/properties/{id}/archive', [PropertyController::class, 'archive'])->whereUuid('id');
+            Route::post('/properties/{id}/restore', [PropertyController::class, 'restore'])->whereUuid('id');
+            Route::delete('/properties/{id}', [PropertyController::class, 'destroy'])->whereUuid('id');
+        });
+        Route::get('/portfolios', [PortfolioController::class, 'index'])->middleware('permission:'.P::PORTFOLIOS_VIEW);
+        Route::patch('/portfolios/{id}', [PortfolioController::class, 'update'])->whereUuid('id')->middleware('permission:'.P::PORTFOLIOS_EDIT);
+        Route::middleware('permission:'.P::PORTFOLIOS_MANAGE)->group(function () {
+            Route::post('/portfolios', [PortfolioController::class, 'store']);
+            Route::put('/portfolios/{id}/properties', [PortfolioController::class, 'setProperties'])->whereUuid('id');
+            Route::delete('/portfolios/{id}', [PortfolioController::class, 'destroy'])->whereUuid('id');
         });
 
         Route::get('/activity-logs', [StaffController::class, 'activity'])->middleware('permission:'.P::AUDIT_VIEW);
