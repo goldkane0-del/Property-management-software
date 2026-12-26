@@ -15,7 +15,14 @@ export function renderInCompany(element: ReactElement, permissions: string[]) {
       mfa_enabled: false,
       organisations: [{ id: 'c1', name: 'Ada Homes' }],
     },
-    company: { id: 'c1', name: 'Ada Homes', onboarded: false, mfa_required: false, roles: [], permissions },
+    company: {
+      id: 'c1',
+      name: 'Ada Homes',
+      onboarded: false,
+      mfa_required: false,
+      roles: [],
+      permissions,
+    },
   };
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 

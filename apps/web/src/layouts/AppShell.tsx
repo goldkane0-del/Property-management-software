@@ -154,7 +154,9 @@ function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
               {links
                 .filter((link) => link.show)
                 // Until two-step sign-in is on, only these two lead anywhere.
-                .filter((link) => !company?.mfa_required || ['/security', '/status'].includes(link.to))
+                .filter(
+                  (link) => !company?.mfa_required || ['/security', '/status'].includes(link.to),
+                )
                 .map((link) => (
                   <li key={link.to}>
                     <NavLink
