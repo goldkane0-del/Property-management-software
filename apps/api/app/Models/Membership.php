@@ -14,11 +14,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $job_title
  * @property string|null $phone
  * @property string|null $branch_id
+ * @property int|null $sessions_revoked_at
  */
 class Membership extends Model
 {
     use BelongsToOrganisation;
     use HasUuids;
 
-    protected $fillable = ['user_id', 'status', 'job_title', 'phone', 'branch_id'];
+    protected $fillable = ['user_id', 'status', 'job_title', 'phone', 'branch_id', 'sessions_revoked_at'];
+
+    protected $casts = ['sessions_revoked_at' => 'integer'];
 }

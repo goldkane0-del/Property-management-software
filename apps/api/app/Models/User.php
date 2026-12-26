@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $two_factor_confirmed_at
  * @property list<string>|null $two_factor_recovery_codes
  * @property int|null $two_factor_last_step
+ * @property int|null $sessions_revoked_at
  */
 class User extends Authenticatable
 {
@@ -38,6 +39,7 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_last_step' => 'integer',
+            'sessions_revoked_at' => 'integer',
         ];
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Models\User;
 use App\Support\Security\EmailVerification;
+use App\Support\Security\Sessions;
 use App\Support\Security\Totp;
 use App\Support\Security\TwoFactor;
 use Illuminate\Http\JsonResponse;
@@ -61,6 +62,8 @@ final class SecurityController
             throw ValidationException::withMessages(['code' => 'That code is not correct.']);
         }
         $user->forceFill(['two_factor_confirmed_at' => now(), 'two_factor_last_step' => $step])->save();
+        // Sessions opened with a password alone end now.
+        $this->endOtherSessions($request, $user);
 
         return response()->json(['data' => ['recovery_codes' => $twoFactor->newRecoveryCodes($user)]]);
     }
@@ -103,6 +106,22 @@ final class SecurityController
         $request->session()->regenerate();
 
         return response()->json(null, 204);
+    }
+
+    public function revokeSessions(Request $request): JsonResponse
+    {
+        $this->endOtherSessions($request, $this->user($request));
+
+        return response()->json(null, 204);
+    }
+
+    private function endOtherSessions(Request $request, User $user): void
+    {
+        $now = Sessions::now();
+        $user->forceFill(['sessions_revoked_at' => $now])->save();
+        if ($request->hasSession()) {
+            $request->session()->put(Sessions::SIGNED_IN_AT, $now);
+        }
     }
 
     private function user(Request $request): User

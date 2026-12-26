@@ -1598,6 +1598,41 @@ paths:
                   type:
                   - string
                   - 'null'
+  /auth/sessions/revoke:
+    post:
+      operationId: revokeSessions
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /staff/{id}/sign-out:
+    post:
+      operationId: signOutMember
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
 components:
   schemas:
     CheckResult:
@@ -1699,6 +1734,7 @@ components:
       - permissions
       - roles
       - onboarded
+      - mfa_required
       properties:
         id:
           type: string
@@ -1713,6 +1749,8 @@ components:
           items:
             type: string
         onboarded:
+          type: boolean
+        mfa_required:
           type: boolean
     Member:
       type: object

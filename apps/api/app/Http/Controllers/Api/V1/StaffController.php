@@ -8,6 +8,7 @@ use App\Support\Access\AccessControl;
 use App\Support\Access\Permissions;
 use App\Support\Audit\Audit;
 use App\Support\Database\TenantContext;
+use App\Support\Security\Sessions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +67,19 @@ final class StaffController
         $this->record($request, 'staff.profile_changed', $membership, $before, $data);
 
         return response()->json(['data' => ['id' => $membership->id] + $data]);
+    }
+
+    /** Ends the member's current sessions in this company. They can sign in again. */
+    public function signOut(Request $request, string $id): JsonResponse
+    {
+        $membership = $this->lockedMember($id);
+        $roles = $this->access->rolesOf($membership->id);
+        $this->guardOwnership($request, $roles, []);
+        $this->guardEscalation($request, $roles);
+        $membership->update(['sessions_revoked_at' => Sessions::now()]);
+        $this->record($request, 'staff.signed_out', $membership, [], []);
+
+        return response()->json(null, 204);
     }
 
     public function setRoles(Request $request, string $id): JsonResponse

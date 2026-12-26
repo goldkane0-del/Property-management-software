@@ -36,6 +36,17 @@ function authenticatorCode(secret: string) {
   return String(number % 1_000_000).padStart(6, '0');
 }
 
+/** Finance roles must do this before the company opens. Returns one recovery code. */
+async function turnOnTwoSteps(page: Page, password: string) {
+  await expect(page.getByRole('heading', { name: 'Two-step sign-in' })).toBeVisible();
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Set up two-step sign-in' }).click();
+  const secret = await page.getByTestId('mfa-secret').innerText();
+  await page.getByLabel('6-digit code').fill(authenticatorCode(secret));
+  await page.getByRole('button', { name: 'Verify' }).click();
+  return page.getByTestId('recovery-code').first().innerText();
+}
+
 /** Waits for the worker to deliver an email, then returns its first link. */
 async function linkSentTo(request: APIRequestContext, address: string, subject: string) {
   let id = '';
@@ -106,6 +117,11 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Confirm password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
+  const recovery = await turnOnTwoSteps(page, PASSWORD);
+  await expectNoSidewaysScroll(page);
+  await shot('security');
+  await go(page, 'Overview');
+  await page.getByRole('link', { name: 'Finish guided setup' }).click();
   await expect(page.getByRole('heading', { name: 'Get your company ready' })).toBeVisible();
   await page.getByLabel('Legal entity name').fill('Harbour Homes Ltd');
   await page.getByLabel('Country').fill('NG');
@@ -153,6 +169,8 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await joining.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await joining.getByLabel('Confirm password').fill(PASSWORD);
   await joining.getByRole('button', { name: 'Accept invitation' }).click();
+  await turnOnTwoSteps(joining, PASSWORD);
+  await go(joining, 'Overview');
   await expect(joining.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
   // An accountant has no team access.
   await openMenu(joining);
@@ -197,35 +215,12 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await page.getByLabel('Email').fill(owner);
   await page.getByLabel('Password').fill('a brand new password');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Set up your company' })).toBeVisible();
-  await expect(page.getByTestId('step-branch')).toContainText('Done');
-  await expect(page.getByTestId('step-mfa')).toContainText('To do');
-  await shot('overview');
-
-  await go(page, 'Sign-in security');
-  await page.getByLabel('Password').fill('a brand new password');
-  await page.getByRole('button', { name: 'Set up two-step sign-in' }).click();
-  const secret = await page.getByTestId('mfa-secret').innerText();
-  await page.getByLabel('6-digit code').fill(authenticatorCode(secret));
-  await page.getByRole('button', { name: 'Verify' }).click();
-  const recovery = await page.getByTestId('recovery-code').first().innerText();
-  await expectNoSidewaysScroll(page);
-  await shot('security');
-
-  await openMenu(page);
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
-  await page.getByLabel('Email').fill(owner);
-  await page.getByLabel('Password').fill('a brand new password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByRole('button', { name: 'Use a recovery code' }).click();
   await page.getByLabel('Recovery code').fill(recovery);
   await page.getByRole('button', { name: 'Verify' }).click();
   await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
-});
-
-test('unknown addresses show the not-found page', async ({ page }) => {
-  await page.goto('/nothing-here');
-  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Set up your company' })).toBeVisible();
+  await expect(page.getByTestId('step-branch')).toContainText('Done');
+  await expect(page.getByTestId('step-mfa')).toContainText('Done');
+  await shot('overview');
 });

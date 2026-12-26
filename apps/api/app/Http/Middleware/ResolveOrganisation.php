@@ -3,9 +3,11 @@
 namespace App\Http\Middleware;
 
 use App\Models\Membership;
+use App\Models\User;
 use App\Support\Access\AccessControl;
 use App\Support\Audit\Audit;
 use App\Support\Database\TenantContext;
+use App\Support\Security\Sessions;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -38,9 +40,20 @@ final class ResolveOrganisation
                 $membership = Membership::query()->where('user_id', $userId)->where('status', 'active')->first();
                 // The same answer for an unknown company and someone else's.
                 abort_if($membership === null, 404);
+                if (Sessions::revoked($request, $membership->sessions_revoked_at)) {
+                    Sessions::end($request);
+                }
 
                 $request->attributes->set('membership', $membership);
                 $request->attributes->set('permissions', $this->access->permissionsOf($membership->id));
+
+                // Until two-step sign-in is on, only the company summary is readable.
+                $user = $request->user();
+                $mfaRequired = $user instanceof User && $user->two_factor_confirmed_at === null
+                    && array_intersect($this->access->rolesOf($membership->id), (array) config('security.mfa_roles')) !== [];
+                $request->attributes->set('mfa_required', $mfaRequired);
+                abort_if($mfaRequired && ! ($request->isMethod('GET') && $request->is('api/v1/organisation')),
+                    403, 'Turn on two-step sign-in to use this company.');
 
                 if ($first) {
                     $this->audit->record($userId, 'auth.signed_in', 'membership', $membership->id);

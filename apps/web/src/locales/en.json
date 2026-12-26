@@ -192,5 +192,11 @@
   "overview.finishSetup": "Finish guided setup",
   "action.organisation.onboarded": "Company setup completed",
   "action.auth.signed_in": "Signed in",
-  "action.auth.signed_out": "Signed out"
+  "action.auth.signed_out": "Signed out",
+  "mfa.required": "Your role handles money, so two-step sign-in must be on before you can use this company.",
+  "mfa.signOutOthers": "Sign out other sessions",
+  "mfa.signedOutOthers": "Your other sessions have been signed out.",
+  "team.signOut": "End sessions",
+  "team.signedOut": "Their sessions have been signed out.",
+  "action.staff.signed_out": "Member signed out"
 }

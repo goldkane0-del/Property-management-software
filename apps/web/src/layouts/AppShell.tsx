@@ -5,7 +5,7 @@ import { Button } from '../components/ui/Button';
 import { ErrorState, LoadingState } from '../components/ui/states';
 import { UnverifiedNotice } from '../features/auth/UnverifiedNotice';
 import { can, useMe, type CompanyContext } from '../features/company/session';
-import { api, inCompany, unwrap, type Schemas } from '../lib/api';
+import { api, ApiError, inCompany, unwrap, type Schemas } from '../lib/api';
 import { t } from '../lib/i18n';
 
 const KEY = 'pms.company';
@@ -45,6 +45,13 @@ export function AppShell() {
   if (me.isPending) return <LoadingState />;
   if (!me.data) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   if (!companyId) return <NoCompany />;
+  // Another session or a manager ended this one.
+  if (company.error instanceof ApiError && company.error.status === 401) {
+    return <Navigate to="/login" replace />;
+  }
+  if (company.data?.mfa_required && location.pathname !== '/security') {
+    return <Navigate to="/security" replace />;
+  }
 
   return (
     <Frame
@@ -146,6 +153,8 @@ function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
             <ul className="space-y-1 px-2 pb-4">
               {links
                 .filter((link) => link.show)
+                // Until two-step sign-in is on, only these two lead anywhere.
+                .filter((link) => !company?.mfa_required || ['/security', '/status'].includes(link.to))
                 .map((link) => (
                   <li key={link.to}>
                     <NavLink

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { z } from 'zod';
 import { ApiForm } from '../../components/ui/ApiForm';
 import { Button } from '../../components/ui/Button';
+import { useToast } from '../../components/ui/Toast';
 import { api, unwrap } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import { useCompany } from '../company/session';
@@ -18,15 +19,22 @@ const passwordField = [
 ];
 
 export function SecurityPage() {
-  const { me } = useCompany();
+  const { me, company } = useCompany();
+  const toast = useToast();
   const queryClient = useQueryClient();
   const [key, setKey] = useState<{ secret: string; uri: string }>();
   const [codes, setCodes] = useState<string[]>();
-  const reload = () => queryClient.invalidateQueries({ queryKey: ['me'] });
+  // Turning two-step sign-in on or off changes what the company allows.
+  const reload = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['me'] }),
+      queryClient.invalidateQueries({ queryKey: ['company'] }),
+    ]);
 
   return (
     <section className="max-w-md space-y-4">
       <h1 className="text-2xl font-semibold">{t('mfa.title')}</h1>
+      {company.mfa_required && <p role="alert">{t('mfa.required')}</p>}
       {codes ? (
         <>
           <p>{t('mfa.saveCodes')}</p>
@@ -100,6 +108,16 @@ export function SecurityPage() {
           />
         </>
       )}
+      <Button
+        variant="secondary"
+        onClick={() =>
+          void unwrap(api.POST('/auth/sessions/revoke'))
+            .then(() => toast(t('mfa.signedOutOthers')))
+            .catch(() => toast(t('error.unexpected')))
+        }
+      >
+        {t('mfa.signOutOthers')}
+      </Button>
     </section>
   );
 }

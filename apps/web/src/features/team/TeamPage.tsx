@@ -157,6 +157,21 @@ export function TeamPage() {
                       >
                         {t(m.status === 'active' ? 'team.suspend' : 'team.reactivate')}
                       </Button>
+                      <Button
+                        variant="secondary"
+                        onClick={() =>
+                          void change(async () => {
+                            await unwrap(
+                              api.POST('/staff/{id}/sign-out', {
+                                params: { header, path: { id: m.id } },
+                              }),
+                            );
+                            toast(t('team.signedOut'));
+                          })
+                        }
+                      >
+                        {t('team.signOut')}
+                      </Button>
                     </div>
                   ),
               },

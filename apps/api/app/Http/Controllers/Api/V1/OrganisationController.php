@@ -31,6 +31,7 @@ final class OrganisationController
         return response()->json(['data' => [
             'id' => $organisation->id,
             'name' => $organisation->name,
+            'mfa_required' => $request->attributes->get('mfa_required'),
             'onboarded' => $organisation->onboarded_at !== null,
             'permissions' => $request->attributes->get('permissions'),
             'roles' => Role::query()->whereIn('key', $access->rolesOf($membership->id))->orderBy('name')->pluck('name'),

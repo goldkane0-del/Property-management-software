@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Models\User;
+use App\Support\Security\Sessions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password as Broker;
@@ -35,6 +36,7 @@ final class PasswordController
             $user->forceFill([
                 'password' => $password,
                 'remember_token' => Str::random(60),
+                'sessions_revoked_at' => Sessions::now(),
                 'email_verified_at' => $user->email_verified_at ?? now(),
             ])->save();
         });
