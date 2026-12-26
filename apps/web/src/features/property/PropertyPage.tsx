@@ -19,6 +19,7 @@ import {
   propertyBody,
   propertyFields,
   propertyShape,
+  typeLabel,
   UNIT_STATUSES,
 } from './fields';
 
@@ -75,7 +76,7 @@ export function PropertyPage() {
         <h1 className="text-2xl font-semibold">{property.name}</h1>
         <p className="text-muted">
           {[
-            t(`property.type.${property.type}`),
+            typeLabel(property.type),
             property.address_line,
             property.city,
             property.country,

@@ -81,7 +81,11 @@ final class PortfolioController
         return response()->json(['data' => $this->present($request, $portfolio)]);
     }
 
-    /** Company-wide members see every portfolio; others only those assigned to them. */
+    /**
+     * Company-wide members see every portfolio; others only those assigned to them.
+     *
+     * @return Builder<Portfolio>
+     */
     private function visible(Request $request): Builder
     {
         $query = Portfolio::query();
