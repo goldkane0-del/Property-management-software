@@ -13,19 +13,23 @@
   hold. Default roles are read-only and take their permissions from code.
 - Staff profiles (job title, phone, branch), managed by whoever manages the team
 - Teams (add, change, delete). Teams group people and grant no access.
+- Guided onboarding after registration (legal entity and first branch; either can be skipped)
+- Sign-in and sign-out entries in each company's activity log, for companies the session opens
+- Component tests for onboarding, staff profile and teams
 - Company Owner and Administrator dashboard: live totals, setup checklist, recent activity
 - Other roles see their role names and the totals they are permitted to see
 - Row level security on every new tenant table, with two read-only policies that let a signed-in
   user list their own companies before choosing one
 
-CI: 109 API tests (335 assertions), the web tests from Stage 0, and 12 browser runs including
+CI: 112 API tests (357 assertions), 15 web tests, and 12 browser runs including onboarding,
 email confirmation, custom role, invite, join, staff profile, team, password reset and two-step sign-in.
 
 ## Not done yet
 
-- Guided onboarding (the checklist is not the onboarding flow)
-- Sign-in events in the activity log
-- Component tests for the new screens
+Both are security controls in the approved architecture:
+
+- Two-step sign-in is not yet required for finance roles (it is optional for everyone)
+- Session revocation: no "sign out everywhere" or administrator sign-out of a member
 
 ## Known limits
 
@@ -33,7 +37,7 @@ email confirmation, custom role, invite, join, staff profile, team, password res
 - The authenticator key is typed or opened by link; there is no QR code.
 - Losing both the authenticator and the recovery codes needs manual help; there is no
   administrator reset yet.
-- Two-step sign-in is optional for every role.
+- Failed sign-in attempts are not recorded.
 - Expired invitations stay under "Pending", marked expired, until revoked or sent again.
 - Default roles cannot be changed; a company adds a custom role instead.
 - Dashboards for the other roles belong to the stages that introduce their work (2 to 8), per
