@@ -1,4 +1,6 @@
-# Stage 1 progress (not complete)
+# Stage 1 summary (ready for review)
+
+The roadmap's test for this stage is that all isolation and permission tests pass. They do.
 
 ## Done, with screens
 
@@ -28,6 +30,14 @@
 CI: 115 API tests (378 assertions), 15 web tests, and 12 browser runs including onboarding,
 email confirmation, custom role, invite, join, staff profile, team, password reset and two-step sign-in.
 
+## Deferred to later stages
+
+- Property and portfolio assignments for staff (brief section 18): need those records (Stage 2)
+- Tenant and Property Owner roles and portals (Stage 7); Super Administrator (Stage 9)
+- Dashboards for the other roles (Stages 2 to 8)
+- Tax rates, listed under the organisation API: with accounting (Stage 5A)
+- Strict Content Security Policy, backups and restore tests: production hardening (Stage 11)
+
 ## Known limits
 
 - Registration says when an email address is already taken.
@@ -37,7 +47,5 @@ email confirmation, custom role, invite, join, staff profile, team, password res
 - Failed sign-in attempts are not recorded.
 - Expired invitations stay under "Pending", marked expired, until revoked or sent again.
 - Default roles cannot be changed; a company adds a custom role instead.
-- Dashboards for the other roles belong to the stages that introduce their work (2 to 8), per
-  the roadmap.
 - Screens have not been reviewed by eye. CI attaches screenshots (artifact `screenshots`).
-- Property and portfolio assignments wait for those records (Stage 2).
+- Component tests cover onboarding, staff profile and teams, not every Stage 1 screen.

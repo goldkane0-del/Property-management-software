@@ -1,7 +1,7 @@
 # Property Management System
 
-A multi-tenant property management SaaS. **Current stage: 1, in progress** (see
-[progress](docs/stage-1-progress.md)). Companies can register and manage their team; there are no
+A multi-tenant property management SaaS. **Current stage: 1, ready for review** (see
+[summary](docs/stage-1-summary.md)). Companies can register and manage their team; there are no
 properties, leases or payments yet.
 
 ## Quick start
