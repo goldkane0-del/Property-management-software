@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Membership;
 use App\Models\Organisation;
-use App\Models\Role;
 use App\Support\Access\AccessControl;
 use App\Support\Access\Permissions;
 use App\Support\Audit\Audit;
@@ -35,16 +34,11 @@ final class StaffController
         return response()->json($page);
     }
 
-    public function roles(): JsonResponse
-    {
-        return response()->json(['data' => Role::query()->orderBy('name')->get(['key', 'name'])]);
-    }
-
     public function setRoles(Request $request, string $id): JsonResponse
     {
         $data = $request->validate([
             'roles' => ['required', 'array', 'min:1'],
-            'roles.*' => ['string', 'distinct', Rule::in(array_keys(Permissions::ROLES))],
+            'roles.*' => ['string', 'distinct', Rule::exists('roles', 'key')->where('organisation_id', $this->context->organisationId())],
         ]);
         /** @var list<string> $roles */
         $roles = array_values($data['roles']);
@@ -52,6 +46,7 @@ final class StaffController
         $membership = $this->lockedMember($id);
         $before = $this->access->rolesOf($membership->id);
         $this->guardOwnership($request, $before, $roles);
+        $this->guardEscalation($request, [...$before, ...$roles]);
         $this->access->setRoles($membership, $roles);
         $this->requireAnOwner();
         $this->record($request, 'staff.roles_changed', $membership, ['roles' => $before], ['roles' => $roles]);
@@ -66,6 +61,7 @@ final class StaffController
         $membership = $this->lockedMember($id);
         $roles = $this->access->rolesOf($membership->id);
         $this->guardOwnership($request, $roles, []);
+        $this->guardEscalation($request, $roles);
         $before = ['status' => $membership->status];
         $membership->update($data);
         $this->requireAnOwner();
@@ -107,6 +103,17 @@ final class StaffController
         if (in_array(Permissions::OWNER_ROLE, [...$current, ...$next], true)) {
             abort_unless(in_array(Permissions::OWNER_ROLE, $this->access->rolesOf($actor->id), true), 403);
         }
+    }
+
+    /**
+     * Nobody may give, or act on, more access than they hold themselves.
+     *
+     * @param  list<string>  $roles
+     */
+    private function guardEscalation(Request $request, array $roles): void
+    {
+        $held = (array) $request->attributes->get('permissions');
+        abort_if(array_diff($this->access->permissionsForRoles($roles), $held) !== [], 403);
     }
 
     private function requireAnOwner(): void

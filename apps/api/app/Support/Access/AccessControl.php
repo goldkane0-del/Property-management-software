@@ -14,14 +14,47 @@ final class AccessControl
 {
     public function __construct(private readonly TenantContext $context) {}
 
+    /**
+     * Default roles take their permissions from code, so a permission added by a later stage
+     * reaches existing companies. Only custom roles store theirs.
+     */
     public function provisionRoles(): void
     {
-        foreach (Permissions::ROLES as $key => [$name, $permissions]) {
-            $role = Role::create(['key' => $key, 'name' => $name]);
+        foreach (Permissions::ROLES as $key => [$name]) {
+            Role::create(['key' => $key, 'name' => $name]);
+        }
+    }
 
-            foreach ($permissions as $permission) {
-                DB::table('role_permissions')->insert($this->row(['role_id' => $role->id, 'permission' => $permission]));
-            }
+    /**
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    public function permissionsForRoles(array $keys): array
+    {
+        $permissions = [];
+        foreach ($keys as $key) {
+            $permissions = [...$permissions, ...(Permissions::ROLES[$key][1] ?? [])];
+        }
+
+        /** @var list<string> $custom */
+        $custom = DB::table('role_permissions as rp')
+            ->join('roles as r', 'r.id', '=', 'rp.role_id')
+            ->where('rp.organisation_id', $this->organisation())
+            ->whereIn('r.key', array_diff($keys, array_keys(Permissions::ROLES)))
+            ->pluck('rp.permission')
+            ->all();
+
+        return array_values(array_unique([...$permissions, ...$custom]));
+    }
+
+    /** @param list<string> $permissions */
+    public function setPermissions(Role $role, array $permissions): void
+    {
+        DB::table('role_permissions')
+            ->where('organisation_id', $this->organisation())->where('role_id', $role->id)->delete();
+
+        foreach ($permissions as $permission) {
+            DB::table('role_permissions')->insert($this->row(['role_id' => $role->id, 'permission' => $permission]));
         }
     }
 
@@ -54,14 +87,7 @@ final class AccessControl
     /** @return list<string> */
     public function permissionsOf(string $membershipId): array
     {
-        /** @var list<string> */
-        return DB::table('membership_roles as mr')
-            ->join('role_permissions as rp', 'rp.role_id', '=', 'mr.role_id')
-            ->where('mr.organisation_id', $this->organisation())
-            ->where('mr.membership_id', $membershipId)
-            ->distinct()
-            ->pluck('rp.permission')
-            ->all();
+        return $this->permissionsForRoles($this->rolesOf($membershipId));
     }
 
     public function activeOwnerCount(): int

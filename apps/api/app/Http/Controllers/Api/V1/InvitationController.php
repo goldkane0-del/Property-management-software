@@ -27,13 +27,13 @@ final class InvitationController
             ->orderByDesc('created_at')->paginate(25, ['id', 'email', 'roles', 'expires_at']));
     }
 
-    public function store(Request $request, AccessControl $access): JsonResponse
+    public function store(Request $request, AccessControl $access, TenantContext $context): JsonResponse
     {
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255'],
             'roles' => ['required', 'array', 'min:1'],
-            'roles.*' => ['string', 'distinct', Rule::in(array_keys(Permissions::ROLES))],
+            'roles.*' => ['string', 'distinct', Rule::exists('roles', 'key')->where('organisation_id', $context->organisationId())],
         ]);
         /** @var list<string> $roles */
         $roles = array_values($data['roles']);
@@ -43,6 +43,9 @@ final class InvitationController
             $actor = $request->attributes->get('membership');
             abort_unless(in_array(Permissions::OWNER_ROLE, $access->rolesOf($actor->id), true), 403);
         }
+
+        $held = (array) $request->attributes->get('permissions');
+        abort_if(array_diff($access->permissionsForRoles($roles), $held) !== [], 403);
 
         $invitation = $this->invitations->invite($data['email'], $roles, (string) $request->user()?->getAuthIdentifier());
 

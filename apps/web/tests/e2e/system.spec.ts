@@ -123,8 +123,15 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await shot('settings');
 
   await go(page, 'Team');
+  await page.getByRole('button', { name: 'Add role' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Role name').fill('Bookkeeper');
+  await dialog.getByRole('checkbox', { name: 'View activity' }).check();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('cell', { name: 'Bookkeeper' })).toBeVisible();
   await page.getByLabel('Email').fill(colleague);
   await page.getByRole('checkbox', { name: 'Accountant' }).check();
+  await page.getByRole('checkbox', { name: 'Bookkeeper' }).check();
   await page.getByRole('button', { name: 'Send invitation' }).click();
   await expect(page.getByRole('cell', { name: colleague })).toBeVisible();
   await expectNoSidewaysScroll(page);
@@ -141,6 +148,8 @@ test('register, verify, invite, join, reset a password and use two steps', async
   // An accountant has no team access.
   await openMenu(joining);
   await expect(joining.getByRole('link', { name: 'Team' })).toHaveCount(0);
+  // The custom role adds exactly its own permission.
+  await expect(joining.getByRole('link', { name: 'Activity' })).toBeVisible();
   await invitee.close();
 
   await openMenu(page);
@@ -163,6 +172,9 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await page.getByLabel('Password').fill('a brand new password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Set up your company' })).toBeVisible();
+  await expect(page.getByTestId('step-branch')).toContainText('Done');
+  await expect(page.getByTestId('step-mfa')).toContainText('To do');
   await shot('overview');
 
   await go(page, 'Sign-in security');

@@ -726,6 +726,48 @@ paths:
         required: true
         schema:
           type: string
+    post:
+      operationId: createRole
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Role'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - permissions
+              properties:
+                name:
+                  type: string
+                permissions:
+                  type: array
+                  items:
+                    type: string
   /activity-logs:
     get:
       operationId: listActivity
@@ -1122,6 +1164,122 @@ paths:
               properties:
                 password:
                   type: string
+  /roles/{id}:
+    patch:
+      operationId: updateRole
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Role'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - permissions
+              properties:
+                name:
+                  type: string
+                permissions:
+                  type: array
+                  items:
+                    type: string
+    delete:
+      operationId: deleteRole
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /legal-entities/{id}:
+    patch:
+      operationId: updateLegalEntity
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LegalEntity'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - country
+              properties:
+                name:
+                  type: string
+                country:
+                  type: string
 components:
   schemas:
     CheckResult:
@@ -1221,12 +1379,17 @@ components:
       - id
       - name
       - permissions
+      - roles
       properties:
         id:
           type: string
         name:
           type: string
         permissions:
+          type: array
+          items:
+            type: string
+        roles:
           type: array
           items:
             type: string
@@ -1257,13 +1420,24 @@ components:
     Role:
       type: object
       required:
+      - id
       - key
       - name
+      - custom
+      - permissions
       properties:
+        id:
+          type: string
         key:
           type: string
         name:
           type: string
+        custom:
+          type: boolean
+        permissions:
+          type: array
+          items:
+            type: string
     Invitation:
       type: object
       required:

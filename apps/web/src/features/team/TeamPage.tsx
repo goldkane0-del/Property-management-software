@@ -12,6 +12,7 @@ import { formatInstant } from '../../lib/dates';
 import { t } from '../../lib/i18n';
 import { email as emailSchema } from '../auth/schemas';
 import { can, useCompany } from '../company/session';
+import { Roles } from './Roles';
 
 const message = (error: unknown) =>
   error instanceof ApiError
@@ -151,6 +152,7 @@ export function TeamPage() {
         )}
         <Pager page={page} lastPage={members.data?.last_page ?? 1} onPage={setPage} />
       </div>
+      {roles.data && <Roles roles={roles.data} change={change} />}
       {manage && roles.data && <Invitations roles={roles.data} change={change} />}
       <Modal
         open={editing !== undefined}

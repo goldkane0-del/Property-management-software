@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
 use App\Http\Controllers\Api\V1\OrganisationController;
 use App\Http\Controllers\Api\V1\PasswordController;
+use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SecurityController;
 use App\Http\Controllers\Api\V1\StaffController;
 use App\Http\Middleware\RequireVerifiedEmail;
@@ -49,9 +50,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/legal-entities', [LegalEntityController::class, 'index'])->middleware('permission:'.P::LEGAL_ENTITIES_VIEW);
         Route::post('/legal-entities', [LegalEntityController::class, 'store'])->middleware('permission:'.P::LEGAL_ENTITIES_MANAGE);
 
+        Route::middleware('permission:'.P::ROLES_MANAGE)->group(function () {
+            Route::post('/roles', [RoleController::class, 'store']);
+            Route::patch('/roles/{id}', [RoleController::class, 'update'])->whereUuid('id');
+            Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->whereUuid('id');
+        });
+
+        Route::patch('/legal-entities/{id}', [LegalEntityController::class, 'update'])->whereUuid('id')->middleware('permission:'.P::LEGAL_ENTITIES_MANAGE);
+
         Route::middleware('permission:'.P::TEAM_VIEW)->group(function () {
             Route::get('/staff', [StaffController::class, 'index']);
-            Route::get('/roles', [StaffController::class, 'roles']);
+            Route::get('/roles', [RoleController::class, 'index']);
         });
         Route::middleware('permission:'.P::TEAM_MANAGE)->group(function () {
             Route::put('/staff/{id}/roles', [StaffController::class, 'setRoles'])->whereUuid('id');

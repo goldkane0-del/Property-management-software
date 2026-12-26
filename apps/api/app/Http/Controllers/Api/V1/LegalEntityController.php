@@ -39,4 +39,22 @@ final class LegalEntityController
 
         return response()->json(['data' => ['id' => $entity->id] + $data], 201);
     }
+
+    /** The base currency is fixed at creation: the books will be kept in it. */
+    public function update(Request $request, string $id, TenantContext $context, Audit $audit): JsonResponse
+    {
+        $entity = LegalEntity::query()->findOrFail($id);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255',
+                Rule::unique('legal_entities', 'name')->where('organisation_id', $context->organisationId())->ignore($entity->id)],
+            'country' => ['required', 'string', 'regex:/^[A-Z]{2}$/'],
+        ]);
+        $before = ['name' => $entity->name, 'country' => $entity->country];
+        $entity->update($data);
+        $audit->record((string) $request->user()?->getAuthIdentifier(), 'legal_entity.updated', 'legal_entity', $entity->id, $before, $data);
+
+        return response()->json(['data' => [
+            'id' => $entity->id, 'name' => $entity->name, 'country' => $entity->country, 'base_currency' => $entity->base_currency,
+        ]]);
+    }
 }

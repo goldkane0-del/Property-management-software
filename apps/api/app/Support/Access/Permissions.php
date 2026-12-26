@@ -23,11 +23,21 @@ final class Permissions
 
     public const AUDIT_VIEW = 'audit.view';
 
+    public const ROLES_MANAGE = 'roles.manage';
+
+    /** Holding the key permission is meaningless without the ones it lists. */
+    public const IMPLIES = [
+        self::TEAM_MANAGE => [self::TEAM_VIEW],
+        self::ROLES_MANAGE => [self::TEAM_VIEW],
+        self::LEGAL_ENTITIES_MANAGE => [self::LEGAL_ENTITIES_VIEW],
+    ];
+
     public const OWNER_ROLE = 'company_owner';
 
     private const ADMINISTRATION = [
         self::ORGANISATION_UPDATE, self::BRANCHES_MANAGE, self::LEGAL_ENTITIES_VIEW,
         self::LEGAL_ENTITIES_MANAGE, self::TEAM_VIEW, self::TEAM_MANAGE, self::AUDIT_VIEW,
+        self::ROLES_MANAGE,
     ];
 
     /** @var array<string, array{string, list<string>}> */
@@ -40,4 +50,10 @@ final class Permissions
         'leasing_agent' => ['Leasing Agent', []],
         'maintenance_staff' => ['Maintenance Staff', []],
     ];
+
+    /** @return list<string> Every permission that can be granted. The owner holds them all. */
+    public static function all(): array
+    {
+        return self::ADMINISTRATION;
+    }
 }

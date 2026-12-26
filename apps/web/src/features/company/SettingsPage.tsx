@@ -11,6 +11,7 @@ import { api, inCompany, unwrap } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import { required } from '../auth/schemas';
 import { can, useCompany } from './session';
+import { Modal } from '../../components/ui/Modal';
 
 export function SettingsPage() {
   const { company } = useCompany();
@@ -68,6 +69,7 @@ function Branches({ onSaved }: { onSaved: () => Promise<void> }) {
   const header = inCompany(company.id);
   const manage = can(company, 'branches.manage');
   const [page, setPage] = useState(1);
+  const [renaming, setRenaming] = useState<{ id: string; name: string }>();
   const list = useQuery({
     queryKey: [company.id, 'branches', page],
     queryFn: () => unwrap(api.GET('/branches', { params: { header, query: { page } } })),
@@ -87,6 +89,10 @@ function Branches({ onSaved }: { onSaved: () => Promise<void> }) {
             <li key={branch.id} className="flex items-center justify-between gap-3 px-4 py-2">
               {branch.name}
               {manage && (
+                <span className="flex gap-2">
+                  <Button variant="secondary" onClick={() => setRenaming(branch)}>
+                    {t('company.renameBranch')}
+                  </Button>
                 <Button
                   variant="secondary"
                   onClick={() =>
@@ -101,12 +107,38 @@ function Branches({ onSaved }: { onSaved: () => Promise<void> }) {
                 >
                   {t('company.archive')}
                 </Button>
+                </span>
               )}
             </li>
           ))}
         </ul>
       )}
       <Pager page={page} lastPage={list.data?.last_page ?? 1} onPage={setPage} />
+      <Modal
+        open={renaming !== undefined}
+        title={t('company.renameBranch')}
+        onClose={() => setRenaming(undefined)}
+      >
+        {renaming && (
+          <ApiForm
+            key={renaming.id}
+            fields={[{ name: 'name', label: t('field.branchName') }]}
+            initial={{ name: renaming.name }}
+            schema={z.object({ name: required })}
+            submitLabel={t('company.save')}
+            onSubmit={async (values) => {
+              await unwrap(
+                api.PATCH('/branches/{id}', {
+                  params: { header, path: { id: renaming.id } },
+                  body: values as { name: string },
+                }),
+              );
+              setRenaming(undefined);
+              await onSaved();
+            }}
+          />
+        )}
+      </Modal>
       {manage && (
         <div className="mt-3">
           <ApiForm
@@ -133,6 +165,7 @@ function LegalEntities({ onSaved }: { onSaved: () => Promise<void> }) {
   const { company } = useCompany();
   const header = inCompany(company.id);
   const [page, setPage] = useState(1);
+  const [editing, setEditing] = useState<{ id: string; name: string; country: string }>();
   const list = useQuery({
     queryKey: [company.id, 'legal-entities', page],
     queryFn: () => unwrap(api.GET('/legal-entities', { params: { header, query: { page } } })),
@@ -160,10 +193,47 @@ function LegalEntities({ onSaved }: { onSaved: () => Promise<void> }) {
             { key: 'name', header: t('field.entityName'), cell: (e) => e.name },
             { key: 'country', header: t('field.country'), cell: (e) => e.country },
             { key: 'currency', header: t('field.currency'), cell: (e) => e.base_currency },
+            {
+              key: 'actions',
+              header: t('team.actions'),
+              cell: (e) =>
+                can(company, 'legal_entities.manage') && (
+                  <Button variant="secondary" onClick={() => setEditing(e)}>
+                    {t('company.edit')}
+                  </Button>
+                ),
+            },
           ]}
         />
       )}
       <Pager page={page} lastPage={list.data?.last_page ?? 1} onPage={setPage} />
+      <Modal open={editing !== undefined} title={t('company.edit')} onClose={() => setEditing(undefined)}>
+        {editing && (
+          <ApiForm
+            key={editing.id}
+            fields={[
+              { name: 'name', label: t('field.entityName') },
+              { name: 'country', label: t('field.country') },
+            ]}
+            initial={{ name: editing.name, country: editing.country }}
+            schema={z.object({ name: required, country: code(2, t('validation.country')) })}
+            submitLabel={t('company.save')}
+            onSubmit={async (values) => {
+              await unwrap(
+                api.PATCH('/legal-entities/{id}', {
+                  params: { header, path: { id: editing.id } },
+                  body: {
+                    name: values.name ?? '',
+                    country: (values.country ?? '').trim().toUpperCase(),
+                  },
+                }),
+              );
+              setEditing(undefined);
+              await onSaved();
+            }}
+          />
+        )}
+      </Modal>
       {can(company, 'legal_entities.manage') && (
         <div className="mt-3">
           <ApiForm
