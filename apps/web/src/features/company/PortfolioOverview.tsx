@@ -19,8 +19,7 @@ export function PortfolioOverview({ vacant }: { vacant: Vacant[] }) {
   });
   const expiring = useQuery({
     queryKey: [company.id, 'documents', 'expiring'],
-    queryFn: () =>
-      unwrap(api.GET('/documents', { params: { header, query: { expiring: 1 } } })),
+    queryFn: () => unwrap(api.GET('/documents', { params: { header, query: { expiring: 1 } } })),
     enabled: can(company, 'documents.view'),
   });
 
