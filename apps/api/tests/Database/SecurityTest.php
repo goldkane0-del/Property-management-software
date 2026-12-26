@@ -3,6 +3,7 @@
 use App\Mail\VerifyEmailAddress;
 use App\Models\User;
 use App\Support\Access\OrganisationProvisioner;
+use App\Support\Security\Sessions;
 use App\Support\Security\Totp;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -101,7 +102,8 @@ it('keeps the secret encrypted and asks for the password to change it', function
     [$secret] = enrol($this);
 
     expect(DB::table('users')->value('two_factor_secret'))->not->toContain($secret);
-    $this->actingAs($this->user->refresh(), 'web')
+    // actingAs() skips the sign-in that stamps a session, so stamp it as signing in would.
+    $this->actingAs($this->user->refresh(), 'web')->withSession([Sessions::SIGNED_IN_AT => Sessions::now()])
         ->deleteJson('/api/v1/auth/mfa', ['password' => 'wrong'])->assertStatus(422);
     $this->deleteJson('/api/v1/auth/mfa', ['password' => 'correct horse battery'])->assertNoContent();
 });
