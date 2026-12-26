@@ -224,3 +224,8 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await expect(page.getByTestId('step-mfa')).toContainText('Done');
   await shot('overview');
 });
+
+test('unknown addresses show the not-found page', async ({ page }) => {
+  await page.goto('/nothing-here');
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+});

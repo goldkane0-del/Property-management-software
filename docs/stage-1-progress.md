@@ -16,20 +16,17 @@
 - Guided onboarding after registration (legal entity and first branch; either can be skipped)
 - Sign-in and sign-out entries in each company's activity log, for companies the session opens
 - Component tests for onboarding, staff profile and teams
+- Two-step sign-in is required for the Company Owner, Company Administrator and Accountant
+  roles (`apps/api/config/security.php`). Until it is on, only the company summary is readable.
+- Sessions can be revoked: "sign out other sessions" for yourself, "end sessions" for a member
+  (which applies to this company), and automatically on password reset or turning two-step on
 - Company Owner and Administrator dashboard: live totals, setup checklist, recent activity
 - Other roles see their role names and the totals they are permitted to see
 - Row level security on every new tenant table, with two read-only policies that let a signed-in
   user list their own companies before choosing one
 
-CI: 112 API tests (357 assertions), 15 web tests, and 12 browser runs including onboarding,
+CI: 115 API tests (378 assertions), 15 web tests, and 12 browser runs including onboarding,
 email confirmation, custom role, invite, join, staff profile, team, password reset and two-step sign-in.
-
-## Not done yet
-
-Both are security controls in the approved architecture:
-
-- Two-step sign-in is not yet required for finance roles (it is optional for everyone)
-- Session revocation: no "sign out everywhere" or administrator sign-out of a member
 
 ## Known limits
 
