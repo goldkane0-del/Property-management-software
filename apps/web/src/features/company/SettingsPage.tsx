@@ -93,20 +93,20 @@ function Branches({ onSaved }: { onSaved: () => Promise<void> }) {
                   <Button variant="secondary" onClick={() => setRenaming(branch)}>
                     {t('company.renameBranch')}
                   </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    void unwrap(
-                      api.DELETE('/branches/{id}', {
-                        params: { header, path: { id: branch.id } },
-                      }),
-                    )
-                      .then(onSaved)
-                      .catch(() => list.refetch())
-                  }
-                >
-                  {t('company.archive')}
-                </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() =>
+                      void unwrap(
+                        api.DELETE('/branches/{id}', {
+                          params: { header, path: { id: branch.id } },
+                        }),
+                      )
+                        .then(onSaved)
+                        .catch(() => list.refetch())
+                    }
+                  >
+                    {t('company.archive')}
+                  </Button>
                 </span>
               )}
             </li>
@@ -207,7 +207,11 @@ function LegalEntities({ onSaved }: { onSaved: () => Promise<void> }) {
         />
       )}
       <Pager page={page} lastPage={list.data?.last_page ?? 1} onPage={setPage} />
-      <Modal open={editing !== undefined} title={t('company.edit')} onClose={() => setEditing(undefined)}>
+      <Modal
+        open={editing !== undefined}
+        title={t('company.edit')}
+        onClose={() => setEditing(undefined)}
+      >
         {editing && (
           <ApiForm
             key={editing.id}
