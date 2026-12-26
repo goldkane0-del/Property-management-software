@@ -97,7 +97,11 @@ export function OverviewPage() {
       <div className="grid gap-3 sm:grid-cols-2">
         {portfolio && (
           <>
-            <Count label={t('nav.properties')} to="/properties" total={properties.data?.properties} />
+            <Count
+              label={t('nav.properties')}
+              to="/properties"
+              total={properties.data?.properties}
+            />
             <Count label={t('property.units')} to="/properties" total={properties.data?.units} />
             <Count label={t('unit.vacantUnits')} to="/properties" total={properties.data?.vacant} />
           </>

@@ -70,7 +70,10 @@ export function PortfoliosPage() {
               cell: (p) => (
                 <div className="flex flex-wrap gap-2">
                   {can(company, 'portfolios.edit') && (
-                    <Button variant="secondary" onClick={() => setOpen({ kind: 'name', portfolio: p })}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setOpen({ kind: 'name', portfolio: p })}
+                    >
                       {t('company.renameBranch')}
                     </Button>
                   )}

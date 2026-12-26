@@ -13,7 +13,14 @@ import { formatInstant } from '../../lib/dates';
 import { actionLabel, t } from '../../lib/i18n';
 import { required } from '../auth/schemas';
 import { can, useCompany } from '../company/session';
-import { options, orNull, propertyBody, propertyFields, propertyShape, UNIT_STATUSES } from './fields';
+import {
+  options,
+  orNull,
+  propertyBody,
+  propertyFields,
+  propertyShape,
+  UNIT_STATUSES,
+} from './fields';
 
 type Open =
   | { kind: 'property' | 'building' }
@@ -67,7 +74,12 @@ export function PropertyPage() {
       <div>
         <h1 className="text-2xl font-semibold">{property.name}</h1>
         <p className="text-muted">
-          {[t(`property.type.${property.type}`), property.address_line, property.city, property.country]
+          {[
+            t(`property.type.${property.type}`),
+            property.address_line,
+            property.city,
+            property.country,
+          ]
             .filter(Boolean)
             .join(' · ')}
           {property.archived && ` · ${t('property.archived')}`}
@@ -158,24 +170,38 @@ export function PropertyPage() {
             columns={[
               { key: 'number', header: t('unit.number'), cell: (u) => u.number },
               { key: 'type', header: t('unit.type'), cell: (u) => u.type },
-              { key: 'building', header: t('unit.building'), cell: (u) => buildingName(u.building_id) },
+              {
+                key: 'building',
+                header: t('unit.building'),
+                cell: (u) => buildingName(u.building_id),
+              },
               {
                 key: 'size',
                 header: t('unit.size'),
                 cell: (u) => (u.size ? `${u.size} ${u.size_unit}` : '–'),
               },
-              { key: 'status', header: t('team.status'), cell: (u) => t(`unit.status.${u.status}`) },
+              {
+                key: 'status',
+                header: t('team.status'),
+                cell: (u) => t(`unit.status.${u.status}`),
+              },
               {
                 key: 'actions',
                 header: t('team.actions'),
                 cell: (u) => (
                   <div className="flex flex-wrap gap-2">
-                    <Button variant="secondary" onClick={() => setOpen({ kind: 'history', unit: u })}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setOpen({ kind: 'history', unit: u })}
+                    >
                       {t('unit.history')}
                     </Button>
                     {manage && (
                       <>
-                        <Button variant="secondary" onClick={() => setOpen({ kind: 'unit', unit: u })}>
+                        <Button
+                          variant="secondary"
+                          onClick={() => setOpen({ kind: 'unit', unit: u })}
+                        >
                           {t('company.edit')}
                         </Button>
                         <Button

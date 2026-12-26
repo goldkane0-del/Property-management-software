@@ -28,7 +28,9 @@ export function Checklist({
       {groups.map((group) => (
         <fieldset key={group.key}>
           <legend className="font-medium">{group.label}</legend>
-          {group.options.length === 0 && <p className="text-muted">{t('property.nothingToPick')}</p>}
+          {group.options.length === 0 && (
+            <p className="text-muted">{t('property.nothingToPick')}</p>
+          )}
           {group.options.map((option) => (
             <label key={option.id} className="flex items-center gap-2 py-1">
               <input
