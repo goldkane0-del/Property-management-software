@@ -14,7 +14,7 @@ class CheckTenancy extends Command
 
     public function handle(CatalogueCheck $check): int
     {
-        $problems = $check->run(DB::connection('migrator'), config('tenancy.global_tables'), config('tenancy.app_role'));
+        $problems = $check->run(DB::connection('migrator'), config('tenancy.global_tables'), config('tenancy.app_role'), config('tenancy.read_policies'));
 
         foreach ($problems as $problem) {
             $this->error($problem);

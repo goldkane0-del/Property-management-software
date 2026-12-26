@@ -1,5 +1,16 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { AcceptInvitationPage } from '../features/auth/AcceptInvitationPage';
+import { LoginPage } from '../features/auth/LoginPage';
+import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordPages';
+import { RegisterPage } from '../features/auth/RegisterPage';
+import { SecurityPage } from '../features/auth/SecurityPage';
+import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
+import { ActivityPage } from '../features/company/ActivityPage';
+import { OnboardingPage } from '../features/company/OnboardingPage';
+import { OverviewPage } from '../features/company/OverviewPage';
+import { SettingsPage } from '../features/company/SettingsPage';
 import { StatusPage } from '../features/system-status/StatusPage';
+import { TeamPage } from '../features/team/TeamPage';
 import { AppShell } from '../layouts/AppShell';
 import { NotFoundPage } from './NotFoundPage';
 import { RouteError } from './RouteError';
@@ -19,11 +30,27 @@ const developmentRoutes: RouteObject[] = import.meta.env.DEV
 export const router = createBrowserRouter([
   {
     path: '/',
-    Component: AppShell,
     ErrorBoundary: RouteError,
     children: [
-      { index: true, Component: StatusPage },
+      { path: 'login', Component: LoginPage },
+      { path: 'register', Component: RegisterPage },
+      { path: 'forgot-password', Component: ForgotPasswordPage },
+      { path: 'reset-password', Component: ResetPasswordPage },
+      { path: 'accept-invitation', Component: AcceptInvitationPage },
+      { path: 'verify-email', Component: VerifyEmailPage },
+      { path: 'status', Component: StatusPage },
       ...developmentRoutes,
+      {
+        Component: AppShell,
+        children: [
+          { index: true, Component: OverviewPage },
+          { path: 'onboarding', Component: OnboardingPage },
+          { path: 'team', Component: TeamPage },
+          { path: 'settings', Component: SettingsPage },
+          { path: 'activity', Component: ActivityPage },
+          { path: 'security', Component: SecurityPage },
+        ],
+      },
       { path: '*', Component: NotFoundPage },
     ],
   },

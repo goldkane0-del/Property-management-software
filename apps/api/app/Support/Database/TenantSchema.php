@@ -35,14 +35,15 @@ final class TenantSchema
         $blueprint->index(['organisation_id', $column]);
     }
 
-    public static function protect(string $table): void
+    public static function protect(string $table, string $column = 'organisation_id'): void
     {
         self::assertIdentifier($table);
+        self::assertIdentifier($column);
         $db = Schema::getConnection();
         $db->statement("alter table {$table} enable row level security");
         $db->statement("alter table {$table} force row level security");
         $db->statement("create policy tenant_isolation on {$table} "
-            .'using (organisation_id = current_org()) with check (organisation_id = current_org())');
+            ."using ({$column} = current_org()) with check ({$column} = current_org())");
     }
 
     private static function assertIdentifier(string $name): void

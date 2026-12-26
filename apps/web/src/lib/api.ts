@@ -1,6 +1,7 @@
 import type { components, paths } from '@pms/api-types';
 import createClient from 'openapi-fetch';
 
+export type { paths };
 export type Health = components['schemas']['Health'];
 
 export const api = createClient<paths>({
@@ -16,3 +17,41 @@ export async function fetchHealth(): Promise<Health> {
   }
   throw new Error(`Health request failed with status ${response.status}`);
 }
+
+export type Schemas = components['schemas'];
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly fields: Record<string, string[]> = {},
+  ) {
+    super(message);
+  }
+}
+
+// Laravel Sanctum: changes must echo the CSRF cookie back in a header.
+api.use({
+  async onRequest({ request }) {
+    request.headers.set('Accept', 'application/json');
+    if (request.method !== 'GET') {
+      await fetch('/sanctum/csrf-cookie');
+      const token = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1];
+      if (token) request.headers.set('X-XSRF-TOKEN', decodeURIComponent(token));
+    }
+    return request;
+  },
+});
+
+export async function unwrap<T>(
+  call: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<NonNullable<T>> {
+  const { data, error, response } = await call;
+  if (!response.ok) {
+    const problem = (error ?? {}) as { title?: string; errors?: Record<string, string[]> };
+    throw new ApiError(response.status, problem.title ?? response.statusText, problem.errors);
+  }
+  return data as NonNullable<T>;
+}
+
+export const inCompany = (id: string) => ({ 'X-Organisation-Id': id });

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, stage-0]
+    branches: [main, stage-0, stage-1]
   pull_request:
 
 permissions:
@@ -46,7 +46,7 @@ jobs:
           tools: composer:v2
       - run: composer validate --strict --no-check-publish
       - run: composer install --no-interaction --prefer-dist
-      - run: vendor/bin/pint --test
+      - run: vendor/bin/pint --test -v
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
   stack:

@@ -1,7 +1,8 @@
 # Property Management System
 
-A multi-tenant property management SaaS. **Current stage: 0 (foundation).** There are no business
-features yet: no accounts, properties, leases or payments.
+A multi-tenant property management SaaS. **Current stage: 1, ready for review** (see
+[summary](docs/stage-1-summary.md)). Companies can register and manage their team; there are no
+properties, leases or payments yet.
 
 ## Quick start
 
@@ -14,7 +15,8 @@ make setup
 
 | Address | What it is |
 | --- | --- |
-| http://localhost:5173 | Web app (system status) |
+| http://localhost:5173 | Web app: register or sign in |
+| http://localhost:5173/status | System status |
 | http://localhost:5173/gallery | Component gallery (development builds only) |
 | http://localhost:8000/api/v1/health | Health check |
 | http://localhost:8025 | Captured email |

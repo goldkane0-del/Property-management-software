@@ -8,7 +8,7 @@ afterEach(fn () => Fixtures::down());
 
 function catalogueProblems(): array
 {
-    return app(CatalogueCheck::class)->run(DB::connection('migrator'), config('tenancy.global_tables'), 'pms_app');
+    return app(CatalogueCheck::class)->run(DB::connection('migrator'), config('tenancy.global_tables'), 'pms_app', config('tenancy.read_policies'));
 }
 
 it('passes the real schema', fn () => expect(catalogueProblems())->toBe([]));

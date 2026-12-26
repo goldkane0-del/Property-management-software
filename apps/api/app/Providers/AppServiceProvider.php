@@ -2,11 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Support\Database\TenantContext;
+use App\Support\Security\Sessions;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -18,7 +24,33 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+        // Cookie sessions only: no API tokens are issued, so bearer tokens are ignored.
+        Sanctum::getAccessTokenFromRequestUsing(fn () => null);
+
+        // Every way of signing in passes through here.
+        Event::listen(Login::class, function () {
+            session()->put(Sessions::SIGNED_IN_AT, Sessions::now());
+        });
+
+        ResetPassword::createUrlUsing(fn (User $user, string $token) => rtrim((string) config('app.frontend_url'), '/')
+            .'/reset-password#'.http_build_query(['token' => $token, 'email' => $user->email]));
+
+        RateLimiter::for('auth', function (Request $request) {
+            $limits = [Limit::perMinute(30)->by('auth|'.$request->ip())];
+            // Guessing against one address is limited further. Requests without one are not pooled together.
+            $email = mb_strtolower(trim((string) $request->input('email')));
+            if ($email !== '') {
+                $limits[] = Limit::perMinute(5)->by('auth|'.$email.'|'.$request->ip());
+            }
+
+            return $limits;
+        });
+        // Signed-in security actions are counted per person.
+        RateLimiter::for('security', fn (Request $request) => Limit::perMinute(10)
+            ->by('security|'.$request->user()?->getAuthIdentifier()));
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)
+            // Per person once signed in, so an office sharing one address does not share one limit.
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('health', fn (Request $request) => Limit::perMinute(30)->by('health|'.$request->ip()));
     }
 }
