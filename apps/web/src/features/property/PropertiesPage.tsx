@@ -134,6 +134,7 @@ function NewProperty({ done }: { done: () => void }) {
       initial={{
         legal_entity_id: entities.data.data[0]!.id,
         type: 'residential',
+        status: 'active',
         branch_id: '',
         country: entities.data.data[0]!.country,
         name: '',

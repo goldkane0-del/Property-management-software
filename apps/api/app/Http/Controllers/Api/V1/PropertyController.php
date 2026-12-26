@@ -52,7 +52,13 @@ final class PropertyController
         $units = Unit::query()->whereIn('property_id', $ids)->whereNull('archived_at')
             ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
+        $vacant = DB::table('units as u')->join('properties as p', 'p.id', '=', 'u.property_id')
+            ->where('u.organisation_id', $this->context->organisationId())->whereIn('u.property_id', $ids)
+            ->whereNull('u.archived_at')->where('u.status', 'vacant')->orderBy('p.name')->orderBy('u.number')->limit(10)
+            ->get(['u.id', 'u.number', 'p.id as property_id', 'p.name as property_name']);
+
         return response()->json(['data' => [
+            'vacant_units' => $vacant,
             'properties' => $ids->count(),
             'units' => (int) $units->sum(),
             'vacant' => (int) ($units['vacant'] ?? 0),
@@ -85,7 +91,7 @@ final class PropertyController
             }
         }]])['currency'] ?? LegalEntity::query()->findOrFail($entity)->base_currency;
 
-        $property = Property::create($data + ['legal_entity_id' => $entity, 'currency' => $currency]);
+        $property = Property::create($data + ['status' => 'active', 'legal_entity_id' => $entity, 'currency' => $currency]);
         $this->log($request, 'property.created', $property, null, $data);
         // A single-family home is a property with one unit, so a lease always has a unit.
         if ($property->type === 'single_family') {
@@ -122,9 +128,12 @@ final class PropertyController
     {
         $property = $this->scope->find($request, $id);
         abort_if(Unit::query()->where('property_id', $property->id)->exists()
-            || Building::query()->where('property_id', $property->id)->exists(), 409, 'Archive this property instead: it has records.');
+            || Building::query()->where('property_id', $property->id)->exists()
+            || DB::table('documents')->where('property_id', $property->id)->exists()
+            || DB::table('photos')->where('property_id', $property->id)->exists()
+            || DB::table('valuations')->where('property_id', $property->id)->exists(), 409, 'Archive this property instead: it has records.');
 
-        foreach (['portfolio_properties', 'membership_scopes'] as $table) {
+        foreach (['portfolio_properties', 'membership_scopes', 'amenity_links'] as $table) {
             DB::table($table)->where('organisation_id', $this->context->organisationId())->where('property_id', $property->id)->delete();
         }
         $property->delete();
@@ -151,6 +160,7 @@ final class PropertyController
             'name' => ['required', 'string', 'max:255',
                 Rule::unique('properties', 'name')->where('organisation_id', $organisation)->ignore($ignore)],
             'type' => ['required', Rule::in(self::TYPES)],
+            'status' => ['sometimes', 'required', Rule::in(['active', 'under_renovation', 'inactive'])],
             'branch_id' => ['bail', 'present', 'nullable', 'uuid',
                 Rule::exists('branches', 'id')->where('organisation_id', $organisation)->whereNull('archived_at')],
             'address_line' => ['required', 'string', 'max:255'],
@@ -168,7 +178,7 @@ final class PropertyController
         $units = Unit::query()->where('property_id', $property->id)->whereNull('archived_at');
 
         return $property->only(['id', 'legal_entity_id', 'branch_id', 'name', 'type', 'currency', 'address_line',
-            'city', 'region', 'country', 'postal_code', 'description']) + [
+            'city', 'region', 'country', 'postal_code', 'description', 'status']) + [
                 'archived' => $property->archived_at !== null,
                 'units_total' => (clone $units)->count(),
                 'units_vacant' => (clone $units)->where('status', 'vacant')->count(),

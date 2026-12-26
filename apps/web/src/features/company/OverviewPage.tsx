@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api, inCompany, unwrap } from '../../lib/api';
 import { formatInstant } from '../../lib/dates';
 import { actionLabel, t } from '../../lib/i18n';
+import { PortfolioOverview } from './PortfolioOverview';
 import { can, useCompany } from './session';
 
 function Count({ label, to, total }: { label: string; to: string; total?: number }) {
@@ -165,8 +166,9 @@ export function OverviewPage() {
           )}
         </>
       ) : (
-        <p className="text-muted">{t('overview.later')}</p>
+        !can(company, 'properties.manage') && <p className="text-muted">{t('overview.later')}</p>
       )}
+      {properties.data && <PortfolioOverview vacant={properties.data.vacant_units} />}
     </section>
   );
 }

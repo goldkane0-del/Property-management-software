@@ -3,11 +3,13 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\DocumentController;
+use App\Http\Controllers\Api\V1\FeatureController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\OrganisationController;
 use App\Http\Controllers\Api\V1\PasswordController;
+use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -47,6 +49,12 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
     Route::middleware('organisation:deferred')->group(function () {
         Route::get('/documents/{id}/versions/{number}/download', [DocumentController::class, 'download'])
             ->whereUuid('id')->whereNumber('number')->middleware('permission:'.P::DOCUMENTS_VIEW);
+        Route::get('/photos/{id}', [PhotoController::class, 'show'])->whereUuid('id')->middleware('permission:'.P::PROPERTIES_VIEW);
+        Route::middleware('permission:'.P::PROPERTIES_MANAGE)->group(function () {
+            Route::post('/properties/{propertyId}/photos', [PhotoController::class, 'store'])
+                ->whereUuid('propertyId')->middleware('throttle:uploads');
+            Route::delete('/photos/{id}', [PhotoController::class, 'destroy'])->whereUuid('id');
+        });
         Route::middleware(['permission:'.P::DOCUMENTS_MANAGE, 'throttle:uploads'])->group(function () {
             Route::post('/documents', [DocumentController::class, 'store']);
             Route::post('/documents/{id}/versions', [DocumentController::class, 'storeVersion'])->whereUuid('id');
@@ -106,6 +114,11 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             Route::get('/properties/summary', [PropertyController::class, 'summary']);
             Route::get('/properties/{id}', [PropertyController::class, 'show'])->whereUuid('id');
             Route::get('/units/{id}/history', [UnitController::class, 'history'])->whereUuid('id');
+            Route::get('/properties/{propertyId}/photos', [PhotoController::class, 'index'])->whereUuid('propertyId');
+            Route::get('/properties/{propertyId}/amenities', [FeatureController::class, 'show'])->whereUuid('propertyId');
+            Route::get('/amenities', [FeatureController::class, 'amenities']);
+            Route::get('/properties/{propertyId}/valuations', [FeatureController::class, 'valuations'])
+                ->whereUuid('propertyId')->middleware('permission:'.P::VALUATIONS_VIEW);
         });
         Route::middleware('permission:'.P::PROPERTIES_MANAGE)->group(function () {
             Route::patch('/properties/{id}', [PropertyController::class, 'update'])->whereUuid('id');
@@ -114,6 +127,12 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             Route::post('/properties/{propertyId}/units', [UnitController::class, 'store'])->whereUuid('propertyId');
             Route::patch('/units/{id}', [UnitController::class, 'update'])->whereUuid('id');
             Route::delete('/units/{id}', [UnitController::class, 'archive'])->whereUuid('id');
+            Route::post('/amenities', [FeatureController::class, 'storeAmenity']);
+            Route::put('/properties/{propertyId}/amenities', [FeatureController::class, 'link'])->whereUuid('propertyId');
+            Route::post('/properties/{propertyId}/valuations', [FeatureController::class, 'storeValuation'])
+                ->whereUuid('propertyId')->middleware('permission:'.P::VALUATIONS_VIEW);
+            Route::delete('/valuations/{id}', [FeatureController::class, 'destroyValuation'])
+                ->whereUuid('id')->middleware('permission:'.P::VALUATIONS_VIEW);
         });
         Route::middleware('permission:'.P::PROPERTIES_CREATE)->group(function () {
             Route::post('/properties', [PropertyController::class, 'store']);

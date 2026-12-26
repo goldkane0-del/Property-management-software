@@ -47,6 +47,8 @@ final class Permissions
 
     public const DOCUMENTS_MANAGE = 'documents.manage';
 
+    public const VALUATIONS_VIEW = 'valuations.view';
+
     /** Holding the key permission is meaningless without the ones it lists. */
     public const IMPLIES = [
         self::TEAM_MANAGE => [self::TEAM_VIEW],
@@ -54,6 +56,7 @@ final class Permissions
         self::LEGAL_ENTITIES_MANAGE => [self::LEGAL_ENTITIES_VIEW],
         self::PROPERTIES_MANAGE => [self::PROPERTIES_VIEW],
         self::DOCUMENTS_VIEW => [self::PROPERTIES_VIEW],
+        self::VALUATIONS_VIEW => [self::PROPERTIES_VIEW],
         self::DOCUMENTS_MANAGE => [self::DOCUMENTS_VIEW, self::PROPERTIES_VIEW],
         self::PROPERTIES_CREATE => [self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PROPERTIES_ALL, self::LEGAL_ENTITIES_VIEW],
         self::PROPERTIES_ALL => [self::PROPERTIES_VIEW],
@@ -69,6 +72,7 @@ final class Permissions
         self::ROLES_MANAGE, self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PROPERTIES_CREATE,
         self::PROPERTIES_ALL, self::PORTFOLIOS_VIEW, self::PORTFOLIOS_EDIT, self::PORTFOLIOS_MANAGE,
         self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
+        self::VALUATIONS_VIEW,
     ];
 
     /** @var array<string, array{string, list<string>}> */
@@ -76,14 +80,15 @@ final class Permissions
         self::OWNER_ROLE => ['Company Owner', self::ADMINISTRATION],
         'company_admin' => ['Company Administrator', self::ADMINISTRATION],
         'property_manager' => ['Property Manager', [self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PORTFOLIOS_VIEW,
-            self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE]],
+            self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
+            self::VALUATIONS_VIEW]],
         'portfolio_manager' => ['Portfolio Manager', [
             self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PORTFOLIOS_VIEW, self::PORTFOLIOS_EDIT,
-            self::DOCUMENTS_VIEW,
+            self::DOCUMENTS_VIEW, self::VALUATIONS_VIEW,
         ]],
         'accountant' => ['Accountant', [
             self::LEGAL_ENTITIES_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL, self::PORTFOLIOS_VIEW,
-            self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
+            self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE, self::VALUATIONS_VIEW,
         ]],
         'leasing_agent' => ['Leasing Agent', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE]],
         'maintenance_staff' => ['Maintenance Staff', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW]],

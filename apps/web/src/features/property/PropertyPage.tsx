@@ -248,6 +248,7 @@ export function PropertyPage() {
             initial={{
               name: property.name,
               type: property.type,
+              status: property.status,
               branch_id: property.branch_id ?? '',
               address_line: property.address_line,
               city: property.city,

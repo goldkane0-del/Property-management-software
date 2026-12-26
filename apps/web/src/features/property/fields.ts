@@ -20,6 +20,8 @@ export const PROPERTY_TYPES = [
 export const typeLabel = (type: string) =>
   t(`property.type.${type}` as Parameters<typeof t>[0]) ?? type;
 
+export const PROPERTY_STATUSES = ['active', 'under_renovation', 'inactive'] as const;
+
 export const UNIT_STATUSES = ['vacant', 'occupied', 'unavailable'] as const;
 
 type Option = { id: string; name: string };
@@ -38,6 +40,11 @@ export const propertyFields = (branches: Option[]): Field[] => [
     label: t('property.type'),
     options: PROPERTY_TYPES.map((type) => ({ value: type, label: typeLabel(type) })),
   },
+  {
+    name: 'status',
+    label: t('team.status'),
+    options: PROPERTY_STATUSES.map((s) => ({ value: s, label: t(`property.status.${s}`) })),
+  },
   { name: 'branch_id', label: t('field.branch'), options: options(branches, t('team.noBranch')) },
   { name: 'address_line', label: t('property.address') },
   { name: 'city', label: t('property.city') },
@@ -50,6 +57,7 @@ export const propertyFields = (branches: Option[]): Field[] => [
 export const propertyShape = {
   name: required,
   type: required,
+  status: required,
   branch_id: z.string(),
   address_line: required,
   city: required,
@@ -62,6 +70,7 @@ export const propertyShape = {
 export const propertyBody = (values: Record<string, string>) => ({
   name: values.name ?? '',
   type: values.type ?? '',
+  status: (values.status || 'active') as (typeof PROPERTY_STATUSES)[number],
   branch_id: orNull(values.branch_id),
   address_line: values.address_line ?? '',
   city: values.city ?? '',

@@ -21,11 +21,12 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $postal_code
  * @property string|null $description
  * @property string|null $archived_at
+ * @property string $status
  */
 class Property extends Model
 {
     use BelongsToOrganisation;
     use HasUuids;
 
-    protected $fillable = ['legal_entity_id', 'branch_id', 'name', 'type', 'currency', 'address_line', 'city', 'region', 'country', 'postal_code', 'description', 'archived_at'];
+    protected $fillable = ['legal_entity_id', 'branch_id', 'name', 'type', 'currency', 'address_line', 'city', 'region', 'country', 'postal_code', 'description', 'archived_at', 'status'];
 }

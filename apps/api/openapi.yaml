@@ -1785,6 +1785,12 @@ paths:
                   type:
                   - string
                   - 'null'
+                status:
+                  type: string
+                  enum:
+                  - active
+                  - under_renovation
+                  - inactive
   /properties/summary:
     get:
       operationId: propertySummary
@@ -1806,6 +1812,7 @@ paths:
                     - vacant
                     - occupied
                     - unavailable
+                    - vacant_units
                     properties:
                       properties:
                         type: integer
@@ -1817,6 +1824,24 @@ paths:
                         type: integer
                       unavailable:
                         type: integer
+                      vacant_units:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                          - id
+                          - number
+                          - property_id
+                          - property_name
+                          properties:
+                            id:
+                              type: string
+                            number:
+                              type: string
+                            property_id:
+                              type: string
+                            property_name:
+                              type: string
         default:
           description: Error
           content:
@@ -1935,6 +1960,12 @@ paths:
                   type:
                   - string
                   - 'null'
+                status:
+                  type: string
+                  enum:
+                  - active
+                  - under_renovation
+                  - inactive
     delete:
       operationId: deleteProperty
       responses:
@@ -2816,6 +2847,406 @@ paths:
         required: true
         schema:
           type: string
+  /properties/{propertyId}/photos:
+    get:
+      operationId: listPhotos
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Photo'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: addPhoto
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Photo'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                caption:
+                  type:
+                  - string
+                  - 'null'
+                unit_id:
+                  type:
+                  - string
+                  - 'null'
+  /photos/{id}:
+    get:
+      operationId: showPhoto
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: deletePhoto
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /amenities:
+    get:
+      operationId: listAmenities
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Amenity'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createAmenity
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Amenity'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - kind
+              properties:
+                name:
+                  type: string
+                kind:
+                  type: string
+                  enum:
+                  - amenity
+                  - facility
+  /properties/{propertyId}/amenities:
+    get:
+      operationId: propertyAmenities
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - property
+                    - units
+                    properties:
+                      property:
+                        type: array
+                        items:
+                          type: string
+                      units:
+                        type: object
+                        additionalProperties:
+                          type: array
+                          items:
+                            type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: setAmenities
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - unit_id
+              - amenity_ids
+              properties:
+                unit_id:
+                  type:
+                  - string
+                  - 'null'
+                amenity_ids:
+                  type: array
+                  items:
+                    type: string
+  /properties/{propertyId}/valuations:
+    get:
+      operationId: listValuations
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Valuation'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: addValuation
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Valuation'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - valued_on
+              - amount
+              - note
+              properties:
+                valued_on:
+                  type: string
+                amount:
+                  type: string
+                note:
+                  type:
+                  - string
+                  - 'null'
+  /valuations/{id}:
+    delete:
+      operationId: deleteValuation
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
 components:
   schemas:
     CheckResult:
@@ -3117,6 +3548,7 @@ components:
       - country
       - postal_code
       - description
+      - status
       properties:
         id:
           type: string
@@ -3156,6 +3588,12 @@ components:
           type:
           - string
           - 'null'
+        status:
+          type: string
+          enum:
+          - active
+          - under_renovation
+          - inactive
     Unit:
       type: object
       required:
@@ -3316,3 +3754,62 @@ components:
                   type: string
                 created_at:
                   type: string
+    Photo:
+      type: object
+      required:
+      - id
+      - unit_id
+      - caption
+      properties:
+        id:
+          type: string
+        unit_id:
+          type:
+          - string
+          - 'null'
+        caption:
+          type:
+          - string
+          - 'null'
+    Amenity:
+      type: object
+      required:
+      - id
+      - name
+      - kind
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - amenity
+          - facility
+    Valuation:
+      type: object
+      required:
+      - id
+      - valued_on
+      - value
+      - note
+      properties:
+        id:
+          type: string
+        valued_on:
+          type: string
+        value:
+          type: object
+          required:
+          - amount
+          - currency
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+        note:
+          type:
+          - string
+          - 'null'
