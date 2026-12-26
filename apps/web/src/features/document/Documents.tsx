@@ -121,7 +121,9 @@ export function Documents({ propertyId }: { propertyId?: string }) {
         />
         {t('document.expiring')}
       </label>
-      {manage && <Button onClick={() => setOpen({ kind: 'upload' })}>{t('document.upload')}</Button>}
+      {manage && (
+        <Button onClick={() => setOpen({ kind: 'upload' })}>{t('document.upload')}</Button>
+      )}
       {list.isPending && <LoadingState />}
       {list.isError && (
         <ErrorState message={t('error.unexpected')} onRetry={() => void list.refetch()} />
@@ -143,7 +145,11 @@ export function Documents({ propertyId }: { propertyId?: string }) {
                 </>
               ),
             },
-            { key: 'category', header: t('document.category'), cell: (d) => categoryLabel(d.category) },
+            {
+              key: 'category',
+              header: t('document.category'),
+              cell: (d) => categoryLabel(d.category),
+            },
             {
               key: 'expires',
               header: t('team.expires'),
@@ -181,7 +187,10 @@ export function Documents({ propertyId }: { propertyId?: string }) {
                   </Button>
                   {manage && (
                     <>
-                      <Button variant="secondary" onClick={() => setOpen({ kind: 'edit', document: d })}>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setOpen({ kind: 'edit', document: d })}
+                      >
                         {t('company.edit')}
                       </Button>
                       <Button variant="secondary" onClick={() => void archive(d.id)}>
@@ -253,7 +262,10 @@ function Versions({
             {version.number}. {version.file_name}
             <span className="block text-sm text-muted">{version.uploaded_by}</span>
           </span>
-          <Button variant="secondary" onClick={() => void download(id, version.number, version.file_name)}>
+          <Button
+            variant="secondary"
+            onClick={() => void download(id, version.number, version.file_name)}
+          >
             {t('document.download')}
           </Button>
         </li>
