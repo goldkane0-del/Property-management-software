@@ -117,6 +117,13 @@ function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
       label: t('nav.portfolios'),
       show: company && can(company, 'portfolios.view'),
     },
+    { to: '/owners', label: t('nav.owners'), show: company && can(company, 'owners.view') },
+    { to: '/tenants', label: t('nav.tenants'), show: company && can(company, 'tenants.view') },
+    {
+      to: '/applications',
+      label: t('nav.applications'),
+      show: company && can(company, 'tenants.view'),
+    },
     {
       to: '/documents',
       label: t('nav.documents'),

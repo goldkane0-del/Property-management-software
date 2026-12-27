@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Document;
+use App\Support\Access\PeopleScope;
 use App\Support\Access\Permissions;
 use App\Support\Access\PropertyScope;
 use App\Support\Audit\Audit;
@@ -29,6 +30,7 @@ final class DocumentController
     public function __construct(
         private readonly TenantContext $context,
         private readonly PropertyScope $scope,
+        private readonly PeopleScope $people,
         private readonly Audit $audit,
     ) {}
 
@@ -38,14 +40,18 @@ final class DocumentController
             'search' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', Rule::in((array) config('documents.categories'))],
             'property_id' => ['nullable', 'uuid'],
+            'owner_id' => ['nullable', 'uuid'],
+            'tenant_id' => ['nullable', 'uuid'],
             'expiring' => ['nullable', 'boolean'],
         ]);
         $query = $this->visible($request)->whereNull('archived_at')->orderByDesc('created_at')->orderByDesc('id');
         if (! empty($data['category'])) {
             $query->where('category', $data['category']);
         }
-        if (! empty($data['property_id'])) {
-            $query->where('property_id', $data['property_id']);
+        foreach (['property_id', 'owner_id', 'tenant_id'] as $subject) {
+            if (! empty($data[$subject])) {
+                $query->where($subject, $data[$subject]);
+            }
         }
         if ($request->boolean('expiring')) {
             // Already expired, or expiring within 30 days.
@@ -83,7 +89,7 @@ final class DocumentController
         $stored = $this->put($organisation, $documentId, $file);
 
         return $this->recording($stored['storage_key'], $organisation, function () use ($request, $data, $documentId, $stored) {
-            $document = new Document(collect($data)->only(['property_id', 'unit_id', 'category', 'title', 'expires_on'])->all());
+            $document = new Document(collect($data)->only(['property_id', 'unit_id', 'owner_id', 'tenant_id', 'category', 'title', 'expires_on'])->all());
             $document->id = $documentId;
             $document->save();
             $this->addVersion($request, $document, 1, $stored);
@@ -157,19 +163,30 @@ final class DocumentController
     }
 
     /**
-     * Property documents follow property assignments. Company documents, which belong to no
-     * property, are only for those who see every property.
+     * Each document follows what it is about: a property, an owner or a tenant. Company
+     * documents, about none of these, are only for those who see every property.
      *
      * @return Builder<Document>
      */
     private function visible(Request $request): Builder
     {
-        $query = Document::query();
-        if (in_array(Permissions::PROPERTIES_ALL, (array) $request->attributes->get('permissions'), true)) {
-            return $query;
-        }
+        $permissions = (array) $request->attributes->get('permissions');
+        $everything = in_array(Permissions::PROPERTIES_ALL, $permissions, true);
 
-        return $query->whereIn('property_id', $this->scope->properties($request)->select('properties.id'));
+        return Document::query()->where(function (Builder $query) use ($request, $permissions, $everything) {
+            $query->where(function (Builder $plain) use ($request, $everything) {
+                $plain->whereNull('owner_id')->whereNull('tenant_id');
+                if (! $everything) {
+                    $plain->whereIn('property_id', $this->scope->properties($request)->select('properties.id'));
+                }
+            });
+            if (in_array(Permissions::OWNERS_VIEW, $permissions, true)) {
+                $query->orWhereIn('owner_id', $this->people->owners($request)->select('owners.id'));
+            }
+            if (in_array(Permissions::TENANTS_VIEW, $permissions, true)) {
+                $query->orWhereIn('tenant_id', $this->people->tenants($request)->select('tenants.id'));
+            }
+        });
     }
 
     private function versions(Document $document): \Illuminate\Database\Query\Builder
@@ -204,11 +221,24 @@ final class DocumentController
         $data = $request->validate($this->detailRules() + [
             'property_id' => ['present', 'nullable', 'uuid'],
             'unit_id' => ['present', 'nullable', 'uuid'],
+            'owner_id' => ['nullable', 'uuid'],
+            'tenant_id' => ['nullable', 'uuid'],
         ]);
+        $permissions = (array) $request->attributes->get('permissions');
+        $subjects = array_filter([$data['property_id'], $data['owner_id'] ?? null, $data['tenant_id'] ?? null]);
+        abort_if(count($subjects) > 1, 422, 'A document is about one property, owner or tenant.');
 
         if ($data['property_id'] === null) {
-            abort_unless(in_array(Permissions::PROPERTIES_ALL, (array) $request->attributes->get('permissions'), true), 403);
             abort_if($data['unit_id'] !== null, 422, 'A unit needs its property.');
+            if (! empty($data['owner_id'])) {
+                abort_unless(in_array(Permissions::OWNERS_VIEW, $permissions, true), 403);
+                $this->people->owners($request)->findOrFail($data['owner_id']);
+            } elseif (! empty($data['tenant_id'])) {
+                abort_unless(in_array(Permissions::TENANTS_VIEW, $permissions, true), 403);
+                $this->people->tenants($request)->findOrFail($data['tenant_id']);
+            } else {
+                abort_unless(in_array(Permissions::PROPERTIES_ALL, $permissions, true), 403);
+            }
         } else {
             $this->scope->find($request, $data['property_id']);
             if ($data['unit_id'] !== null) {
@@ -273,7 +303,7 @@ final class DocumentController
     {
         $latest = $this->versions($document)->orderByDesc('v.number')->first();
 
-        return $document->only(['id', 'property_id', 'unit_id', 'category', 'title']) + [
+        return $document->only(['id', 'property_id', 'unit_id', 'owner_id', 'tenant_id', 'category', 'title']) + [
             'expires_on' => $document->expires_on === null ? null : substr($document->expires_on, 0, 10),
             'version' => (int) ($latest->number ?? 0),
             'file_name' => (string) ($latest->file_name ?? ''),

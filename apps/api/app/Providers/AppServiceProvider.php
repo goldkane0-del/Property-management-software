@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Support\Database\TenantContext;
+use App\Support\Screening\ScreeningProvider;
+use App\Support\Screening\TestScreeningProvider;
 use App\Support\Security\Sessions;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -12,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
@@ -34,6 +37,11 @@ class AppServiceProvider extends ServiceProvider
 
         ResetPassword::createUrlUsing(fn (User $user, string $token) => rtrim((string) config('app.frontend_url'), '/')
             .'/reset-password#'.http_build_query(['token' => $token, 'email' => $user->email]));
+
+        $this->app->bind(ScreeningProvider::class, fn () => match (config('screening.driver')) {
+            'test' => new TestScreeningProvider,
+            default => throw new InvalidArgumentException('Unknown screening driver.'),
+        });
 
         RateLimiter::for('auth', function (Request $request) {
             $limits = [Limit::perMinute(30)->by('auth|'.$request->ip())];

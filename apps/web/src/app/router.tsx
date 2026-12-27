@@ -10,6 +10,9 @@ import { OnboardingPage } from '../features/company/OnboardingPage';
 import { OverviewPage } from '../features/company/OverviewPage';
 import { SettingsPage } from '../features/company/SettingsPage';
 import { DocumentsPage } from '../features/document/DocumentsPage';
+import { ApplicationsPage } from '../features/people/ApplicationsPage';
+import { OwnersPage, TenantsPage } from '../features/people/PeoplePage';
+import { OwnerPage, TenantPage } from '../features/people/PersonPage';
 import { PortfoliosPage } from '../features/property/PortfoliosPage';
 import { PropertiesPage } from '../features/property/PropertiesPage';
 import { PropertyPage } from '../features/property/PropertyPage';
@@ -53,6 +56,11 @@ export const router = createBrowserRouter([
           { path: 'properties/:id', Component: PropertyPage },
           { path: 'portfolios', Component: PortfoliosPage },
           { path: 'documents', Component: DocumentsPage },
+          { path: 'owners', Component: OwnersPage },
+          { path: 'owners/:id', Component: OwnerPage },
+          { path: 'tenants', Component: TenantsPage },
+          { path: 'tenants/:id', Component: TenantPage },
+          { path: 'applications', Component: ApplicationsPage },
           { path: 'team', Component: TeamPage },
           { path: 'settings', Component: SettingsPage },
           { path: 'activity', Component: ActivityPage },

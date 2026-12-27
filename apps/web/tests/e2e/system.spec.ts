@@ -186,6 +186,40 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await expectNoSidewaysScroll(page);
   await shot('property');
 
+  await go(page, 'Owners');
+  await page.getByRole('button', { name: 'Add owner' }).click();
+  await form.getByLabel('Full name').fill('Chidi Owner');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('link', { name: 'Chidi Owner' })).toBeVisible();
+
+  await go(page, 'Properties');
+  await page.getByRole('link', { name: 'Marina Court' }).click();
+  await page.getByRole('button', { name: 'Add share' }).click();
+  await form.getByLabel('Share (%)').fill('100');
+  await form.getByLabel('Start date').fill('2026-01-01');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByTestId('structure')).toContainText('one owner');
+  await expectNoSidewaysScroll(page);
+
+  await go(page, 'Tenants');
+  await page.getByRole('button', { name: 'Add tenant' }).click();
+  await form.getByLabel('Full name').fill('Tola Tenant');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('link', { name: 'Tola Tenant' })).toBeVisible();
+
+  await go(page, 'Applications');
+  await page.getByRole('button', { name: 'New application' }).click();
+  await form.getByLabel('Property').selectOption({ label: 'Marina Court' });
+  await form.getByLabel('Applicant').selectOption({ label: 'Tola Tenant' });
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('checkbox', { name: 'agreed to be screened' }).check();
+  await page.getByRole('button', { name: 'Run screening' }).click();
+  await expect(page.getByText('Test only.')).toBeVisible();
+  await page.getByRole('button', { name: 'Approve' }).click();
+  await expect(page.getByText('No applications.')).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot('applications');
+
   await go(page, 'Portfolios');
   await page.getByRole('button', { name: 'Add portfolio' }).click();
   await form.getByLabel('Portfolio name').fill('Island');

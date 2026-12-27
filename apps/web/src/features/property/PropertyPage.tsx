@@ -15,6 +15,7 @@ import { required } from '../auth/schemas';
 import { can, useCompany } from '../company/session';
 import { Documents } from '../document/Documents';
 import { Amenities } from './Amenities';
+import { Ownership } from './Ownership';
 import { Photos } from './Photos';
 import { Valuations } from './Valuations';
 import {
@@ -251,6 +252,12 @@ export function PropertyPage() {
         <div>
           <h2 className="mb-2 text-lg font-semibold">{t('valuation.title')}</h2>
           <Valuations propertyId={id} currency={property.currency} editable={!property.archived} />
+        </div>
+      )}
+      {can(company, 'owners.view') && (
+        <div>
+          <h2 className="mb-2 text-lg font-semibold">{t('ownership.title')}</h2>
+          <Ownership propertyId={id} editable={!property.archived} />
         </div>
       )}
       {can(company, 'documents.view') && (

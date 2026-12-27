@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ApplicationController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\DocumentController;
@@ -8,7 +9,9 @@ use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\OrganisationController;
+use App\Http\Controllers\Api\V1\OwnershipController;
 use App\Http\Controllers\Api\V1\PasswordController;
+use App\Http\Controllers\Api\V1\PeopleController;
 use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\PropertyController;
@@ -60,6 +63,10 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             Route::post('/documents/{id}/versions', [DocumentController::class, 'storeVersion'])->whereUuid('id');
         });
     });
+
+    // Screening calls a provider, so it too runs with no transaction open.
+    Route::post('/applications/{id}/screening', [ApplicationController::class, 'screen'])->whereUuid('id')
+        ->middleware(['organisation:deferred', 'permission:'.P::TENANTS_MANAGE, 'throttle:security']);
 
     // Everything below acts inside the organisation named by X-Organisation-Id.
     Route::middleware('organisation')->group(function () {
@@ -155,6 +162,39 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
         Route::middleware('permission:'.P::DOCUMENTS_MANAGE)->group(function () {
             Route::patch('/documents/{id}', [DocumentController::class, 'update'])->whereUuid('id');
             Route::delete('/documents/{id}', [DocumentController::class, 'archive'])->whereUuid('id');
+        });
+
+        foreach (['owners' => [P::OWNERS_VIEW, P::OWNERS_MANAGE], 'tenants' => [P::TENANTS_VIEW, P::TENANTS_MANAGE]] as $people => [$view, $manage]) {
+            Route::middleware('permission:'.$view)->group(function () use ($people) {
+                Route::get("/{$people}", [PeopleController::class, 'index']);
+                Route::get("/{$people}/{id}", [PeopleController::class, 'show'])->whereUuid('id');
+            });
+            Route::middleware('permission:'.$manage)->group(function () use ($people) {
+                Route::post("/{$people}", [PeopleController::class, 'store']);
+                Route::patch("/{$people}/{id}", [PeopleController::class, 'update'])->whereUuid('id');
+            });
+        }
+        Route::middleware('permission:'.P::TENANTS_MANAGE)->group(function () {
+            Route::post('/tenants/{id}/contacts', [PeopleController::class, 'addContact'])->whereUuid('id');
+            Route::delete('/tenants/{id}/contacts/{contactId}', [PeopleController::class, 'removeContact'])
+                ->whereUuid('id')->whereUuid('contactId');
+            Route::post('/applications', [ApplicationController::class, 'store']);
+        });
+        Route::get('/applications', [ApplicationController::class, 'index'])->middleware('permission:'.P::TENANTS_VIEW);
+        Route::post('/applications/{id}/decision', [ApplicationController::class, 'decide'])
+            ->whereUuid('id')->middleware('permission:'.P::APPLICATIONS_DECIDE);
+
+        Route::get('/properties/{propertyId}/ownership', [OwnershipController::class, 'show'])
+            ->whereUuid('propertyId')->middleware('permission:'.P::OWNERS_VIEW);
+        Route::middleware('permission:'.P::OWNERS_MANAGE)->group(function () {
+            $base = '/properties/{propertyId}';
+            Route::post("{$base}/ownerships", [OwnershipController::class, 'storeOwnership'])->whereUuid('propertyId');
+            Route::post("{$base}/agreements", [OwnershipController::class, 'storeAgreement'])->whereUuid('propertyId');
+            Route::post("{$base}/head-leases", [OwnershipController::class, 'storeHeadLease'])->whereUuid('propertyId');
+            Route::post("{$base}/{type}/{id}/end", [OwnershipController::class, 'end'])
+                ->whereUuid('propertyId')->whereIn('type', ['ownerships', 'agreements', 'head-leases'])->whereUuid('id');
+            Route::delete("{$base}/{type}/{id}", [OwnershipController::class, 'destroy'])
+                ->whereUuid('propertyId')->whereIn('type', ['ownerships', 'agreements', 'head-leases'])->whereUuid('id');
         });
 
         Route::get('/activity-logs', [StaffController::class, 'activity'])->middleware('permission:'.P::AUDIT_VIEW);

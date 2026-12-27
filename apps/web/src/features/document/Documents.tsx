@@ -23,9 +23,13 @@ const PREVIEWABLE = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 /** All documents, or one property's when propertyId is given. */
 export function Documents({
   propertyId,
+  ownerId,
+  tenantId,
   units = [],
 }: {
   propertyId?: string;
+  ownerId?: string;
+  tenantId?: string;
   units?: { id: string; number: string }[];
 }) {
   const unitLabel = (id: string | null) => {
@@ -43,13 +47,27 @@ export function Documents({
   const manage = can(company, 'documents.manage');
 
   const list = useQuery({
-    queryKey: [company.id, 'documents', propertyId ?? '', page, search, expiring],
+    queryKey: [
+      company.id,
+      'documents',
+      propertyId ?? ownerId ?? tenantId ?? '',
+      page,
+      search,
+      expiring,
+    ],
     queryFn: () =>
       unwrap(
         api.GET('/documents', {
           params: {
             header,
-            query: { page, search, expiring: expiring ? 1 : 0, property_id: propertyId },
+            query: {
+              page,
+              search,
+              expiring: expiring ? 1 : 0,
+              property_id: propertyId,
+              owner_id: ownerId,
+              tenant_id: tenantId,
+            },
           },
         }),
       ),
@@ -222,7 +240,13 @@ export function Documents({
         onClose={() => setOpen(undefined)}
       >
         {open?.kind === 'upload' && (
-          <DocumentForm propertyId={propertyId} units={units} done={saved} />
+          <DocumentForm
+            propertyId={propertyId}
+            ownerId={ownerId}
+            tenantId={tenantId}
+            units={units}
+            done={saved}
+          />
         )}
         {open?.kind === 'edit' && <DocumentForm document={open.document} done={saved} />}
         {open?.kind === 'versions' && (
