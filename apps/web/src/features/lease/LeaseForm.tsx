@@ -233,7 +233,11 @@ export function LeaseForm({
           </option>
         ))}
       </Choice>
-      <Choice label={t('lease.lateFee')} value={values.late_fee_type} onChange={set('late_fee_type')}>
+      <Choice
+        label={t('lease.lateFee')}
+        value={values.late_fee_type}
+        onChange={set('late_fee_type')}
+      >
         {LATE_FEES.map((value) => (
           <option key={value} value={value}>
             {t(`lease.lateFee.${value}`)}

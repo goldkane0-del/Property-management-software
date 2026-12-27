@@ -65,10 +65,7 @@ export function LeasePage() {
     [t('lease.term'), `${lease.starts_on} – ${lease.ends_on ?? t('ownership.ongoing')}`],
     [t('lease.rent'), `${money(lease.rent)} ${t(`lease.frequency.${lease.frequency}`)}`],
     ...lease.charges.map((c): [string, string] => [c.name, money(c.amount)]),
-    [
-      t('lease.deposit'),
-      `${money(lease.deposit)} · ${t(`lease.holder.${lease.deposit_holder}`)}`,
-    ],
+    [t('lease.deposit'), `${money(lease.deposit)} · ${t(`lease.holder.${lease.deposit_holder}`)}`],
     [
       t('lease.lateFee'),
       lease.late_fee_type === 'none'
@@ -107,9 +104,7 @@ export function LeasePage() {
       <div className="flex flex-wrap gap-2">
         {draft && approve && (
           <Button
-            onClick={() =>
-              void change(() => unwrap(api.POST('/leases/{id}/activate', { params })))
-            }
+            onClick={() => void change(() => unwrap(api.POST('/leases/{id}/activate', { params })))}
           >
             {t('lease.activate')}
           </Button>
@@ -287,7 +282,10 @@ function Step({
           const next = await unwrap(
             api.POST('/leases/{id}/renew', {
               params,
-              body: { rent_amount: amount(values.rent_amount) ?? '', ends_on: blank(values.ends_on) },
+              body: {
+                rent_amount: amount(values.rent_amount) ?? '',
+                ends_on: blank(values.ends_on),
+              },
             }),
           );
           await done();

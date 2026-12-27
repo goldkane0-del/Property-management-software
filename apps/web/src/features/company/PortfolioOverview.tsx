@@ -31,8 +31,7 @@ export function PortfolioOverview({ vacant }: { vacant: Vacant[] }) {
   });
   const ending = useQuery({
     queryKey: [company.id, 'leases', 'expiring', '', 1],
-    queryFn: () =>
-      unwrap(api.GET('/leases', { params: { header, query: { state: 'expiring' } } })),
+    queryFn: () => unwrap(api.GET('/leases', { params: { header, query: { state: 'expiring' } } })),
     enabled: can(company, 'leases.view'),
   });
 

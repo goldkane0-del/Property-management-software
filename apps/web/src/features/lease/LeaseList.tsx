@@ -17,7 +17,9 @@ export function LeaseList({ state, tenantId }: { state?: LeaseFilter; tenantId?:
   const list = useQuery({
     queryKey: [company.id, 'leases', state ?? '', tenantId ?? '', page],
     queryFn: () =>
-      unwrap(api.GET('/leases', { params: { header, query: { state, tenant_id: tenantId, page } } })),
+      unwrap(
+        api.GET('/leases', { params: { header, query: { state, tenant_id: tenantId, page } } }),
+      ),
   });
 
   if (list.isPending) return <LoadingState />;

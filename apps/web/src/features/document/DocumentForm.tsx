@@ -71,7 +71,8 @@ export function DocumentForm({
   const [file, setFile] = useState<File>();
   const [title, setTitle] = useState(document?.title ?? '');
   const [category, setCategory] = useState(
-    document?.category ?? (ownerId ? 'owner' : tenantId ? 'tenant' : leaseId ? 'lease' : 'property'),
+    document?.category ??
+      (ownerId ? 'owner' : tenantId ? 'tenant' : leaseId ? 'lease' : 'property'),
   );
   const [expires, setExpires] = useState(document?.expires_on ?? '');
   const [property, setProperty] = useState(propertyId ?? '');

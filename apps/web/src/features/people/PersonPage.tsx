@@ -147,12 +147,13 @@ function PersonPage({ role }: { role: Role }) {
           )}
         </>
       )}
-      {can(company, 'documents.view') && (role === 'owners' || can(company, 'applications.view')) && (
-        <div>
-          <h2 className="mb-2 text-lg font-semibold">{t('nav.documents')}</h2>
-          <Documents {...(role === 'owners' ? { ownerId: id } : { tenantId: id })} />
-        </div>
-      )}
+      {can(company, 'documents.view') &&
+        (role === 'owners' || can(company, 'applications.view')) && (
+          <div>
+            <h2 className="mb-2 text-lg font-semibold">{t('nav.documents')}</h2>
+            <Documents {...(role === 'owners' ? { ownerId: id } : { tenantId: id })} />
+          </div>
+        )}
     </section>
   );
 }
