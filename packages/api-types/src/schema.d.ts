@@ -6421,10 +6421,10 @@ export interface operations {
     };
     listBooks: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -6471,10 +6471,10 @@ export interface operations {
     };
     createBooks: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -6523,10 +6523,10 @@ export interface operations {
     };
     getBooks: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
             };
@@ -6570,10 +6570,10 @@ export interface operations {
     };
     updateBooks: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
             };
@@ -6626,10 +6626,10 @@ export interface operations {
     };
     createAccount: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
             };
@@ -6685,10 +6685,10 @@ export interface operations {
     };
     updateAccount: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
                 accountId: string;
@@ -6736,10 +6736,10 @@ export interface operations {
     };
     setAccountMapping: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
             };
@@ -6789,10 +6789,10 @@ export interface operations {
     };
     setPostingRule: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
             };
@@ -6843,12 +6843,13 @@ export interface operations {
     listJournalEntries: {
         parameters: {
             query?: {
-                state?: "draft" | "current" | "expiring" | "past";
                 account_id?: string;
                 property_id?: string;
                 page?: number;
             };
-            header?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
             path: {
                 id: string;
             };
@@ -6897,10 +6898,9 @@ export interface operations {
     };
     postJournalEntry: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
-            };
+            query?: never;
             header: {
+                "X-Organisation-Id": string;
                 "Idempotency-Key": string;
             };
             path: {
@@ -6964,10 +6964,10 @@ export interface operations {
     };
     reverseJournalEntry: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
                 entryId: string;
@@ -7020,10 +7020,10 @@ export interface operations {
     };
     listPeriods: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
             };
@@ -7076,10 +7076,10 @@ export interface operations {
     };
     createFiscalYear: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
             };
@@ -7125,10 +7125,10 @@ export interface operations {
     };
     setPeriodStatus: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
                 periodId: string;
@@ -7176,10 +7176,10 @@ export interface operations {
     };
     listTaxCodes: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
             };
@@ -7236,10 +7236,10 @@ export interface operations {
     };
     createTaxCode: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
             };
@@ -7290,10 +7290,10 @@ export interface operations {
     };
     addTaxRate: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path: {
                 id: string;
                 codeId: string;
@@ -7342,10 +7342,10 @@ export interface operations {
     };
     listExchangeRates: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -7398,10 +7398,10 @@ export interface operations {
     };
     addExchangeRate: {
         parameters: {
-            query?: {
-                state?: "draft" | "current" | "expiring" | "past";
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
             };
-            header?: never;
             path?: never;
             cookie?: never;
         };
