@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { AccountingPage } from '../features/accounting/AccountingPage';
 import { AcceptInvitationPage } from '../features/auth/AcceptInvitationPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordPages';
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
           { path: 'documents', Component: DocumentsPage },
           { path: 'leases', Component: LeasesPage },
           { path: 'leases/:id', Component: LeasePage },
+          { path: 'accounting', Component: AccountingPage },
           { path: 'owners', Component: OwnersPage },
           { path: 'owners/:id', Component: OwnerPage },
           { path: 'tenants', Component: TenantsPage },

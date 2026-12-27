@@ -70,6 +70,11 @@ final class Permissions
     /** Activate, amend, renew and terminate. */
     public const LEASES_APPROVE = 'leases.approve';
 
+    public const LEDGER_VIEW = 'ledger.view';
+
+    /** Set up the books, post and reverse journals, close periods. */
+    public const LEDGER_MANAGE = 'ledger.manage';
+
     /** Holding the key permission is meaningless without the ones it lists. */
     public const IMPLIES = [
         self::TEAM_MANAGE => [self::TEAM_VIEW],
@@ -84,6 +89,9 @@ final class Permissions
         self::TENANTS_MANAGE => [self::TENANTS_VIEW, self::PROPERTIES_VIEW],
         self::APPLICATIONS_VIEW => [self::TENANTS_VIEW, self::PROPERTIES_VIEW],
         self::LEASES_VIEW => [self::PROPERTIES_VIEW],
+        // Books cover a whole legal entity, so they are only for those who see every property.
+        self::LEDGER_VIEW => [self::LEGAL_ENTITIES_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL],
+        self::LEDGER_MANAGE => [self::LEDGER_VIEW, self::LEGAL_ENTITIES_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL],
         self::LEASES_MANAGE => [self::LEASES_VIEW, self::TENANTS_VIEW, self::PROPERTIES_VIEW],
         self::LEASES_APPROVE => [self::LEASES_MANAGE, self::LEASES_VIEW, self::TENANTS_VIEW, self::PROPERTIES_VIEW],
         self::APPLICATIONS_DECIDE => [self::APPLICATIONS_VIEW, self::TENANTS_MANAGE, self::TENANTS_VIEW, self::PROPERTIES_VIEW],
@@ -96,7 +104,7 @@ final class Permissions
 
     public const OWNER_ROLE = 'company_owner';
 
-    private const ADMINISTRATION = [
+    private const COMPANY_ADMINISTRATOR = [
         self::ORGANISATION_UPDATE, self::BRANCHES_MANAGE, self::LEGAL_ENTITIES_VIEW,
         self::LEGAL_ENTITIES_MANAGE, self::TEAM_VIEW, self::TEAM_MANAGE, self::AUDIT_VIEW,
         self::ROLES_MANAGE, self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PROPERTIES_CREATE,
@@ -105,12 +113,16 @@ final class Permissions
         self::VALUATIONS_VIEW,
         self::OWNERS_VIEW, self::OWNERS_MANAGE, self::TENANTS_VIEW, self::TENANTS_MANAGE, self::APPLICATIONS_DECIDE,
         self::APPLICATIONS_VIEW, self::LEASES_VIEW, self::LEASES_MANAGE, self::LEASES_APPROVE,
+        self::LEDGER_VIEW,
     ];
+
+    /** Everything. Writing to the books is for the owner and accountants. */
+    private const ADMINISTRATION = [...self::COMPANY_ADMINISTRATOR, self::LEDGER_MANAGE];
 
     /** @var array<string, array{string, list<string>}> */
     public const ROLES = [
         self::OWNER_ROLE => ['Company Owner', self::ADMINISTRATION],
-        'company_admin' => ['Company Administrator', self::ADMINISTRATION],
+        'company_admin' => ['Company Administrator', self::COMPANY_ADMINISTRATOR],
         'property_manager' => ['Property Manager', [self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PORTFOLIOS_VIEW,
             self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
             self::VALUATIONS_VIEW, self::OWNERS_VIEW, self::TENANTS_VIEW, self::TENANTS_MANAGE,
@@ -125,6 +137,7 @@ final class Permissions
             self::LEGAL_ENTITIES_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL, self::PORTFOLIOS_VIEW,
             self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE, self::VALUATIONS_VIEW,
             self::OWNERS_VIEW, self::OWNERS_MANAGE, self::TENANTS_VIEW, self::APPLICATIONS_VIEW, self::LEASES_VIEW,
+            self::LEDGER_VIEW, self::LEDGER_MANAGE,
         ]],
         'leasing_agent' => ['Leasing Agent', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
             self::TENANTS_VIEW, self::TENANTS_MANAGE, self::APPLICATIONS_VIEW, self::LEASES_VIEW, self::LEASES_MANAGE]],

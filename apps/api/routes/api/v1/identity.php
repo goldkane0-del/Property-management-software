@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AccountingSettingsController;
 use App\Http\Controllers\Api\V1\ApplicationController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BooksController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\FeatureController;
 use App\Http\Controllers\Api\V1\InvitationController;
+use App\Http\Controllers\Api\V1\JournalController;
 use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
 use App\Http\Controllers\Api\V1\OnboardingController;
@@ -215,6 +218,34 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             foreach (['activate', 'amend', 'terminate', 'renew'] as $step) {
                 Route::post("/leases/{id}/{$step}", [LeaseController::class, $step])->whereUuid('id');
             }
+        });
+
+        Route::middleware('permission:'.P::LEDGER_VIEW)->group(function () {
+            Route::get('/books', [BooksController::class, 'index']);
+            Route::get('/books/{id}', [BooksController::class, 'show'])->whereUuid('id');
+            Route::get('/books/{id}/journal-entries', [JournalController::class, 'index'])->whereUuid('id');
+            Route::get('/books/{id}/periods', [AccountingSettingsController::class, 'periods'])->whereUuid('id');
+            Route::get('/books/{id}/tax-codes', [AccountingSettingsController::class, 'taxCodes'])->whereUuid('id');
+            Route::get('/exchange-rates', [AccountingSettingsController::class, 'rates']);
+        });
+        Route::middleware('permission:'.P::LEDGER_MANAGE)->group(function () {
+            Route::post('/books', [BooksController::class, 'store']);
+            Route::patch('/books/{id}', [BooksController::class, 'update'])->whereUuid('id');
+            Route::post('/books/{id}/accounts', [BooksController::class, 'storeAccount'])->whereUuid('id');
+            Route::patch('/books/{id}/accounts/{accountId}', [BooksController::class, 'updateAccount'])
+                ->whereUuid('id')->whereUuid('accountId');
+            Route::put('/books/{id}/mappings', [BooksController::class, 'setMapping'])->whereUuid('id');
+            Route::put('/books/{id}/posting-rules', [BooksController::class, 'setRule'])->whereUuid('id');
+            Route::post('/books/{id}/journal-entries', [JournalController::class, 'store'])->whereUuid('id');
+            Route::post('/books/{id}/journal-entries/{entryId}/reverse', [JournalController::class, 'reverse'])
+                ->whereUuid('id')->whereUuid('entryId');
+            Route::post('/books/{id}/periods', [AccountingSettingsController::class, 'storeYear'])->whereUuid('id');
+            Route::patch('/books/{id}/periods/{periodId}', [AccountingSettingsController::class, 'setPeriod'])
+                ->whereUuid('id')->whereUuid('periodId');
+            Route::post('/books/{id}/tax-codes', [AccountingSettingsController::class, 'storeTaxCode'])->whereUuid('id');
+            Route::post('/books/{id}/tax-codes/{codeId}/rates', [AccountingSettingsController::class, 'storeTaxRate'])
+                ->whereUuid('id')->whereUuid('codeId');
+            Route::post('/exchange-rates', [AccountingSettingsController::class, 'storeRate']);
         });
 
         Route::get('/activity-logs', [StaffController::class, 'activity'])->middleware('permission:'.P::AUDIT_VIEW);

@@ -282,6 +282,30 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await expect(joining.getByRole('link', { name: 'Team' })).toHaveCount(0);
   // The custom role adds exactly its own permission.
   await expect(joining.getByRole('link', { name: 'Activity' })).toBeVisible();
+
+  // The accountant sets up the books, posts an entry and reverses it.
+  await joining.getByRole('link', { name: 'Accounting' }).click();
+  await joining.getByRole('button', { name: 'Set up books' }).click();
+  await joining.getByRole('button', { name: 'New entry' }).click();
+  const entry = joining.getByRole('dialog');
+  await entry.getByLabel('Description').fill('Opening capital');
+  const first = entry.getByRole('group', { name: 'Line 1' });
+  await first.getByLabel('Account').selectOption({ label: '1010 Operating bank' });
+  await first.getByLabel('Amount').fill('2500');
+  const second = entry.getByRole('group', { name: 'Line 2' });
+  await second.getByLabel('Account').selectOption({ label: '3000 Retained earnings' });
+  await second.getByLabel('Amount').fill('2500');
+  await entry.getByRole('button', { name: 'Post entry' }).click();
+  await expect(joining.getByText('JE-000001')).toBeVisible();
+  await expectNoSidewaysScroll(joining);
+  await joining.getByRole('button', { name: 'Reverse entry' }).click();
+  await entry.getByLabel('Reason').fill('Entered twice');
+  await entry.getByRole('button', { name: 'Reverse entry' }).click();
+  await expect(joining.getByText('JE-000002')).toBeVisible();
+  for (const view of ['Accounts', 'Periods', 'Rates and tax', 'Posting setup']) {
+    await joining.getByRole('button', { name: view, exact: true }).click();
+    await expectNoSidewaysScroll(joining);
+  }
   await invitee.close();
 
   await page.reload();

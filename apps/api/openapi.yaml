@@ -4900,6 +4900,1094 @@ paths:
         required: true
         schema:
           type: string
+  /books:
+    get:
+      operationId: listBooks
+      summary: Legal entities and their books
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - legal_entity_id
+                      - name
+                      - books
+                      properties:
+                        legal_entity_id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        books:
+                          anyOf:
+                          - $ref: '#/components/schemas/Books'
+                          - type: 'null'
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: createBooks
+      summary: Set up books with the generic chart
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - legal_entity_id
+              properties:
+                legal_entity_id:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Books'
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}:
+    get:
+      operationId: getBooks
+      summary: Chart, balances, mappings and posting rules
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BooksDetail'
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    patch:
+      operationId: updateBooks
+      summary: Change the accounting profile
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - fiscal_year_start_month
+              - rounding
+              - journal_prefix
+              properties:
+                fiscal_year_start_month:
+                  type: integer
+                rounding:
+                  type: string
+                  enum:
+                  - half_up
+                  - half_even
+                journal_prefix:
+                  type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Books'
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/accounts:
+    post:
+      operationId: createAccount
+      summary: Add an account
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - code
+              - name
+              - type
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                type:
+                  type: string
+                  enum:
+                  - asset
+                  - liability
+                  - equity
+                  - income
+                  - expense
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - id
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/accounts/{accountId}:
+    patch:
+      operationId: updateAccount
+      summary: Rename or archive an account
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - name
+              - archived
+              properties:
+                name:
+                  type: string
+                archived:
+                  type: boolean
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/mappings:
+    put:
+      operationId: setAccountMapping
+      summary: Point a role at an account from a date
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - role
+              - account_id
+              - effective_from
+              properties:
+                role:
+                  type: string
+                account_id:
+                  type: string
+                  format: uuid
+                effective_from:
+                  type: string
+                  format: date
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/posting-rules:
+    put:
+      operationId: setPostingRule
+      summary: Change a posting rule from a date
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - event
+              - debit_role
+              - credit_role
+              - effective_from
+              properties:
+                event:
+                  type: string
+                debit_role:
+                  type: string
+                credit_role:
+                  type: string
+                effective_from:
+                  type: string
+                  format: date
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/journal-entries:
+    get:
+      operationId: listJournalEntries
+      summary: The general ledger, newest first
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: account_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: property_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JournalEntry'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: postJournalEntry
+      summary: Post a manual journal
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - date
+              - description
+              - currency
+              - lines
+              properties:
+                date:
+                  type: string
+                  format: date
+                description:
+                  type: string
+                currency:
+                  type: string
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - account_id
+                    - side
+                    - amount
+                    properties:
+                      account_id:
+                        type: string
+                        format: uuid
+                      side:
+                        type: string
+                        enum:
+                        - debit
+                        - credit
+                      amount:
+                        type: string
+                      property_id:
+                        type:
+                        - string
+                        - 'null'
+                        format: uuid
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/JournalEntry'
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/journal-entries/{entryId}/reverse:
+    post:
+      operationId: reverseJournalEntry
+      summary: Reverse a posted entry
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - date
+              - reason
+              properties:
+                date:
+                  type: string
+                  format: date
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/JournalEntry'
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/periods:
+    get:
+      operationId: listPeriods
+      summary: Accounting periods
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - id
+                      - starts_on
+                      - ends_on
+                      - status
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        starts_on:
+                          type: string
+                          format: date
+                        ends_on:
+                          type: string
+                          format: date
+                        status:
+                          type: string
+                          enum:
+                          - open
+                          - closed
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: createFiscalYear
+      summary: Create the monthly periods of a fiscal year
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - year
+              properties:
+                year:
+                  type: integer
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/periods/{periodId}:
+    patch:
+      operationId: setPeriodStatus
+      summary: Close or reopen a period
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: periodId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - open
+                  - closed
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/tax-codes:
+    get:
+      operationId: listTaxCodes
+      summary: Tax codes and their rates
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - id
+                      - code
+                      - name
+                      - kind
+                      - inclusive
+                      - compound
+                      - rates
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        code:
+                          type: string
+                        name:
+                          type: string
+                        kind:
+                          type: string
+                        inclusive:
+                          type: boolean
+                        compound:
+                          type: boolean
+                        rates:
+                          type: array
+                          items:
+                            type: object
+                            additionalProperties: false
+                            required:
+                            - rate_bps
+                            - effective_from
+                            properties:
+                              rate_bps:
+                                type: integer
+                              effective_from:
+                                type: string
+                                format: date
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: createTaxCode
+      summary: Add a tax code
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - code
+              - name
+              - kind
+              - inclusive
+              - compound
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                kind:
+                  type: string
+                  enum:
+                  - standard
+                  - zero
+                  - exempt
+                  - withholding
+                  - reverse_charge
+                inclusive:
+                  type: boolean
+                compound:
+                  type: boolean
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /books/{id}/tax-codes/{codeId}/rates:
+    post:
+      operationId: addTaxRate
+      summary: Add a rate from a date
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: codeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - rate
+              - effective_from
+              properties:
+                rate:
+                  type: string
+                effective_from:
+                  type: string
+                  format: date
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /exchange-rates:
+    get:
+      operationId: listExchangeRates
+      summary: The latest exchange rates
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - id
+                      - from_currency
+                      - to_currency
+                      - rate_date
+                      - type
+                      - rate
+                      - source
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        from_currency:
+                          type: string
+                        to_currency:
+                          type: string
+                        rate_date:
+                          type: string
+                          format: date
+                        type:
+                          type: string
+                          enum:
+                          - spot
+                          - closing
+                          - average
+                        rate:
+                          type: string
+                        source:
+                          type: string
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: addExchangeRate
+      summary: Record an exchange rate
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - from_currency
+              - to_currency
+              - rate_date
+              - type
+              - rate
+              - source
+              properties:
+                from_currency:
+                  type: string
+                to_currency:
+                  type: string
+                rate_date:
+                  type: string
+                  format: date
+                type:
+                  type: string
+                  enum:
+                  - spot
+                  - closing
+                  - average
+                rate:
+                  type: string
+                source:
+                  type: string
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
 components:
   schemas:
     CheckResult:
@@ -6023,3 +7111,213 @@ components:
               is_test:
                 type: boolean
           - type: 'null'
+    Books:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - legal_entity_id
+      - base_currency
+      - fiscal_year_start_month
+      - rounding
+      - journal_prefix
+      properties:
+        id:
+          type: string
+          format: uuid
+        legal_entity_id:
+          type: string
+          format: uuid
+        base_currency:
+          type: string
+        fiscal_year_start_month:
+          type: integer
+        rounding:
+          type: string
+          enum:
+          - half_up
+          - half_even
+        journal_prefix:
+          type: string
+    BooksDetail:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - legal_entity_id
+      - base_currency
+      - fiscal_year_start_month
+      - rounding
+      - journal_prefix
+      - accounts
+      - mappings
+      - rules
+      properties:
+        id:
+          type: string
+          format: uuid
+        legal_entity_id:
+          type: string
+          format: uuid
+        base_currency:
+          type: string
+        fiscal_year_start_month:
+          type: integer
+        rounding:
+          type: string
+          enum:
+          - half_up
+          - half_even
+        journal_prefix:
+          type: string
+        accounts:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - code
+            - name
+            - type
+            - archived
+            - balance
+            properties:
+              id:
+                type: string
+                format: uuid
+              code:
+                type: string
+              name:
+                type: string
+              type:
+                type: string
+                enum:
+                - asset
+                - liability
+                - equity
+                - income
+                - expense
+              archived:
+                type: boolean
+              balance:
+                type: object
+                additionalProperties: false
+                required:
+                - amount
+                - currency
+                properties:
+                  amount:
+                    type: integer
+                  currency:
+                    type: string
+        mappings:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - role
+            - account_id
+            properties:
+              role:
+                type: string
+              account_id:
+                type: string
+                format: uuid
+        rules:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - event
+            - debit_role
+            - credit_role
+            properties:
+              event:
+                type: string
+              debit_role:
+                type: string
+              credit_role:
+                type: string
+    JournalEntry:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - number
+      - date
+      - description
+      - source
+      - reversal_of
+      - reason
+      - reversed
+      - lines
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        date:
+          type: string
+          format: date
+        description:
+          type: string
+        source:
+          type: string
+        reversal_of:
+          type:
+          - string
+          - 'null'
+        reason:
+          type:
+          - string
+          - 'null'
+        reversed:
+          type: boolean
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - account_id
+            - account
+            - side
+            - amount
+            - base
+            properties:
+              account_id:
+                type: string
+                format: uuid
+              account:
+                type: string
+              side:
+                type: string
+                enum:
+                - debit
+                - credit
+              amount:
+                type: object
+                additionalProperties: false
+                required:
+                - amount
+                - currency
+                properties:
+                  amount:
+                    type: integer
+                  currency:
+                    type: string
+              base:
+                type: object
+                additionalProperties: false
+                required:
+                - amount
+                - currency
+                properties:
+                  amount:
+                    type: integer
+                  currency:
+                    type: string
