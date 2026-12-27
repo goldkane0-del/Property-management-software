@@ -1205,6 +1205,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/leases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listLeases"];
+        put?: never;
+        post: operations["createLease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["showLease"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteLease"];
+        options?: never;
+        head?: never;
+        patch: operations["updateLease"];
+        trace?: never;
+    };
+    "/leases/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["leaseSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leases/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["activateLease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leases/{id}/amend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["amendLease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leases/{id}/terminate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["terminateLease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leases/{id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["renewLease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leases/{id}/signature-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestSignature"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1337,6 +1465,8 @@ export interface components {
             bedrooms: number | null;
             /** @enum {string} */
             status: "vacant" | "occupied" | "unavailable";
+            /** @enum {string} */
+            occupancy: "vacant" | "occupied" | "unavailable";
         };
         PropertyDetail: components["schemas"]["Property"] & {
             buildings: {
@@ -1365,6 +1495,7 @@ export interface components {
             size: number;
             owner_id: string | null;
             tenant_id: string | null;
+            lease_id: string | null;
         };
         DocumentDetail: components["schemas"]["Document"] & {
             versions: {
@@ -1463,6 +1594,85 @@ export interface components {
             property_name: string;
             unit_number: string;
             screening: {
+                status: string;
+                summary: string;
+                is_test: boolean;
+            } | null;
+        };
+        Lease: {
+            id: string;
+            property_id: string;
+            unit_id: string;
+            property_name: string;
+            unit_number: string;
+            previous_lease_id: string | null;
+            /** @enum {string} */
+            type: "residential_fixed" | "residential_periodic" | "commercial" | "short_term";
+            /** @enum {string} */
+            state: "draft" | "upcoming" | "active" | "ending" | "ended" | "terminated";
+            starts_on: string;
+            ends_on: string | null;
+            terminated_on: string | null;
+            termination_reason: string | null;
+            rent: components["schemas"]["Money"];
+            /** @enum {string} */
+            frequency: "weekly" | "monthly" | "quarterly" | "yearly";
+            deposit: components["schemas"]["Money"];
+            /** @enum {string} */
+            deposit_holder: "manager" | "owner" | "scheme";
+            /** @enum {string} */
+            late_fee_type: "none" | "flat" | "percent";
+            late_fee: components["schemas"]["Money"] | null;
+            late_fee_bps: number | null;
+            grace_days: number;
+            tenants: {
+                id: string;
+                name: string;
+                is_primary: boolean;
+            }[];
+        };
+        LeaseDetail: {
+            id: string;
+            property_id: string;
+            unit_id: string;
+            property_name: string;
+            unit_number: string;
+            previous_lease_id: string | null;
+            /** @enum {string} */
+            type: "residential_fixed" | "residential_periodic" | "commercial" | "short_term";
+            /** @enum {string} */
+            state: "draft" | "upcoming" | "active" | "ending" | "ended" | "terminated";
+            starts_on: string;
+            ends_on: string | null;
+            terminated_on: string | null;
+            termination_reason: string | null;
+            rent: components["schemas"]["Money"];
+            /** @enum {string} */
+            frequency: "weekly" | "monthly" | "quarterly" | "yearly";
+            deposit: components["schemas"]["Money"];
+            /** @enum {string} */
+            deposit_holder: "manager" | "owner" | "scheme";
+            /** @enum {string} */
+            late_fee_type: "none" | "flat" | "percent";
+            late_fee: components["schemas"]["Money"] | null;
+            late_fee_bps: number | null;
+            grace_days: number;
+            tenants: {
+                id: string;
+                name: string;
+                is_primary: boolean;
+            }[];
+            charges: {
+                name: string;
+                amount: components["schemas"]["Money"];
+            }[];
+            amendments: {
+                effective_on: string;
+                ends_on: string | null;
+                note: string;
+                rent: components["schemas"]["Money"] | null;
+            }[];
+            signature: {
                 status: string;
                 summary: string;
                 is_test: boolean;
@@ -3952,6 +4162,7 @@ export interface operations {
                 expiring?: number;
                 owner_id?: string;
                 tenant_id?: string;
+                lease_id?: string;
             };
             header: {
                 "X-Organisation-Id": string;
@@ -4007,6 +4218,7 @@ export interface operations {
                     unit_id: string | null;
                     owner_id?: string | null;
                     tenant_id?: string | null;
+                    lease_id?: string | null;
                 };
             };
         };
@@ -5427,6 +5639,473 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Application"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listLeases: {
+        parameters: {
+            query?: {
+                state?: "draft" | "current" | "expiring" | "past";
+                tenant_id?: string;
+                property_id?: string;
+                page?: number;
+            };
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lease"][];
+                        total: number;
+                        current_page: number;
+                        last_page: number;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createLease: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    unit_id: string;
+                    application_id: string | null;
+                    /** @enum {string} */
+                    type: "residential_fixed" | "residential_periodic" | "commercial" | "short_term";
+                    starts_on: string;
+                    ends_on: string | null;
+                    rent_amount: string;
+                    /** @enum {string} */
+                    frequency: "weekly" | "monthly" | "quarterly" | "yearly";
+                    deposit_amount: string | null;
+                    /** @enum {string} */
+                    deposit_holder: "manager" | "owner" | "scheme";
+                    /** @enum {string} */
+                    late_fee_type: "none" | "flat" | "percent";
+                    late_fee: string | null;
+                    grace_days: number;
+                    tenant_ids: string[];
+                    charges: {
+                        name: string;
+                        amount: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lease"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    showLease: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeaseDetail"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteLease: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateLease: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    unit_id: string;
+                    application_id: string | null;
+                    /** @enum {string} */
+                    type: "residential_fixed" | "residential_periodic" | "commercial" | "short_term";
+                    starts_on: string;
+                    ends_on: string | null;
+                    rent_amount: string;
+                    /** @enum {string} */
+                    frequency: "weekly" | "monthly" | "quarterly" | "yearly";
+                    deposit_amount: string | null;
+                    /** @enum {string} */
+                    deposit_holder: "manager" | "owner" | "scheme";
+                    /** @enum {string} */
+                    late_fee_type: "none" | "flat" | "percent";
+                    late_fee: string | null;
+                    grace_days: number;
+                    tenant_ids: string[];
+                    charges: {
+                        name: string;
+                        amount: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lease"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    leaseSchedule: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            due_on: string;
+                            period_end: string;
+                            part_period: boolean;
+                            rent: components["schemas"]["Money"];
+                            charges: components["schemas"]["Money"];
+                            total: components["schemas"]["Money"];
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    activateLease: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lease"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    amendLease: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    effective_on: string;
+                    rent_amount: string | null;
+                    ends_on: string | null;
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lease"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    terminateLease: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    terminated_on: string;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lease"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    renewLease: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ends_on: string | null;
+                    rent_amount: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lease"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    requestSignature: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Organisation-Id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lease"];
                     };
                 };
             };
