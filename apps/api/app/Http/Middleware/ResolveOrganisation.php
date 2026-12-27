@@ -25,7 +25,11 @@ final class ResolveOrganisation
         private readonly Audit $audit,
     ) {}
 
-    public function handle(Request $request, Closure $next): Response
+    /**
+     * With "deferred", the checks run in their own transaction and the request continues
+     * outside it. Such a controller opens its own, so none is held while talking to storage.
+     */
+    public function handle(Request $request, Closure $next, ?string $mode = null): Response
     {
         $organisation = (string) $request->header('X-Organisation-Id');
         abort_unless(Str::isUuid($organisation), 404);
@@ -36,7 +40,7 @@ final class ResolveOrganisation
         $first = $request->hasSession() && ! in_array($organisation, (array) $request->session()->get($seen), true);
 
         try {
-            $response = $this->context->run($organisation, function () use ($request, $next, $userId, $first) {
+            $response = $this->context->run($organisation, function () use ($request, $next, $userId, $first, $mode) {
                 $membership = Membership::query()->where('user_id', $userId)->where('status', 'active')->first();
                 // The same answer for an unknown company and someone else's.
                 abort_if($membership === null, 404);
@@ -59,6 +63,10 @@ final class ResolveOrganisation
                     $this->audit->record($userId, 'auth.signed_in', 'membership', $membership->id);
                 }
 
+                if ($mode === 'deferred') {
+                    return new Response;
+                }
+
                 $response = $next($request);
 
                 if ($response->getStatusCode() >= 400) {
@@ -72,7 +80,7 @@ final class ResolveOrganisation
                 $request->session()->push($seen, $organisation);
             }
 
-            return $response;
+            return $mode === 'deferred' ? $next($request) : $response;
         } catch (RollbackWithResponse $rollback) {
             return $rollback->response;
         }

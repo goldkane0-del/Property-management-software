@@ -25,11 +25,43 @@ final class Permissions
 
     public const ROLES_MANAGE = 'roles.manage';
 
+    public const PROPERTIES_VIEW = 'properties.view';
+
+    /** Edit properties, buildings and units that are in scope. */
+    public const PROPERTIES_MANAGE = 'properties.manage';
+
+    /** Add, archive and delete properties. */
+    public const PROPERTIES_CREATE = 'properties.create';
+
+    /** See every property, not only assigned ones. */
+    public const PROPERTIES_ALL = 'properties.all';
+
+    public const PORTFOLIOS_VIEW = 'portfolios.view';
+
+    public const PORTFOLIOS_EDIT = 'portfolios.edit';
+
+    /** Create portfolios and decide which properties are in them. */
+    public const PORTFOLIOS_MANAGE = 'portfolios.manage';
+
+    public const DOCUMENTS_VIEW = 'documents.view';
+
+    public const DOCUMENTS_MANAGE = 'documents.manage';
+
+    public const VALUATIONS_VIEW = 'valuations.view';
+
     /** Holding the key permission is meaningless without the ones it lists. */
     public const IMPLIES = [
         self::TEAM_MANAGE => [self::TEAM_VIEW],
         self::ROLES_MANAGE => [self::TEAM_VIEW],
         self::LEGAL_ENTITIES_MANAGE => [self::LEGAL_ENTITIES_VIEW],
+        self::PROPERTIES_MANAGE => [self::PROPERTIES_VIEW],
+        self::DOCUMENTS_VIEW => [self::PROPERTIES_VIEW],
+        self::VALUATIONS_VIEW => [self::PROPERTIES_VIEW],
+        self::DOCUMENTS_MANAGE => [self::DOCUMENTS_VIEW, self::PROPERTIES_VIEW],
+        self::PROPERTIES_CREATE => [self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PROPERTIES_ALL, self::LEGAL_ENTITIES_VIEW],
+        self::PROPERTIES_ALL => [self::PROPERTIES_VIEW],
+        self::PORTFOLIOS_EDIT => [self::PORTFOLIOS_VIEW],
+        self::PORTFOLIOS_MANAGE => [self::PORTFOLIOS_VIEW, self::PORTFOLIOS_EDIT],
     ];
 
     public const OWNER_ROLE = 'company_owner';
@@ -37,18 +69,29 @@ final class Permissions
     private const ADMINISTRATION = [
         self::ORGANISATION_UPDATE, self::BRANCHES_MANAGE, self::LEGAL_ENTITIES_VIEW,
         self::LEGAL_ENTITIES_MANAGE, self::TEAM_VIEW, self::TEAM_MANAGE, self::AUDIT_VIEW,
-        self::ROLES_MANAGE,
+        self::ROLES_MANAGE, self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PROPERTIES_CREATE,
+        self::PROPERTIES_ALL, self::PORTFOLIOS_VIEW, self::PORTFOLIOS_EDIT, self::PORTFOLIOS_MANAGE,
+        self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
+        self::VALUATIONS_VIEW,
     ];
 
     /** @var array<string, array{string, list<string>}> */
     public const ROLES = [
         self::OWNER_ROLE => ['Company Owner', self::ADMINISTRATION],
         'company_admin' => ['Company Administrator', self::ADMINISTRATION],
-        'property_manager' => ['Property Manager', []],
-        'portfolio_manager' => ['Portfolio Manager', []],
-        'accountant' => ['Accountant', [self::LEGAL_ENTITIES_VIEW]],
-        'leasing_agent' => ['Leasing Agent', []],
-        'maintenance_staff' => ['Maintenance Staff', []],
+        'property_manager' => ['Property Manager', [self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PORTFOLIOS_VIEW,
+            self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
+            self::VALUATIONS_VIEW]],
+        'portfolio_manager' => ['Portfolio Manager', [
+            self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PORTFOLIOS_VIEW, self::PORTFOLIOS_EDIT,
+            self::DOCUMENTS_VIEW, self::VALUATIONS_VIEW,
+        ]],
+        'accountant' => ['Accountant', [
+            self::LEGAL_ENTITIES_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL, self::PORTFOLIOS_VIEW,
+            self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE, self::VALUATIONS_VIEW,
+        ]],
+        'leasing_agent' => ['Leasing Agent', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE]],
+        'maintenance_staff' => ['Maintenance Staff', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW]],
     ];
 
     /** @return list<string> Every permission that can be granted. The owner holds them all. */

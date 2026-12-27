@@ -9,6 +9,10 @@ import { ActivityPage } from '../features/company/ActivityPage';
 import { OnboardingPage } from '../features/company/OnboardingPage';
 import { OverviewPage } from '../features/company/OverviewPage';
 import { SettingsPage } from '../features/company/SettingsPage';
+import { DocumentsPage } from '../features/document/DocumentsPage';
+import { PortfoliosPage } from '../features/property/PortfoliosPage';
+import { PropertiesPage } from '../features/property/PropertiesPage';
+import { PropertyPage } from '../features/property/PropertyPage';
 import { StatusPage } from '../features/system-status/StatusPage';
 import { TeamPage } from '../features/team/TeamPage';
 import { AppShell } from '../layouts/AppShell';
@@ -45,6 +49,10 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: OverviewPage },
           { path: 'onboarding', Component: OnboardingPage },
+          { path: 'properties', Component: PropertiesPage },
+          { path: 'properties/:id', Component: PropertyPage },
+          { path: 'portfolios', Component: PortfoliosPage },
+          { path: 'documents', Component: DocumentsPage },
           { path: 'team', Component: TeamPage },
           { path: 'settings', Component: SettingsPage },
           { path: 'activity', Component: ActivityPage },

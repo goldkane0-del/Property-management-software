@@ -16,6 +16,8 @@ it('saves trimmed values and clears empty ones', () => {
         phone: null,
         branch_id: null,
         branch_name: null,
+        property_ids: [],
+        portfolio_ids: [],
       }}
       branches={[{ id: 'b1', name: 'Ikeja' }]}
       onSave={save}

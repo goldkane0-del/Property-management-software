@@ -12,6 +12,7 @@ use App\Support\Security\Sessions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 final class StaffController
@@ -31,14 +32,19 @@ final class StaffController
             ->orderBy('u.name')
             ->paginate(25, ['m.id', 'u.name', 'u.email', 'm.status', 'm.job_title', 'm.phone', 'm.branch_id', 'b.name as branch_name']);
 
-        $page->through(fn (object $row) => (array) $row + ['roles' => $this->access->rolesOf($row->id)]);
+        $page->through(fn (object $row) => (array) $row + ['roles' => $this->access->rolesOf($row->id)] + [
+            'property_ids' => $this->scopesOf($row->id, 'property_id'),
+            'portfolio_ids' => $this->scopesOf($row->id, 'portfolio_id'),
+        ]);
 
         return response()->json($page);
     }
 
     /** The short lists that pickers need: every member and every open branch. */
-    public function directory(): JsonResponse
+    public function directory(Request $request): JsonResponse
     {
+        // Names of every property and portfolio are only for those who can see them all.
+        $all = in_array(Permissions::PROPERTIES_ALL, (array) $request->attributes->get('permissions'), true);
         $organisation = $this->context->organisationId();
 
         return response()->json(['data' => [
@@ -46,6 +52,10 @@ final class StaffController
                 ->where('m.organisation_id', $organisation)->orderBy('u.name')->get(['m.id', 'u.name']),
             'branches' => DB::table('branches')->where('organisation_id', $organisation)
                 ->whereNull('archived_at')->orderBy('name')->get(['id', 'name']),
+            'properties' => $all ? DB::table('properties')->where('organisation_id', $organisation)
+                ->whereNull('archived_at')->orderBy('name')->get(['id', 'name']) : [],
+            'portfolios' => $all ? DB::table('portfolios')->where('organisation_id', $organisation)
+                ->orderBy('name')->get(['id', 'name']) : [],
         ]]);
     }
 
@@ -67,6 +77,47 @@ final class StaffController
         $this->record($request, 'staff.profile_changed', $membership, $before, $data);
 
         return response()->json(['data' => ['id' => $membership->id] + $data]);
+    }
+
+    /** Replaces what the member is assigned to. Only someone who sees everything may assign. */
+    public function setScopes(Request $request, string $id): JsonResponse
+    {
+        abort_unless(in_array(Permissions::PROPERTIES_ALL, (array) $request->attributes->get('permissions'), true), 403);
+        $organisation = $this->context->organisationId();
+        $data = $request->validate([
+            'property_ids' => ['present', 'array'],
+            'property_ids.*' => ['bail', 'uuid', 'distinct', Rule::exists('properties', 'id')->where('organisation_id', $organisation)],
+            'portfolio_ids' => ['present', 'array'],
+            'portfolio_ids.*' => ['bail', 'uuid', 'distinct', Rule::exists('portfolios', 'id')->where('organisation_id', $organisation)],
+        ]);
+
+        $membership = $this->lockedMember($id);
+        $before = [
+            'property_ids' => $this->scopesOf($membership->id, 'property_id'),
+            'portfolio_ids' => $this->scopesOf($membership->id, 'portfolio_id'),
+        ];
+        DB::table('membership_scopes')->where('organisation_id', $organisation)->where('membership_id', $membership->id)->delete();
+        foreach (['property_id' => $data['property_ids'], 'portfolio_id' => $data['portfolio_ids']] as $column => $targets) {
+            foreach ($targets as $target) {
+                DB::table('membership_scopes')->insert([
+                    'id' => (string) Str::uuid7(), 'organisation_id' => $organisation, 'membership_id' => $membership->id,
+                    $column => $target, 'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+        }
+        $this->record($request, 'staff.scopes_changed', $membership, $before, $data);
+
+        return response()->json(null, 204);
+    }
+
+    /** @return list<string> */
+    private function scopesOf(string $membershipId, string $column): array
+    {
+        /** @var list<string> $ids */
+        $ids = DB::table('membership_scopes')->where('organisation_id', $this->context->organisationId())
+            ->where('membership_id', $membershipId)->whereNotNull($column)->orderBy($column)->pluck($column)->all();
+
+        return $ids;
     }
 
     /** Ends the member's current sessions in this company. They can sign in again. */

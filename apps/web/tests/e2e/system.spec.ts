@@ -140,6 +140,62 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await expect(page.getByRole('heading', { name: 'Harbour Homes' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send the link again' })).toHaveCount(0);
 
+  await go(page, 'Properties');
+  await page.getByRole('button', { name: 'Add property' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Property name').fill('Marina Court');
+  await form.getByLabel('Street address').fill('1 Marina Road');
+  await form.getByLabel('City').fill('Lagos');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('link', { name: 'Marina Court' }).click();
+  await page.getByRole('button', { name: 'Add unit' }).click();
+  await form.getByLabel('Unit number').fill('A1');
+  await form.getByLabel('Unit type').fill('Flat');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('cell', { name: 'A1' })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Upload document' }).click();
+  await form.getByLabel('File').setInputFiles({
+    name: 'deed.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\ndeed\n%%EOF\n'),
+  });
+  await form.getByLabel('Title').fill('Title deed');
+  await form.getByRole('button', { name: 'Save' }).click();
+  const deed = page.getByRole('row').filter({ hasText: 'Title deed' });
+  await expect(deed).toContainText('deed.pdf');
+  const downloading = page.waitForEvent('download');
+  await deed.getByRole('button', { name: 'Download' }).click();
+  expect((await downloading).suggestedFilename()).toBe('deed.pdf');
+  await expectNoSidewaysScroll(page);
+  await page.getByLabel('Photo', { exact: true }).setInputFiles({
+    name: 'front.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await page.getByLabel('Caption').fill('Front view');
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByRole('img', { name: 'Front view' })).toBeVisible();
+  await page.getByLabel('Value (NGN)').fill('2500000');
+  await page.getByLabel('Valuation date').fill('2026-01-31');
+  await page.getByRole('button', { name: 'Add valuation' }).click();
+  await expect(page.getByText('2,500,000.00')).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot('property');
+
+  await go(page, 'Portfolios');
+  await page.getByRole('button', { name: 'Add portfolio' }).click();
+  await form.getByLabel('Portfolio name').fill('Island');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Choose properties' }).click();
+  await form.getByRole('checkbox', { name: 'Marina Court' }).check();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'Island' })).toContainText('0 / 1');
+  await expectNoSidewaysScroll(page);
+
   await go(page, 'Company settings');
   await page.getByLabel('Branch name').fill('Ikeja');
   await page.getByRole('button', { name: 'Add branch' }).click();

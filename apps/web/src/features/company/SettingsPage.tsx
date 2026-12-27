@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui/states
 import { useToast } from '../../components/ui/Toast';
 import { api, inCompany, unwrap } from '../../lib/api';
 import { t } from '../../lib/i18n';
-import { required } from '../auth/schemas';
+import { code, required } from '../auth/schemas';
 import { can, useCompany } from './session';
 import { Modal } from '../../components/ui/Modal';
 
@@ -170,11 +170,6 @@ function LegalEntities({ onSaved }: { onSaved: () => Promise<void> }) {
     queryKey: [company.id, 'legal-entities', page],
     queryFn: () => unwrap(api.GET('/legal-entities', { params: { header, query: { page } } })),
   });
-  const code = (length: number, message: string) =>
-    z
-      .string()
-      .trim()
-      .regex(new RegExp(`^[A-Za-z]{${length}}$`), message);
 
   return (
     <div>
