@@ -47,13 +47,27 @@ export function Documents({
   const manage = can(company, 'documents.manage');
 
   const list = useQuery({
-    queryKey: [company.id, 'documents', propertyId ?? ownerId ?? tenantId ?? '', page, search, expiring],
+    queryKey: [
+      company.id,
+      'documents',
+      propertyId ?? ownerId ?? tenantId ?? '',
+      page,
+      search,
+      expiring,
+    ],
     queryFn: () =>
       unwrap(
         api.GET('/documents', {
           params: {
             header,
-            query: { page, search, expiring: expiring ? 1 : 0, property_id: propertyId, owner_id: ownerId, tenant_id: tenantId },
+            query: {
+              page,
+              search,
+              expiring: expiring ? 1 : 0,
+              property_id: propertyId,
+              owner_id: ownerId,
+              tenant_id: tenantId,
+            },
           },
         }),
       ),

@@ -121,7 +121,9 @@ export function Ownership({ propertyId, editable }: { propertyId: string; editab
       )}
       <Modal
         open={open !== undefined}
-        title={t(open?.kind === 'end' ? 'ownership.end' : `ownership.add.${open?.kind ?? 'ownerships'}`)}
+        title={t(
+          open?.kind === 'end' ? 'ownership.end' : `ownership.add.${open?.kind ?? 'ownerships'}`,
+        )}
         onClose={() => setOpen(undefined)}
       >
         {open?.kind === 'end' && (
@@ -213,10 +215,12 @@ function AddForm({
     <ApiForm
       fields={fields}
       initial={initial}
-      schema={z.object({ ...shape, starts_on: required }) as z.ZodType<
-        Record<string, string>,
-        Record<string, string>
-      >}
+      schema={
+        z.object({ ...shape, starts_on: required }) as z.ZodType<
+          Record<string, string>,
+          Record<string, string>
+        >
+      }
       submitLabel={t('company.save')}
       onSubmit={async (values) => {
         const base = {
