@@ -13,10 +13,11 @@ Stage 2 is built on `stage-2`, which starts from `stage-1`. Stage 1 is still awa
 - Documents: upload, categories, expiry dates, search, versions, preview of PDFs and images,
   download, archive. Company documents, and property documents that follow assignments.
 
-CI: 122 API tests (434 assertions), 15 web tests, 12 browser runs.
 - Photos of properties and units, amenities and facilities, valuations in the property's
   currency, property status, and documents attached to units
 - Property and Portfolio Manager dashboards: vacancies, portfolio occupancy, expiring documents
+
+CI: 131 API tests (491 assertions), 17 web tests, 12 browser runs.
 
 ## Deferred
 
@@ -35,4 +36,5 @@ CI: 122 API tests (434 assertions), 15 web tests, 12 browser runs.
   that storage stays private and every download is permission-checked and logged.
 - After pulling this change, rebuild the API image (`docker compose build api`) for the
   10 MB upload limit.
+- The signed-in request limit is now 300 a minute (was 120).
 - Screens have not been reviewed by eye.
