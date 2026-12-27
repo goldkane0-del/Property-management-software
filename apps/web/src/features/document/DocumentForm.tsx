@@ -51,9 +51,13 @@ function FileInput({ onPick }: { onPick: (file?: File) => void }) {
 export function DocumentForm({
   document,
   propertyId,
+  ownerId,
+  tenantId,
   units = [],
   done,
 }: {
+  ownerId?: string;
+  tenantId?: string;
   units?: { id: string; number: string }[];
   document?: Schemas['Document'];
   propertyId?: string;
@@ -64,12 +68,15 @@ export function DocumentForm({
   const everything = can(company, 'properties.all');
   const [file, setFile] = useState<File>();
   const [title, setTitle] = useState(document?.title ?? '');
-  const [category, setCategory] = useState(document?.category ?? 'property');
+  const [category, setCategory] = useState(
+    document?.category ?? (ownerId ? 'owner' : tenantId ? 'tenant' : 'property'),
+  );
   const [expires, setExpires] = useState(document?.expires_on ?? '');
   const [property, setProperty] = useState(propertyId ?? '');
   const [unit, setUnit] = useState('');
   const { failure, busy, submit } = useSubmit(done);
-  const choose = !document && !propertyId;
+  const person = ownerId ?? tenantId;
+  const choose = !document && !propertyId && !person;
   const properties = useQuery({
     queryKey: [company.id, 'properties', 1, '', false],
     queryFn: () => unwrap(api.GET('/properties', { params: { header } })),
@@ -93,6 +100,8 @@ export function DocumentForm({
     form.set('expires_on', expires);
     form.set('property_id', property);
     form.set('unit_id', unit);
+    if (ownerId) form.set('owner_id', ownerId);
+    if (tenantId) form.set('tenant_id', tenantId);
     return unwrap(
       api.POST('/documents', {
         params: { header },
@@ -102,7 +111,7 @@ export function DocumentForm({
     );
   };
 
-  const ready = title.trim() !== '' && (document || (file && (property || everything)));
+  const ready = title.trim() !== '' && (document || (file && (property || person || everything)));
 
   return (
     <form className="space-y-3" onSubmit={submit(save)}>

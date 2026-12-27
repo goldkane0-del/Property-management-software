@@ -23,8 +23,22 @@ export function PortfolioOverview({ vacant }: { vacant: Vacant[] }) {
     enabled: can(company, 'documents.view'),
   });
 
+  const applications = useQuery({
+    queryKey: [company.id, 'applications', '', 'open', 1],
+    queryFn: () =>
+      unwrap(api.GET('/applications', { params: { header, query: { status: 'open' } } })),
+    enabled: can(company, 'tenants.view'),
+  });
+
   return (
     <>
+      {applications.data && applications.data.total > 0 && (
+        <p>
+          <Link className="text-brand underline" to="/applications">
+            {t('overview.applications')}: {applications.data.total}
+          </Link>
+        </p>
+      )}
       {expiring.data && expiring.data.total > 0 && (
         <p>
           <Link className="text-brand underline" to="/documents">
