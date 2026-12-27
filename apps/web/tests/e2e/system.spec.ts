@@ -310,7 +310,9 @@ test('register, verify, invite, join, reset a password and use two steps', async
   // They bill the lease, then record the rent received.
   await go(joining, 'Billing');
   await joining.getByRole('button', { name: 'Run billing' }).click();
-  await expect(joining.getByRole('status').filter({ hasText: 'Invoices created: 1' })).toBeVisible();
+  await expect(
+    joining.getByRole('status').filter({ hasText: 'Invoices created: 1' }),
+  ).toBeVisible();
   await joining.getByRole('button', { name: 'Record payment' }).click();
   await entry.getByLabel('Lease').selectOption({ index: 1 });
   await entry.getByLabel('Amount').fill('100000');

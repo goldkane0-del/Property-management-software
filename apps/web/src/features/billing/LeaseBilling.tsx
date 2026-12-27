@@ -18,11 +18,8 @@ export function LeaseBilling({ leaseId }: { leaseId: string }) {
   const balance = useQuery({
     queryKey: [company.id, 'lease-balance', leaseId],
     queryFn: async () =>
-      (
-        await unwrap(
-          api.GET('/leases/{id}/balance', { params: { header, path: { id: leaseId } } }),
-        )
-      ).data,
+      (await unwrap(api.GET('/leases/{id}/balance', { params: { header, path: { id: leaseId } } })))
+        .data,
   });
 
   return (
