@@ -2,7 +2,7 @@
 
 A multi-tenant property management SaaS. **Current stage: 5A, ready for review** (see
 [summary](docs/stage-5a-summary.md)). Companies can manage their team, properties, documents,
-owners, tenants, applications and leases; there is no accounting or payments yet.
+owners, tenants, applications and leases; there is a ledger (not yet accountant-reviewed) but no invoicing or payments.
 
 ## Quick start
 

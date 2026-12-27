@@ -64,7 +64,7 @@ export function Rules({ books, manage }: ViewProps) {
               rounding: required,
               journal_prefix: required,
             })}
-            submitLabel={t('common.save')}
+            submitLabel={t('company.save')}
             onSubmit={async (values) => {
               await unwrap(
                 api.PATCH('/books/{id}', {
@@ -122,7 +122,7 @@ export function Rules({ books, manage }: ViewProps) {
       </section>
 
       {mapping && (
-        <Modal title={readable(mapping.role)} onClose={() => setMapping(undefined)}>
+        <Modal open title={readable(mapping.role)} onClose={() => setMapping(undefined)}>
           <ApiForm
             fields={[
               {
@@ -136,7 +136,7 @@ export function Rules({ books, manage }: ViewProps) {
             ]}
             initial={{ account_id: mapping.account_id, effective_from: today() }}
             schema={z.object({ account_id: required, effective_from: required })}
-            submitLabel={t('common.save')}
+            submitLabel={t('company.save')}
             onSubmit={async (values) => {
               await unwrap(
                 api.PUT('/books/{id}/mappings', {
@@ -155,7 +155,7 @@ export function Rules({ books, manage }: ViewProps) {
         </Modal>
       )}
       {rule && (
-        <Modal title={readable(rule.event)} onClose={() => setRule(undefined)}>
+        <Modal open title={readable(rule.event)} onClose={() => setRule(undefined)}>
           <ApiForm
             fields={[
               { name: 'debit_role', label: t('accounting.side.debit'), options: roles },
@@ -172,7 +172,7 @@ export function Rules({ books, manage }: ViewProps) {
               credit_role: required,
               effective_from: required,
             })}
-            submitLabel={t('common.save')}
+            submitLabel={t('company.save')}
             onSubmit={async (values) => {
               await unwrap(
                 api.PUT('/books/{id}/posting-rules', {

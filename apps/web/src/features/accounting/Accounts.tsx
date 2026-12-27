@@ -53,7 +53,7 @@ export function Accounts({ books, manage }: ViewProps) {
       ))}
 
       {editing === 'new' && (
-        <Modal title={t('accounting.addAccount')} onClose={() => setEditing(undefined)}>
+        <Modal open title={t('accounting.addAccount')} onClose={() => setEditing(undefined)}>
           <ApiForm
             fields={[
               { name: 'code', label: t('accounting.code') },
@@ -66,7 +66,7 @@ export function Accounts({ books, manage }: ViewProps) {
             ]}
             initial={{ code: '', name: '', type: 'asset' }}
             schema={z.object({ code: required, name: required, type: required })}
-            submitLabel={t('common.save')}
+            submitLabel={t('company.save')}
             onSubmit={async (body) => {
               await unwrap(
                 api.POST('/books/{id}/accounts', {
@@ -81,7 +81,7 @@ export function Accounts({ books, manage }: ViewProps) {
         </Modal>
       )}
       {editing && editing !== 'new' && (
-        <Modal title={`${editing.code} ${editing.name}`} onClose={() => setEditing(undefined)}>
+        <Modal open title={`${editing.code} ${editing.name}`} onClose={() => setEditing(undefined)}>
           <ApiForm
             fields={[
               { name: 'name', label: t('accounting.name') },
@@ -96,7 +96,7 @@ export function Accounts({ books, manage }: ViewProps) {
             ]}
             initial={{ name: editing.name, archived: editing.archived ? 'yes' : 'no' }}
             schema={z.object({ name: required, archived: required })}
-            submitLabel={t('common.save')}
+            submitLabel={t('company.save')}
             onSubmit={async (values) => {
               await unwrap(
                 api.PATCH('/books/{id}/accounts/{accountId}', {

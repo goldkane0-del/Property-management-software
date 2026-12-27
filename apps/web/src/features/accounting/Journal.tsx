@@ -95,7 +95,7 @@ export function Journal({ books, manage }: ViewProps) {
       {entries.data && <Pager page={page} lastPage={entries.data.last_page} onPage={setPage} />}
 
       {adding && (
-        <Modal title={t('accounting.newEntry')} onClose={() => setAdding(false)}>
+        <Modal open title={t('accounting.newEntry')} onClose={() => setAdding(false)}>
           <EntryForm
             books={books}
             onPosted={async () => {
@@ -106,7 +106,7 @@ export function Journal({ books, manage }: ViewProps) {
         </Modal>
       )}
       {reversing && (
-        <Modal title={t('accounting.reverse')} onClose={() => setReversing(undefined)}>
+        <Modal open title={t('accounting.reverse')} onClose={() => setReversing(undefined)}>
           <ApiForm
             fields={[
               { name: 'date', label: t('accounting.date'), type: 'date' },

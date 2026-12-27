@@ -97,16 +97,18 @@ final class AccountingSettingsController
     public function taxCodes(string $id): JsonResponse
     {
         $books = Books::query()->findOrFail($id);
-        $rates = $this->table('tax_rates')->orderByDesc('effective_from')->get()->groupBy('tax_code_id');
+        $rates = $this->table('tax_rates')->orderByDesc('effective_from')->get();
+        $codes = [];
+        foreach ($this->table('tax_codes')->where('books_id', $books->id)->orderBy('code')->get() as $code) {
+            $own = [];
+            foreach ($rates->where('tax_code_id', $code->id) as $rate) {
+                $own[] = ['rate_bps' => (int) $rate->rate_bps, 'effective_from' => $rate->effective_from];
+            }
+            $codes[] = ['id' => $code->id, 'code' => $code->code, 'name' => $code->name, 'kind' => $code->kind,
+                'inclusive' => (bool) $code->inclusive, 'compound' => (bool) $code->compound, 'rates' => $own];
+        }
 
-        return response()->json(['data' => $this->table('tax_codes')->where('books_id', $books->id)->orderBy('code')->get()
-            ->map(fn (object $code) => [
-                'id' => $code->id, 'code' => $code->code, 'name' => $code->name, 'kind' => $code->kind,
-                'inclusive' => (bool) $code->inclusive, 'compound' => (bool) $code->compound,
-                'rates' => collect($rates->get($code->id, []))->map(fn (object $r) => [
-                    'rate_bps' => (int) $r->rate_bps, 'effective_from' => $r->effective_from,
-                ])->values(),
-            ])]);
+        return response()->json(['data' => $codes]);
     }
 
     public function storeTaxCode(Request $request, string $id): JsonResponse

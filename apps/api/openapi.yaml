@@ -4905,15 +4905,11 @@ paths:
       operationId: listBooks
       summary: Legal entities and their books
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       responses:
         '200':
           description: Done
@@ -4954,15 +4950,11 @@ paths:
       operationId: createBooks
       summary: Set up books with the generic chart
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       requestBody:
         required: true
         content:
@@ -5000,15 +4992,11 @@ paths:
       operationId: getBooks
       summary: Chart, balances, mappings and posting rules
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5038,15 +5026,11 @@ paths:
       operationId: updateBooks
       summary: Change the accounting profile
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5098,15 +5082,11 @@ paths:
       operationId: createAccount
       summary: Add an account
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5168,15 +5148,11 @@ paths:
       operationId: updateAccount
       summary: Rename or archive an account
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5218,15 +5194,11 @@ paths:
       operationId: setAccountMapping
       summary: Point a role at an account from a date
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5267,15 +5239,11 @@ paths:
       operationId: setPostingRule
       summary: Change a posting rule from a date
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5318,15 +5286,11 @@ paths:
       operationId: listJournalEntries
       summary: The general ledger, newest first
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5384,15 +5348,11 @@ paths:
       operationId: postJournalEntry
       summary: Post a manual journal
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5474,15 +5434,11 @@ paths:
       operationId: reverseJournalEntry
       summary: Reverse a posted entry
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5535,15 +5491,11 @@ paths:
       operationId: listPeriods
       summary: Accounting periods
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5596,15 +5548,11 @@ paths:
       operationId: createFiscalYear
       summary: Create the monthly periods of a fiscal year
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5637,15 +5585,11 @@ paths:
       operationId: setPeriodStatus
       summary: Close or reopen a period
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5687,15 +5631,11 @@ paths:
       operationId: listTaxCodes
       summary: Tax codes and their rates
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5764,15 +5704,11 @@ paths:
       operationId: createTaxCode
       summary: Add a tax code
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5823,15 +5759,11 @@ paths:
       operationId: addTaxRate
       summary: Add a rate from a date
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       - name: id
         in: path
         required: true
@@ -5874,15 +5806,11 @@ paths:
       operationId: listExchangeRates
       summary: The latest exchange rates
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       responses:
         '200':
           description: Done
@@ -5938,15 +5866,11 @@ paths:
       operationId: addExchangeRate
       summary: Record an exchange rate
       parameters:
-      - name: state
-        in: query
+      - name: X-Organisation-Id
+        in: header
+        required: true
         schema:
           type: string
-          enum:
-          - draft
-          - current
-          - expiring
-          - past
       requestBody:
         required: true
         content:

@@ -43,9 +43,15 @@ function inCompany(Closure $work): mixed
     return app(TenantContext::class)->run(test()->organisation->id, $work, userId: test()->owner->id);
 }
 
+/** Row security hides the ledger from a connection with no company chosen. */
+function entryCount(): int
+{
+    return inCompany(fn () => DB::table('journal_entries')->count());
+}
+
 function balance(): int
 {
-    return (int) DB::connection('migrator')->table('journal_lines')->sum('base_amount');
+    return inCompany(fn () => (int) DB::table('journal_lines')->sum('base_amount'));
 }
 
 it('posts a balanced journal once, however often it is sent', function () {
@@ -55,13 +61,13 @@ it('posts a balanced journal once, however often it is sent', function () {
     journal('2027-01-10', '600', '600', $key)->assertStatus(409);
     journal('2027-01-10', '500', '499')->assertStatus(422);
 
-    expect(DB::connection('migrator')->table('journal_entries')->count())->toBe(1)->and(balance())->toBe(0);
+    expect(entryCount())->toBe(1)->and(balance())->toBe(0);
 });
 
 it('refuses in the database what the application would never send', function () {
     journal('2027-01-10', '500', '500')->assertCreated();
-    $entry = DB::connection('migrator')->table('journal_entries')->first();
-    $line = DB::connection('migrator')->table('journal_lines')->first();
+    $entry = inCompany(fn () => DB::table('journal_entries')->first());
+    $line = inCompany(fn () => DB::table('journal_lines')->first());
     $copy = fn (array $changes) => array_merge((array) $line, ['id' => (string) Str::uuid7()], $changes);
 
     // Posted rows cannot be changed, removed or added to.
@@ -77,7 +83,7 @@ it('refuses in the database what the application would never send', function () 
         DB::table('journal_lines')->insert($copy(['entry_id' => $id]));
     }))->toThrow(Exception::class);
 
-    expect(DB::connection('migrator')->table('journal_entries')->count())->toBe(1)->and(balance())->toBe(0);
+    expect(entryCount())->toBe(1)->and(balance())->toBe(0);
 });
 
 it('corrects by reversal, once, and keeps the original', function () {
@@ -120,7 +126,7 @@ it('posts every built-in rule from the chart, balanced', function () {
         }
     });
 
-    expect(DB::connection('migrator')->table('journal_entries')->count())->toBe(count(Chart::RULES))->and(balance())->toBe(0);
+    expect(entryCount())->toBe(count(Chart::RULES))->and(balance())->toBe(0);
 });
 
 it('stays balanced through a random run of postings and reversals', function () {

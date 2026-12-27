@@ -94,7 +94,7 @@ export function RatesAndTax({ books, manage }: ViewProps) {
       </section>
 
       {adding === 'rate' && (
-        <Modal title={t('accounting.addRate')} onClose={() => setAdding(undefined)}>
+        <Modal open title={t('accounting.addRate')} onClose={() => setAdding(undefined)}>
           <ApiForm
             fields={[
               { name: 'from_currency', label: t('accounting.from') },
@@ -127,7 +127,7 @@ export function RatesAndTax({ books, manage }: ViewProps) {
               type: required,
               source: required,
             })}
-            submitLabel={t('common.save')}
+            submitLabel={t('company.save')}
             onSubmit={async (values) => {
               await unwrap(
                 api.POST('/exchange-rates', {
@@ -150,7 +150,7 @@ export function RatesAndTax({ books, manage }: ViewProps) {
         </Modal>
       )}
       {adding === 'code' && (
-        <Modal title={t('accounting.addTax')} onClose={() => setAdding(undefined)}>
+        <Modal open title={t('accounting.addTax')} onClose={() => setAdding(undefined)}>
           <ApiForm
             fields={[
               { name: 'code', label: t('accounting.code') },
@@ -171,7 +171,7 @@ export function RatesAndTax({ books, manage }: ViewProps) {
               inclusive: required,
               compound: required,
             })}
-            submitLabel={t('common.save')}
+            submitLabel={t('company.save')}
             onSubmit={async (values) => {
               await unwrap(
                 api.POST('/books/{id}/tax-codes', {
@@ -191,7 +191,7 @@ export function RatesAndTax({ books, manage }: ViewProps) {
         </Modal>
       )}
       {typeof adding === 'object' && (
-        <Modal title={t('accounting.addTaxRate')} onClose={() => setAdding(undefined)}>
+        <Modal open title={t('accounting.addTaxRate')} onClose={() => setAdding(undefined)}>
           <ApiForm
             fields={[
               { name: 'rate', label: t('accounting.percent') },
@@ -199,7 +199,7 @@ export function RatesAndTax({ books, manage }: ViewProps) {
             ]}
             initial={{ rate: '', effective_from: today() }}
             schema={z.object({ rate: required, effective_from: required })}
-            submitLabel={t('common.save')}
+            submitLabel={t('company.save')}
             onSubmit={async (values) => {
               await unwrap(
                 api.POST('/books/{id}/tax-codes/{codeId}/rates', {
