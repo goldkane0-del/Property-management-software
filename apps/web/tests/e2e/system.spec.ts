@@ -242,7 +242,7 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await page.getByRole('button', { name: 'Choose properties' }).click();
   await form.getByRole('checkbox', { name: 'Marina Court' }).check();
   await form.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('row').filter({ hasText: 'Island' })).toContainText('0 / 1');
+  await expect(page.getByRole('row').filter({ hasText: 'Island' })).toContainText('1 / 1');
   await expectNoSidewaysScroll(page);
 
   await go(page, 'Company settings');

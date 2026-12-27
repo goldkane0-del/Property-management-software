@@ -247,7 +247,7 @@ final class LeaseController
         $signers = $this->context->run($organisation, function () use ($request, $id) {
             $lease = $this->visible($request)->findOrFail($id);
 
-            return array_values(array_map(fn (array $t) => $t['name'], $this->tenantsOf($lease)));
+            return array_map(fn (array $t) => $t['name'], $this->tenantsOf($lease));
         });
         $result = $provider->request($id, $signers);
 
