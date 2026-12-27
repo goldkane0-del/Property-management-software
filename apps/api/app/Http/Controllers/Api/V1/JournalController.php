@@ -98,6 +98,9 @@ final class JournalController
             'date' => ['required', 'date_format:Y-m-d'],
             'reason' => ['required', 'string', 'max:255'],
         ]);
+        // An entry made by an invoice or payment is corrected there, so both stay in step.
+        abort_unless($this->entry($books, $entryId)->source_type === 'manual', 409,
+            'Correct this entry from the invoice or payment that made it.');
         $reversal = $this->ledger->reverse($books, $entryId, $data['date'], $data['reason'], (string) $request->user()?->getAuthIdentifier());
         $this->log($request, 'journal.reversed', $entryId, $data);
 

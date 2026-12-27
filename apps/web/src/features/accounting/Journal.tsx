@@ -84,7 +84,7 @@ export function Journal({ books, manage }: ViewProps) {
                 </li>
               ))}
             </ul>
-            {manage && !entry.reversed && !entry.reversal_of && (
+            {manage && entry.source === 'manual' && !entry.reversed && (
               <Button variant="secondary" className="mt-2" onClick={() => setReversing(entry.id)}>
                 {t('accounting.reverse')}
               </Button>

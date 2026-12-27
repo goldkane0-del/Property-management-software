@@ -5912,6 +5912,569 @@ paths:
           description: Conflicts with what is already recorded
         '422':
           description: Invalid input
+  /invoices:
+    get:
+      operationId: listInvoices
+      summary: Invoices of the properties in scope
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: lease_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: open
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invoice'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: createInvoice
+      summary: Issue a one-off charge
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - lease_id
+              - due_on
+              - description
+              - amount
+              properties:
+                lease_id:
+                  type: string
+                  format: uuid
+                due_on:
+                  type: string
+                  format: date
+                description:
+                  type: string
+                amount:
+                  type: string
+                tax_code_id:
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - id
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /invoices/{id}/credit-notes:
+    post:
+      operationId: creditInvoice
+      summary: Credit all or part of what is owed
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - amount
+              - date
+              - reason
+              properties:
+                amount:
+                  type: string
+                date:
+                  type: string
+                  format: date
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /billing-runs:
+    post:
+      operationId: runBilling
+      summary: Bill rent, deposits and late fees
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - from
+              - through
+              properties:
+                from:
+                  type: string
+                  format: date
+                through:
+                  type: string
+                  format: date
+                lease_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BillingRunResult'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /leases/{id}/balance:
+    get:
+      operationId: getLeaseBalance
+      summary: What a lease owes, has in credit and holds
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - outstanding
+                    - credit
+                    - deposit_held
+                    properties:
+                      outstanding:
+                        type: object
+                        additionalProperties: false
+                        required:
+                        - amount
+                        - currency
+                        properties:
+                          amount:
+                            type: integer
+                          currency:
+                            type: string
+                      credit:
+                        type: object
+                        additionalProperties: false
+                        required:
+                        - amount
+                        - currency
+                        properties:
+                          amount:
+                            type: integer
+                          currency:
+                            type: string
+                      deposit_held:
+                        type: object
+                        additionalProperties: false
+                        required:
+                        - amount
+                        - currency
+                        properties:
+                          amount:
+                            type: integer
+                          currency:
+                            type: string
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /leases/{id}/deposit-returns:
+    post:
+      operationId: returnDeposit
+      summary: Give back deposit money
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - amount
+              - date
+              - reason
+              properties:
+                amount:
+                  type: string
+                date:
+                  type: string
+                  format: date
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /payments:
+    get:
+      operationId: listPayments
+      summary: Payments received
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: lease_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payment'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: recordPayment
+      summary: Record money received
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - lease_id
+              - received_on
+              - amount
+              - method
+              properties:
+                lease_id:
+                  type: string
+                  format: uuid
+                received_on:
+                  type: string
+                  format: date
+                amount:
+                  type: string
+                method:
+                  type: string
+                  enum:
+                  - cash
+                  - bank_transfer
+                  - cheque
+                reference:
+                  type:
+                  - string
+                  - 'null'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Payment'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /payments/{id}/reverse:
+    post:
+      operationId: reversePayment
+      summary: Reverse a bounced or mistaken payment
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - date
+              - reason
+              properties:
+                date:
+                  type: string
+                  format: date
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /payments/{id}/refunds:
+    post:
+      operationId: refundPayment
+      summary: Refund unused money
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - amount
+              - date
+              - reason
+              properties:
+                amount:
+                  type: string
+                date:
+                  type: string
+                  format: date
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
 components:
   schemas:
     CheckResult:
@@ -7245,3 +7808,206 @@ components:
                     type: integer
                   currency:
                     type: string
+    Invoice:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - number
+      - kind
+      - lease_id
+      - issued_on
+      - due_on
+      - amount
+      - outstanding
+      - status
+      - lines
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        kind:
+          type: string
+          enum:
+          - rent
+          - deposit
+          - late_fee
+          - other
+        lease_id:
+          type: string
+          format: uuid
+        issued_on:
+          type: string
+          format: date
+        due_on:
+          type: string
+          format: date
+        amount:
+          type: object
+          additionalProperties: false
+          required:
+          - amount
+          - currency
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+        outstanding:
+          type: object
+          additionalProperties: false
+          required:
+          - amount
+          - currency
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+        status:
+          type: string
+          enum:
+          - open
+          - overdue
+          - settled
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - description
+            - net
+            - tax
+            properties:
+              description:
+                type: string
+              net:
+                type: object
+                additionalProperties: false
+                required:
+                - amount
+                - currency
+                properties:
+                  amount:
+                    type: integer
+                  currency:
+                    type: string
+              tax:
+                type: object
+                additionalProperties: false
+                required:
+                - amount
+                - currency
+                properties:
+                  amount:
+                    type: integer
+                  currency:
+                    type: string
+    Payment:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - number
+      - lease_id
+      - received_on
+      - method
+      - reference
+      - amount
+      - unused
+      - reversed
+      - allocations
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+        lease_id:
+          type: string
+          format: uuid
+        received_on:
+          type: string
+          format: date
+        method:
+          type: string
+          enum:
+          - cash
+          - bank_transfer
+          - cheque
+        reference:
+          type:
+          - string
+          - 'null'
+        amount:
+          type: object
+          additionalProperties: false
+          required:
+          - amount
+          - currency
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+        unused:
+          type: object
+          additionalProperties: false
+          required:
+          - amount
+          - currency
+          properties:
+            amount:
+              type: integer
+            currency:
+              type: string
+        reversed:
+          type: boolean
+        allocations:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - invoice
+            - amount
+            properties:
+              invoice:
+                type: string
+              amount:
+                type: object
+                additionalProperties: false
+                required:
+                - amount
+                - currency
+                properties:
+                  amount:
+                    type: integer
+                  currency:
+                    type: string
+    BillingRunResult:
+      type: object
+      additionalProperties: false
+      required:
+      - created
+      - skipped
+      properties:
+        created:
+          type: integer
+        skipped:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - lease_id
+            - reason
+            properties:
+              lease_id:
+                type: string
+                format: uuid
+              reason:
+                type: string

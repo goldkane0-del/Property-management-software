@@ -75,6 +75,11 @@ final class Permissions
     /** Set up the books, post and reverse journals, close periods. */
     public const LEDGER_MANAGE = 'ledger.manage';
 
+    public const INVOICES_VIEW = 'invoices.view';
+
+    /** Bill leases, record payments, credit and refund. */
+    public const INVOICES_MANAGE = 'invoices.manage';
+
     /** Holding the key permission is meaningless without the ones it lists. */
     public const IMPLIES = [
         self::TEAM_MANAGE => [self::TEAM_VIEW],
@@ -89,6 +94,8 @@ final class Permissions
         self::TENANTS_MANAGE => [self::TENANTS_VIEW, self::PROPERTIES_VIEW],
         self::APPLICATIONS_VIEW => [self::TENANTS_VIEW, self::PROPERTIES_VIEW],
         self::LEASES_VIEW => [self::PROPERTIES_VIEW],
+        self::INVOICES_VIEW => [self::LEASES_VIEW, self::PROPERTIES_VIEW],
+        self::INVOICES_MANAGE => [self::INVOICES_VIEW, self::LEASES_VIEW, self::PROPERTIES_VIEW],
         // Books cover a whole legal entity, so they are only for those who see every property.
         self::LEDGER_VIEW => [self::LEGAL_ENTITIES_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL],
         self::LEDGER_MANAGE => [self::LEDGER_VIEW, self::LEGAL_ENTITIES_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL],
@@ -113,7 +120,7 @@ final class Permissions
         self::VALUATIONS_VIEW,
         self::OWNERS_VIEW, self::OWNERS_MANAGE, self::TENANTS_VIEW, self::TENANTS_MANAGE, self::APPLICATIONS_DECIDE,
         self::APPLICATIONS_VIEW, self::LEASES_VIEW, self::LEASES_MANAGE, self::LEASES_APPROVE,
-        self::LEDGER_VIEW,
+        self::LEDGER_VIEW, self::INVOICES_VIEW, self::INVOICES_MANAGE,
     ];
 
     /** Everything. Writing to the books is for the owner and accountants. */
@@ -127,20 +134,22 @@ final class Permissions
             self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
             self::VALUATIONS_VIEW, self::OWNERS_VIEW, self::TENANTS_VIEW, self::TENANTS_MANAGE,
             self::APPLICATIONS_DECIDE, self::APPLICATIONS_VIEW, self::LEASES_VIEW, self::LEASES_MANAGE,
-            self::LEASES_APPROVE]],
+            self::LEASES_APPROVE, self::INVOICES_VIEW, self::INVOICES_MANAGE]],
         'portfolio_manager' => ['Portfolio Manager', [
             self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PORTFOLIOS_VIEW, self::PORTFOLIOS_EDIT,
             self::DOCUMENTS_VIEW, self::VALUATIONS_VIEW,
             self::OWNERS_VIEW, self::TENANTS_VIEW, self::APPLICATIONS_VIEW, self::LEASES_VIEW,
+            self::INVOICES_VIEW,
         ]],
         'accountant' => ['Accountant', [
             self::LEGAL_ENTITIES_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL, self::PORTFOLIOS_VIEW,
             self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE, self::VALUATIONS_VIEW,
             self::OWNERS_VIEW, self::OWNERS_MANAGE, self::TENANTS_VIEW, self::APPLICATIONS_VIEW, self::LEASES_VIEW,
-            self::LEDGER_VIEW, self::LEDGER_MANAGE,
+            self::LEDGER_VIEW, self::LEDGER_MANAGE, self::INVOICES_VIEW, self::INVOICES_MANAGE,
         ]],
         'leasing_agent' => ['Leasing Agent', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
-            self::TENANTS_VIEW, self::TENANTS_MANAGE, self::APPLICATIONS_VIEW, self::LEASES_VIEW, self::LEASES_MANAGE]],
+            self::TENANTS_VIEW, self::TENANTS_MANAGE, self::APPLICATIONS_VIEW, self::LEASES_VIEW, self::LEASES_MANAGE,
+            self::INVOICES_VIEW]],
         'maintenance_staff' => ['Maintenance Staff', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW, self::TENANTS_VIEW]],
     ];
 

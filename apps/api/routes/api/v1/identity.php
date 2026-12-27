@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AccountingSettingsController;
 use App\Http\Controllers\Api\V1\ApplicationController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\BooksController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\DocumentController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\OrganisationController;
 use App\Http\Controllers\Api\V1\OwnershipController;
 use App\Http\Controllers\Api\V1\PasswordController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PeopleController;
 use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PortfolioController;
@@ -246,6 +248,21 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             Route::post('/books/{id}/tax-codes/{codeId}/rates', [AccountingSettingsController::class, 'storeTaxRate'])
                 ->whereUuid('id')->whereUuid('codeId');
             Route::post('/exchange-rates', [AccountingSettingsController::class, 'storeRate']);
+        });
+
+        Route::middleware('permission:'.P::INVOICES_VIEW)->group(function () {
+            Route::get('/invoices', [BillingController::class, 'index']);
+            Route::get('/leases/{id}/balance', [BillingController::class, 'balance'])->whereUuid('id');
+            Route::get('/payments', [PaymentController::class, 'index']);
+        });
+        Route::middleware('permission:'.P::INVOICES_MANAGE)->group(function () {
+            Route::post('/invoices', [BillingController::class, 'store']);
+            Route::post('/billing-runs', [BillingController::class, 'run']);
+            Route::post('/invoices/{id}/credit-notes', [BillingController::class, 'credit'])->whereUuid('id');
+            Route::post('/payments', [PaymentController::class, 'store']);
+            Route::post('/payments/{id}/reverse', [PaymentController::class, 'reverse'])->whereUuid('id');
+            Route::post('/payments/{id}/refunds', [PaymentController::class, 'refund'])->whereUuid('id');
+            Route::post('/leases/{id}/deposit-returns', [PaymentController::class, 'returnDeposit'])->whereUuid('id');
         });
 
         Route::get('/activity-logs', [StaffController::class, 'activity'])->middleware('permission:'.P::AUDIT_VIEW);
