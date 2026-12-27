@@ -2607,6 +2607,14 @@ paths:
         required: true
         schema:
           type: string
+      - name: owner_id
+        in: query
+        schema:
+          type: string
+      - name: tenant_id
+        in: query
+        schema:
+          type: string
     post:
       operationId: uploadDocument
       responses:
@@ -2663,6 +2671,14 @@ paths:
                   - string
                   - 'null'
                 unit_id:
+                  type:
+                  - string
+                  - 'null'
+                owner_id:
+                  type:
+                  - string
+                  - 'null'
+                tenant_id:
                   type:
                   - string
                   - 'null'
@@ -3247,6 +3263,1021 @@ paths:
         required: true
         schema:
           type: string
+  /owners:
+    get:
+      operationId: listOwners
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Person'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createOwner
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Person'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - name
+              - email
+              - phone
+              - address
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - individual
+                  - company
+                  - trust
+                  - partnership
+                  - association
+                name:
+                  type: string
+                email:
+                  type:
+                  - string
+                  - 'null'
+                phone:
+                  type:
+                  - string
+                  - 'null'
+                address:
+                  type:
+                  - string
+                  - 'null'
+  /owners/{id}:
+    get:
+      operationId: showOwner
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Person'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    patch:
+      operationId: updateOwner
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Person'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - name
+              - email
+              - phone
+              - address
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - individual
+                  - company
+                  - trust
+                  - partnership
+                  - association
+                name:
+                  type: string
+                email:
+                  type:
+                  - string
+                  - 'null'
+                phone:
+                  type:
+                  - string
+                  - 'null'
+                address:
+                  type:
+                  - string
+                  - 'null'
+  /tenants:
+    get:
+      operationId: listTenants
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Person'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createTenant
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Person'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - name
+              - email
+              - phone
+              - address
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - individual
+                  - company
+                  - trust
+                  - partnership
+                  - association
+                name:
+                  type: string
+                email:
+                  type:
+                  - string
+                  - 'null'
+                phone:
+                  type:
+                  - string
+                  - 'null'
+                address:
+                  type:
+                  - string
+                  - 'null'
+  /tenants/{id}:
+    get:
+      operationId: showTenant
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Person'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    patch:
+      operationId: updateTenant
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Person'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - name
+              - email
+              - phone
+              - address
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - individual
+                  - company
+                  - trust
+                  - partnership
+                  - association
+                name:
+                  type: string
+                email:
+                  type:
+                  - string
+                  - 'null'
+                phone:
+                  type:
+                  - string
+                  - 'null'
+                address:
+                  type:
+                  - string
+                  - 'null'
+  /tenants/{id}/contacts:
+    post:
+      operationId: addContact
+      responses:
+        '201':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - relationship
+              - phone
+              properties:
+                name:
+                  type: string
+                relationship:
+                  type: string
+                phone:
+                  type: string
+  /tenants/{id}/contacts/{contactId}:
+    delete:
+      operationId: removeContact
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: contactId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /properties/{propertyId}/ownership:
+    get:
+      operationId: showOwnership
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Ownership'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /properties/{propertyId}/ownerships:
+    post:
+      operationId: addOwnership
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - id
+                    properties:
+                      id:
+                        type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - owner_id
+              - starts_on
+              - ends_on
+              - share
+              properties:
+                owner_id:
+                  type: string
+                starts_on:
+                  type: string
+                ends_on:
+                  type:
+                  - string
+                  - 'null'
+                share:
+                  type: string
+  /properties/{propertyId}/agreements:
+    post:
+      operationId: addAgreement
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - id
+                    properties:
+                      id:
+                        type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - owner_id
+              - starts_on
+              - ends_on
+              - fee_basis
+              - fee_rate
+              - fee_amount
+              - reserve_amount
+              - approval_limit
+              properties:
+                owner_id:
+                  type: string
+                starts_on:
+                  type: string
+                ends_on:
+                  type:
+                  - string
+                  - 'null'
+                fee_basis:
+                  type: string
+                  enum:
+                  - rent_collected
+                  - rent_invoiced
+                  - flat_monthly
+                  - per_unit_monthly
+                fee_rate:
+                  type:
+                  - string
+                  - 'null'
+                fee_amount:
+                  type:
+                  - string
+                  - 'null'
+                reserve_amount:
+                  type:
+                  - string
+                  - 'null'
+                approval_limit:
+                  type:
+                  - string
+                  - 'null'
+  /properties/{propertyId}/head-leases:
+    post:
+      operationId: addHeadLease
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - id
+                    properties:
+                      id:
+                        type: string
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - owner_id
+              - starts_on
+              - ends_on
+              - rent_amount
+              - frequency
+              properties:
+                owner_id:
+                  type: string
+                starts_on:
+                  type: string
+                ends_on:
+                  type:
+                  - string
+                  - 'null'
+                rent_amount:
+                  type: string
+                frequency:
+                  type: string
+                  enum:
+                  - monthly
+                  - quarterly
+                  - yearly
+  /properties/{propertyId}/{type}/{id}/end:
+    post:
+      operationId: endHolding
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: type
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - ownerships
+          - agreements
+          - head-leases
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - ends_on
+              properties:
+                ends_on:
+                  type: string
+  /properties/{propertyId}/{type}/{id}:
+    delete:
+      operationId: deleteHolding
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: propertyId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: type
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - ownerships
+          - agreements
+          - head-leases
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /applications:
+    get:
+      operationId: listApplications
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Application'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - open
+          - approved
+          - declined
+          - withdrawn
+      - name: tenant_id
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createApplication
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Application'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tenant_id
+              - unit_id
+              - desired_start
+              - monthly_income
+              - employer
+              - message
+              properties:
+                tenant_id:
+                  type: string
+                unit_id:
+                  type: string
+                desired_start:
+                  type:
+                  - string
+                  - 'null'
+                monthly_income:
+                  type:
+                  - string
+                  - 'null'
+                employer:
+                  type:
+                  - string
+                  - 'null'
+                message:
+                  type:
+                  - string
+                  - 'null'
+  /applications/{id}/decision:
+    post:
+      operationId: decideApplication
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Application'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status
+              - note
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - under_review
+                  - approved
+                  - declined
+                  - withdrawn
+                note:
+                  type:
+                  - string
+                  - 'null'
+  /applications/{id}/screening:
+    post:
+      operationId: screenApplication
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Application'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - consent
+              properties:
+                consent:
+                  type: boolean
 components:
   schemas:
     CheckResult:
@@ -3699,6 +4730,8 @@ components:
       - file_name
       - mime_type
       - size
+      - owner_id
+      - tenant_id
       properties:
         id:
           type: string
@@ -3726,6 +4759,14 @@ components:
           type: string
         size:
           type: integer
+        owner_id:
+          type:
+          - string
+          - 'null'
+        tenant_id:
+          type:
+          - string
+          - 'null'
     DocumentDetail:
       allOf:
       - $ref: '#/components/schemas/Document'
@@ -3813,3 +4854,252 @@ components:
           type:
           - string
           - 'null'
+    Money:
+      type: object
+      required:
+      - amount
+      - currency
+      properties:
+        amount:
+          type: integer
+        currency:
+          type: string
+    Person:
+      type: object
+      required:
+      - id
+      - kind
+      - name
+      - email
+      - phone
+      - address
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum:
+          - individual
+          - company
+          - trust
+          - partnership
+          - association
+        name:
+          type: string
+        email:
+          type:
+          - string
+          - 'null'
+        phone:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+        emergency_contacts:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - name
+            - relationship
+            - phone
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              relationship:
+                type: string
+              phone:
+                type: string
+    Ownership:
+      type: object
+      required:
+      - structure
+      - ownerships
+      - agreements
+      - head_leases
+      properties:
+        structure:
+          type: string
+          enum:
+          - company
+          - sole_owner
+          - co_owned
+          - head_lease
+        ownerships:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - owner_id
+            - owner_name
+            - starts_on
+            - ends_on
+            - share_bps
+            properties:
+              id:
+                type: string
+              owner_id:
+                type: string
+              owner_name:
+                type: string
+              starts_on:
+                type: string
+              ends_on:
+                type:
+                - string
+                - 'null'
+              share_bps:
+                type: integer
+        agreements:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - owner_id
+            - owner_name
+            - starts_on
+            - ends_on
+            - fee_basis
+            - fee_rate_bps
+            - fee
+            - reserve
+            - approval_limit
+            properties:
+              id:
+                type: string
+              owner_id:
+                type: string
+              owner_name:
+                type: string
+              starts_on:
+                type: string
+              ends_on:
+                type:
+                - string
+                - 'null'
+              fee_basis:
+                type: string
+              fee_rate_bps:
+                type:
+                - integer
+                - 'null'
+              fee:
+                anyOf:
+                - $ref: '#/components/schemas/Money'
+                - type: 'null'
+              reserve:
+                $ref: '#/components/schemas/Money'
+              approval_limit:
+                $ref: '#/components/schemas/Money'
+        head_leases:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - owner_id
+            - owner_name
+            - starts_on
+            - ends_on
+            - rent
+            - frequency
+            properties:
+              id:
+                type: string
+              owner_id:
+                type: string
+              owner_name:
+                type: string
+              starts_on:
+                type: string
+              ends_on:
+                type:
+                - string
+                - 'null'
+              rent:
+                $ref: '#/components/schemas/Money'
+              frequency:
+                type: string
+    Application:
+      type: object
+      required:
+      - id
+      - property_id
+      - unit_id
+      - tenant_id
+      - status
+      - employer
+      - message
+      - decision_note
+      - desired_start
+      - monthly_income
+      - tenant_name
+      - property_name
+      - unit_number
+      - screening
+      properties:
+        id:
+          type: string
+        property_id:
+          type: string
+        unit_id:
+          type: string
+        tenant_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - submitted
+          - under_review
+          - approved
+          - declined
+          - withdrawn
+        employer:
+          type:
+          - string
+          - 'null'
+        message:
+          type:
+          - string
+          - 'null'
+        decision_note:
+          type:
+          - string
+          - 'null'
+        desired_start:
+          type:
+          - string
+          - 'null'
+        monthly_income:
+          anyOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        tenant_name:
+          type: string
+        property_name:
+          type: string
+        unit_number:
+          type: string
+        screening:
+          anyOf:
+          - type: object
+            required:
+            - status
+            - summary
+            - is_test
+            properties:
+              status:
+                type: string
+              summary:
+                type: string
+              is_test:
+                type: boolean
+          - type: 'null'
