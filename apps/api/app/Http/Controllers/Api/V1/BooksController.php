@@ -8,6 +8,7 @@ use App\Support\Accounting\Chart;
 use App\Support\Accounting\Ledger;
 use App\Support\Audit\Audit;
 use App\Support\Database\TenantContext;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -170,7 +171,7 @@ final class BooksController
         return $books->only(['id', 'legal_entity_id', 'base_currency', 'fiscal_year_start_month', 'rounding', 'journal_prefix']);
     }
 
-    private function row(string $table, Books $books): \Illuminate\Database\Query\Builder
+    private function row(string $table, Books $books): Builder
     {
         return DB::table($table)->where('organisation_id', $this->context->organisationId())->where('books_id', $books->id);
     }

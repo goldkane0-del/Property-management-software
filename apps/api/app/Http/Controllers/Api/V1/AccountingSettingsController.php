@@ -7,6 +7,7 @@ use App\Support\Audit\Audit;
 use App\Support\Database\TenantContext;
 use App\Support\Money\Currency;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -142,7 +143,7 @@ final class AccountingSettingsController
         return response()->json(null, 201);
     }
 
-    private function table(string $name): \Illuminate\Database\Query\Builder
+    private function table(string $name): Builder
     {
         return DB::table($name)->where('organisation_id', $this->context->organisationId());
     }

@@ -13,7 +13,7 @@ final class TaxCalculator
     /**
      * @param  list<array{code: string, kind: string, rate_bps: int, inclusive: bool, compound: bool}>  $taxes
      * @return array{net: Money, gross: Money, payable: Money, lines: list<array{code: string, kind: string, amount: Money}>}
-     *                                                                                                                      gross is what is invoiced; payable is gross less any withholding.
+     *                                                                                                                        gross is what is invoiced; payable is gross less any withholding.
      */
     public static function calculate(Money $amount, array $taxes): array
     {

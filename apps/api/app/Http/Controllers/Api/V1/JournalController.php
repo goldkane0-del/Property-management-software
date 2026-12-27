@@ -10,6 +10,7 @@ use App\Support\Money\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -48,7 +49,7 @@ final class JournalController
         $books = Books::query()->lockForUpdate()->findOrFail($id);
         $organisation = $this->context->organisationId();
         $key = (string) $request->header('Idempotency-Key');
-        abort_unless(\Illuminate\Support\Str::isUuid($key), 422, 'An Idempotency-Key header holding a UUID is required.');
+        abort_unless(Str::isUuid($key), 422, 'An Idempotency-Key header holding a UUID is required.');
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'description' => ['required', 'string', 'max:255'],
