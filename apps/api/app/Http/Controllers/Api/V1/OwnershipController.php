@@ -51,7 +51,7 @@ final class OwnershipController
             'structure' => match (true) {
                 $headLeases->contains($active) => 'head_lease',
                 $current->isEmpty() => 'company',
-                $current->count() === 1 && (int) $current->first()?->share_bps === 10000 => 'sole_owner',
+                $current->count() === 1 && (int) $current->first()->share_bps === 10000 => 'sole_owner',
                 default => 'co_owned',
             },
             'ownerships' => $ownerships->map(fn (object $row) => $this->dated($row) + ['share_bps' => (int) $row->share_bps]),
