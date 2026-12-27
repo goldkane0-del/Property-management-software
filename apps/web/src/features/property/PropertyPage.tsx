@@ -190,7 +190,7 @@ export function PropertyPage() {
               {
                 key: 'status',
                 header: t('team.status'),
-                cell: (u) => t(`unit.status.${u.status}`),
+                cell: (u) => t(`unit.status.${u.occupancy}`),
               },
               {
                 key: 'actions',

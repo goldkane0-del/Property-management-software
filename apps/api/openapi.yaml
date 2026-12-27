@@ -2615,6 +2615,10 @@ paths:
         in: query
         schema:
           type: string
+      - name: lease_id
+        in: query
+        schema:
+          type: string
     post:
       operationId: uploadDocument
       responses:
@@ -2679,6 +2683,10 @@ paths:
                   - string
                   - 'null'
                 tenant_id:
+                  type:
+                  - string
+                  - 'null'
+                lease_id:
                   type:
                   - string
                   - 'null'
@@ -4278,6 +4286,620 @@ paths:
               properties:
                 consent:
                   type: boolean
+  /leases:
+    get:
+      operationId: listLeases
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Lease'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum:
+          - draft
+          - current
+          - expiring
+          - past
+      - name: tenant_id
+        in: query
+        schema:
+          type: string
+      - name: property_id
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createLease
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Lease'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - unit_id
+              - application_id
+              - type
+              - starts_on
+              - ends_on
+              - rent_amount
+              - frequency
+              - deposit_amount
+              - deposit_holder
+              - late_fee_type
+              - late_fee
+              - grace_days
+              - tenant_ids
+              - charges
+              properties:
+                unit_id:
+                  type: string
+                application_id:
+                  type:
+                  - string
+                  - 'null'
+                type:
+                  type: string
+                  enum:
+                  - residential_fixed
+                  - residential_periodic
+                  - commercial
+                  - short_term
+                starts_on:
+                  type: string
+                ends_on:
+                  type:
+                  - string
+                  - 'null'
+                rent_amount:
+                  type: string
+                frequency:
+                  type: string
+                  enum:
+                  - weekly
+                  - monthly
+                  - quarterly
+                  - yearly
+                deposit_amount:
+                  type:
+                  - string
+                  - 'null'
+                deposit_holder:
+                  type: string
+                  enum:
+                  - manager
+                  - owner
+                  - scheme
+                late_fee_type:
+                  type: string
+                  enum:
+                  - none
+                  - flat
+                  - percent
+                late_fee:
+                  type:
+                  - string
+                  - 'null'
+                grace_days:
+                  type: integer
+                tenant_ids:
+                  type: array
+                  items:
+                    type: string
+                charges:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                    - name
+                    - amount
+                    properties:
+                      name:
+                        type: string
+                      amount:
+                        type: string
+  /leases/{id}:
+    get:
+      operationId: showLease
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LeaseDetail'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+    patch:
+      operationId: updateLease
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Lease'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - unit_id
+              - application_id
+              - type
+              - starts_on
+              - ends_on
+              - rent_amount
+              - frequency
+              - deposit_amount
+              - deposit_holder
+              - late_fee_type
+              - late_fee
+              - grace_days
+              - tenant_ids
+              - charges
+              properties:
+                unit_id:
+                  type: string
+                application_id:
+                  type:
+                  - string
+                  - 'null'
+                type:
+                  type: string
+                  enum:
+                  - residential_fixed
+                  - residential_periodic
+                  - commercial
+                  - short_term
+                starts_on:
+                  type: string
+                ends_on:
+                  type:
+                  - string
+                  - 'null'
+                rent_amount:
+                  type: string
+                frequency:
+                  type: string
+                  enum:
+                  - weekly
+                  - monthly
+                  - quarterly
+                  - yearly
+                deposit_amount:
+                  type:
+                  - string
+                  - 'null'
+                deposit_holder:
+                  type: string
+                  enum:
+                  - manager
+                  - owner
+                  - scheme
+                late_fee_type:
+                  type: string
+                  enum:
+                  - none
+                  - flat
+                  - percent
+                late_fee:
+                  type:
+                  - string
+                  - 'null'
+                grace_days:
+                  type: integer
+                tenant_ids:
+                  type: array
+                  items:
+                    type: string
+                charges:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                    - name
+                    - amount
+                    properties:
+                      name:
+                        type: string
+                      amount:
+                        type: string
+    delete:
+      operationId: deleteLease
+      responses:
+        '204':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /leases/{id}/schedule:
+    get:
+      operationId: leaseSchedule
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - due_on
+                      - period_end
+                      - part_period
+                      - rent
+                      - charges
+                      - total
+                      properties:
+                        due_on:
+                          type: string
+                        period_end:
+                          type: string
+                        part_period:
+                          type: boolean
+                        rent:
+                          $ref: '#/components/schemas/Money'
+                        charges:
+                          $ref: '#/components/schemas/Money'
+                        total:
+                          $ref: '#/components/schemas/Money'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /leases/{id}/activate:
+    post:
+      operationId: activateLease
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Lease'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+  /leases/{id}/amend:
+    post:
+      operationId: amendLease
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Lease'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - effective_on
+              - rent_amount
+              - ends_on
+              - note
+              properties:
+                effective_on:
+                  type: string
+                rent_amount:
+                  type:
+                  - string
+                  - 'null'
+                ends_on:
+                  type:
+                  - string
+                  - 'null'
+                note:
+                  type: string
+  /leases/{id}/terminate:
+    post:
+      operationId: terminateLease
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Lease'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - terminated_on
+              - reason
+              properties:
+                terminated_on:
+                  type: string
+                reason:
+                  type: string
+  /leases/{id}/renew:
+    post:
+      operationId: renewLease
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Lease'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - ends_on
+              - rent_amount
+              properties:
+                ends_on:
+                  type:
+                  - string
+                  - 'null'
+                rent_amount:
+                  type: string
+  /leases/{id}/signature-requests:
+    post:
+      operationId: requestSignature
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Lease'
+        default:
+          description: Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
 components:
   schemas:
     CheckResult:
@@ -4637,6 +5259,7 @@ components:
       - size_unit
       - bedrooms
       - status
+      - occupancy
       properties:
         id:
           type: string
@@ -4667,6 +5290,12 @@ components:
           - integer
           - 'null'
         status:
+          type: string
+          enum:
+          - vacant
+          - occupied
+          - unavailable
+        occupancy:
           type: string
           enum:
           - vacant
@@ -4732,6 +5361,7 @@ components:
       - size
       - owner_id
       - tenant_id
+      - lease_id
       properties:
         id:
           type: string
@@ -4764,6 +5394,10 @@ components:
           - string
           - 'null'
         tenant_id:
+          type:
+          - string
+          - 'null'
+        lease_id:
           type:
           - string
           - 'null'
@@ -5089,6 +5723,292 @@ components:
         unit_number:
           type: string
         screening:
+          anyOf:
+          - type: object
+            required:
+            - status
+            - summary
+            - is_test
+            properties:
+              status:
+                type: string
+              summary:
+                type: string
+              is_test:
+                type: boolean
+          - type: 'null'
+    Lease:
+      type: object
+      required:
+      - id
+      - property_id
+      - unit_id
+      - property_name
+      - unit_number
+      - previous_lease_id
+      - type
+      - state
+      - starts_on
+      - ends_on
+      - terminated_on
+      - termination_reason
+      - rent
+      - frequency
+      - deposit
+      - deposit_holder
+      - late_fee_type
+      - late_fee
+      - late_fee_bps
+      - grace_days
+      - tenants
+      properties:
+        id:
+          type: string
+        property_id:
+          type: string
+        unit_id:
+          type: string
+        property_name:
+          type: string
+        unit_number:
+          type: string
+        previous_lease_id:
+          type:
+          - string
+          - 'null'
+        type:
+          type: string
+          enum:
+          - residential_fixed
+          - residential_periodic
+          - commercial
+          - short_term
+        state:
+          type: string
+          enum:
+          - draft
+          - upcoming
+          - active
+          - ending
+          - ended
+          - terminated
+        starts_on:
+          type: string
+        ends_on:
+          type:
+          - string
+          - 'null'
+        terminated_on:
+          type:
+          - string
+          - 'null'
+        termination_reason:
+          type:
+          - string
+          - 'null'
+        rent:
+          $ref: '#/components/schemas/Money'
+        frequency:
+          type: string
+          enum:
+          - weekly
+          - monthly
+          - quarterly
+          - yearly
+        deposit:
+          $ref: '#/components/schemas/Money'
+        deposit_holder:
+          type: string
+          enum:
+          - manager
+          - owner
+          - scheme
+        late_fee_type:
+          type: string
+          enum:
+          - none
+          - flat
+          - percent
+        late_fee:
+          anyOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        late_fee_bps:
+          type:
+          - integer
+          - 'null'
+        grace_days:
+          type: integer
+        tenants:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - name
+            - is_primary
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              is_primary:
+                type: boolean
+    LeaseDetail:
+      type: object
+      required:
+      - id
+      - property_id
+      - unit_id
+      - property_name
+      - unit_number
+      - previous_lease_id
+      - type
+      - state
+      - starts_on
+      - ends_on
+      - terminated_on
+      - termination_reason
+      - rent
+      - frequency
+      - deposit
+      - deposit_holder
+      - late_fee_type
+      - late_fee
+      - late_fee_bps
+      - grace_days
+      - tenants
+      - charges
+      - amendments
+      - signature
+      properties:
+        id:
+          type: string
+        property_id:
+          type: string
+        unit_id:
+          type: string
+        property_name:
+          type: string
+        unit_number:
+          type: string
+        previous_lease_id:
+          type:
+          - string
+          - 'null'
+        type:
+          type: string
+          enum:
+          - residential_fixed
+          - residential_periodic
+          - commercial
+          - short_term
+        state:
+          type: string
+          enum:
+          - draft
+          - upcoming
+          - active
+          - ending
+          - ended
+          - terminated
+        starts_on:
+          type: string
+        ends_on:
+          type:
+          - string
+          - 'null'
+        terminated_on:
+          type:
+          - string
+          - 'null'
+        termination_reason:
+          type:
+          - string
+          - 'null'
+        rent:
+          $ref: '#/components/schemas/Money'
+        frequency:
+          type: string
+          enum:
+          - weekly
+          - monthly
+          - quarterly
+          - yearly
+        deposit:
+          $ref: '#/components/schemas/Money'
+        deposit_holder:
+          type: string
+          enum:
+          - manager
+          - owner
+          - scheme
+        late_fee_type:
+          type: string
+          enum:
+          - none
+          - flat
+          - percent
+        late_fee:
+          anyOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        late_fee_bps:
+          type:
+          - integer
+          - 'null'
+        grace_days:
+          type: integer
+        tenants:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - name
+            - is_primary
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              is_primary:
+                type: boolean
+        charges:
+          type: array
+          items:
+            type: object
+            required:
+            - name
+            - amount
+            properties:
+              name:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+        amendments:
+          type: array
+          items:
+            type: object
+            required:
+            - effective_on
+            - ends_on
+            - note
+            - rent
+            properties:
+              effective_on:
+                type: string
+              ends_on:
+                type:
+                - string
+                - 'null'
+              note:
+                type: string
+              rent:
+                anyOf:
+                - $ref: '#/components/schemas/Money'
+                - type: 'null'
+        signature:
           anyOf:
           - type: object
             required:

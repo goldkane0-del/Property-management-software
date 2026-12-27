@@ -60,6 +60,16 @@ final class Permissions
 
     public const APPLICATIONS_DECIDE = 'applications.decide';
 
+    public const APPLICATIONS_VIEW = 'applications.view';
+
+    public const LEASES_VIEW = 'leases.view';
+
+    /** Prepare and edit draft leases, and ask for signatures. */
+    public const LEASES_MANAGE = 'leases.manage';
+
+    /** Activate, amend, renew and terminate. */
+    public const LEASES_APPROVE = 'leases.approve';
+
     /** Holding the key permission is meaningless without the ones it lists. */
     public const IMPLIES = [
         self::TEAM_MANAGE => [self::TEAM_VIEW],
@@ -72,7 +82,11 @@ final class Permissions
         self::OWNERS_MANAGE => [self::OWNERS_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL],
         self::TENANTS_VIEW => [self::PROPERTIES_VIEW],
         self::TENANTS_MANAGE => [self::TENANTS_VIEW, self::PROPERTIES_VIEW],
-        self::APPLICATIONS_DECIDE => [self::TENANTS_MANAGE, self::TENANTS_VIEW, self::PROPERTIES_VIEW],
+        self::APPLICATIONS_VIEW => [self::TENANTS_VIEW, self::PROPERTIES_VIEW],
+        self::LEASES_VIEW => [self::PROPERTIES_VIEW],
+        self::LEASES_MANAGE => [self::LEASES_VIEW, self::TENANTS_VIEW, self::PROPERTIES_VIEW],
+        self::LEASES_APPROVE => [self::LEASES_MANAGE, self::LEASES_VIEW, self::TENANTS_VIEW, self::PROPERTIES_VIEW],
+        self::APPLICATIONS_DECIDE => [self::APPLICATIONS_VIEW, self::TENANTS_MANAGE, self::TENANTS_VIEW, self::PROPERTIES_VIEW],
         self::DOCUMENTS_MANAGE => [self::DOCUMENTS_VIEW, self::PROPERTIES_VIEW],
         self::PROPERTIES_CREATE => [self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PROPERTIES_ALL, self::LEGAL_ENTITIES_VIEW],
         self::PROPERTIES_ALL => [self::PROPERTIES_VIEW],
@@ -90,6 +104,7 @@ final class Permissions
         self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
         self::VALUATIONS_VIEW,
         self::OWNERS_VIEW, self::OWNERS_MANAGE, self::TENANTS_VIEW, self::TENANTS_MANAGE, self::APPLICATIONS_DECIDE,
+        self::APPLICATIONS_VIEW, self::LEASES_VIEW, self::LEASES_MANAGE, self::LEASES_APPROVE,
     ];
 
     /** @var array<string, array{string, list<string>}> */
@@ -99,20 +114,21 @@ final class Permissions
         'property_manager' => ['Property Manager', [self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PORTFOLIOS_VIEW,
             self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
             self::VALUATIONS_VIEW, self::OWNERS_VIEW, self::TENANTS_VIEW, self::TENANTS_MANAGE,
-            self::APPLICATIONS_DECIDE]],
+            self::APPLICATIONS_DECIDE, self::APPLICATIONS_VIEW, self::LEASES_VIEW, self::LEASES_MANAGE,
+            self::LEASES_APPROVE]],
         'portfolio_manager' => ['Portfolio Manager', [
             self::PROPERTIES_VIEW, self::PROPERTIES_MANAGE, self::PORTFOLIOS_VIEW, self::PORTFOLIOS_EDIT,
             self::DOCUMENTS_VIEW, self::VALUATIONS_VIEW,
-            self::OWNERS_VIEW, self::TENANTS_VIEW,
+            self::OWNERS_VIEW, self::TENANTS_VIEW, self::APPLICATIONS_VIEW, self::LEASES_VIEW,
         ]],
         'accountant' => ['Accountant', [
             self::LEGAL_ENTITIES_VIEW, self::PROPERTIES_VIEW, self::PROPERTIES_ALL, self::PORTFOLIOS_VIEW,
             self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE, self::VALUATIONS_VIEW,
-            self::OWNERS_VIEW, self::OWNERS_MANAGE, self::TENANTS_VIEW,
+            self::OWNERS_VIEW, self::OWNERS_MANAGE, self::TENANTS_VIEW, self::APPLICATIONS_VIEW, self::LEASES_VIEW,
         ]],
         'leasing_agent' => ['Leasing Agent', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW, self::DOCUMENTS_MANAGE,
-            self::TENANTS_VIEW, self::TENANTS_MANAGE]],
-        'maintenance_staff' => ['Maintenance Staff', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW]],
+            self::TENANTS_VIEW, self::TENANTS_MANAGE, self::APPLICATIONS_VIEW, self::LEASES_VIEW, self::LEASES_MANAGE]],
+        'maintenance_staff' => ['Maintenance Staff', [self::PROPERTIES_VIEW, self::DOCUMENTS_VIEW, self::TENANTS_VIEW]],
     ];
 
     /** @return list<string> Every permission that can be granted. The owner holds them all. */

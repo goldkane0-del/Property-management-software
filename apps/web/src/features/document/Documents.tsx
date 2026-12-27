@@ -25,8 +25,10 @@ export function Documents({
   propertyId,
   ownerId,
   tenantId,
+  leaseId,
   units = [],
 }: {
+  leaseId?: string;
   propertyId?: string;
   ownerId?: string;
   tenantId?: string;
@@ -50,7 +52,7 @@ export function Documents({
     queryKey: [
       company.id,
       'documents',
-      propertyId ?? ownerId ?? tenantId ?? '',
+      propertyId ?? ownerId ?? tenantId ?? leaseId ?? '',
       page,
       search,
       expiring,
@@ -67,6 +69,7 @@ export function Documents({
               property_id: propertyId,
               owner_id: ownerId,
               tenant_id: tenantId,
+              lease_id: leaseId,
             },
           },
         }),
@@ -244,6 +247,7 @@ export function Documents({
             propertyId={propertyId}
             ownerId={ownerId}
             tenantId={tenantId}
+            leaseId={leaseId}
             units={units}
             done={saved}
           />

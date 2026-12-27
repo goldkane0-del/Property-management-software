@@ -9,6 +9,7 @@ use App\Models\Unit;
 use App\Support\Access\PropertyScope;
 use App\Support\Audit\Audit;
 use App\Support\Database\TenantContext;
+use App\Support\Leasing\Occupancy;
 use App\Support\Money\Currency;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,12 +51,13 @@ final class PropertyController
     {
         $ids = $this->scope->properties($request)->whereNull('archived_at')->pluck('id');
         $units = Unit::query()->whereIn('property_id', $ids)->whereNull('archived_at')
-            ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+            ->selectRaw(Occupancy::SQL.' as effective', Occupancy::bindings())->toBase()->get()->countBy('effective');
 
-        $vacant = DB::table('units as u')->join('properties as p', 'p.id', '=', 'u.property_id')
-            ->where('u.organisation_id', $this->context->organisationId())->whereIn('u.property_id', $ids)
-            ->whereNull('u.archived_at')->where('u.status', 'vacant')->orderBy('p.name')->orderBy('u.number')->limit(10)
-            ->get(['u.id', 'u.number', 'p.id as property_id', 'p.name as property_name']);
+        $vacant = DB::table('units')->join('properties as p', 'p.id', '=', 'units.property_id')
+            ->where('units.organisation_id', $this->context->organisationId())->whereIn('units.property_id', $ids)
+            ->whereNull('units.archived_at')->whereRaw('('.Occupancy::SQL.") = 'vacant'", Occupancy::bindings())
+            ->orderBy('p.name')->orderBy('units.number')->limit(10)
+            ->get(['units.id', 'units.number', 'p.id as property_id', 'p.name as property_name']);
 
         return response()->json(['data' => [
             'vacant_units' => $vacant,
@@ -134,7 +136,8 @@ final class PropertyController
             || DB::table('valuations')->where('property_id', $property->id)->exists()
             || DB::table('ownerships')->where('property_id', $property->id)->exists()
             || DB::table('head_leases')->where('property_id', $property->id)->exists()
-            || DB::table('applications')->where('property_id', $property->id)->exists(), 409, 'Archive this property instead: it has records.');
+            || DB::table('applications')->where('property_id', $property->id)->exists()
+            || DB::table('leases')->where('property_id', $property->id)->exists(), 409, 'Archive this property instead: it has records.');
 
         foreach (['portfolio_properties', 'membership_scopes', 'amenity_links'] as $table) {
             DB::table($table)->where('organisation_id', $this->context->organisationId())->where('property_id', $property->id)->delete();
@@ -184,7 +187,7 @@ final class PropertyController
             'city', 'region', 'country', 'postal_code', 'description', 'status']) + [
                 'archived' => $property->archived_at !== null,
                 'units_total' => (clone $units)->count(),
-                'units_vacant' => (clone $units)->where('status', 'vacant')->count(),
+                'units_vacant' => (clone $units)->whereRaw('('.Occupancy::SQL.") = 'vacant'", Occupancy::bindings())->count(),
             ];
     }
 

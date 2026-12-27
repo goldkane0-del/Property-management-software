@@ -40,9 +40,16 @@ final class PeopleScope
             return $query;
         }
 
-        return $query->where(fn (Builder $inner) => $inner
-            ->where('tenants.created_by', (string) $request->user()?->getAuthIdentifier())
-            ->orWhereIn('tenants.id', $this->inScope($request, 'applications')->select('tenant_id')));
+        return $query->where(function (Builder $inner) use ($request) {
+            $inner->where('tenants.created_by', (string) $request->user()?->getAuthIdentifier())
+                ->orWhereIn('tenants.id', DB::table('lease_tenants')->select('tenant_id')
+                    ->where('organisation_id', $this->context->organisationId())
+                    ->whereIn('lease_id', $this->inScope($request, 'leases')->select('id')));
+            // Applicants are only for those who may see applications.
+            if (in_array(Permissions::APPLICATIONS_VIEW, (array) $request->attributes->get('permissions'), true)) {
+                $inner->orWhereIn('tenants.id', $this->inScope($request, 'applications')->select('tenant_id'));
+            }
+        });
     }
 
     private function inScope(Request $request, string $table): \Illuminate\Database\Query\Builder

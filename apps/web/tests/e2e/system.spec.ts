@@ -220,6 +220,21 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await expectNoSidewaysScroll(page);
   await shot('applications');
 
+  await go(page, 'Leases');
+  await page.getByRole('button', { name: 'New lease' }).click();
+  await form.getByLabel('Property').selectOption({ label: 'Marina Court' });
+  await form.getByLabel('Primary tenant').selectOption({ label: 'Tola Tenant' });
+  await form.getByLabel('Lease start').fill('2026-01-01');
+  await form.getByLabel('Rent (NGN)').fill('100,000');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByTestId('lease-state')).toHaveText('Draft');
+  await page.getByRole('button', { name: 'Activate lease' }).click();
+  await expect(page.getByTestId('lease-state')).toHaveText('Active');
+  await page.getByRole('button', { name: 'Request signatures' }).click();
+  await expect(page.getByText('nothing was sent')).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot('lease');
+
   await go(page, 'Portfolios');
   await page.getByRole('button', { name: 'Add portfolio' }).click();
   await form.getByLabel('Portfolio name').fill('Island');
@@ -227,7 +242,7 @@ test('register, verify, invite, join, reset a password and use two steps', async
   await page.getByRole('button', { name: 'Choose properties' }).click();
   await form.getByRole('checkbox', { name: 'Marina Court' }).check();
   await form.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('row').filter({ hasText: 'Island' })).toContainText('0 / 1');
+  await expect(page.getByRole('row').filter({ hasText: 'Island' })).toContainText('1 / 1');
   await expectNoSidewaysScroll(page);
 
   await go(page, 'Company settings');

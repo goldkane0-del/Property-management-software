@@ -21,5 +21,5 @@ class Document extends Model
     use BelongsToOrganisation;
     use HasUuids;
 
-    protected $fillable = ['owner_id', 'tenant_id', 'property_id', 'unit_id', 'category', 'title', 'expires_on', 'archived_at'];
+    protected $fillable = ['owner_id', 'tenant_id', 'lease_id', 'property_id', 'unit_id', 'category', 'title', 'expires_on', 'archived_at'];
 }

@@ -8,6 +8,7 @@ use App\Support\Access\Permissions;
 use App\Support\Access\PropertyScope;
 use App\Support\Audit\Audit;
 use App\Support\Database\TenantContext;
+use App\Support\Leasing\Occupancy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -122,7 +123,7 @@ final class PortfolioController
             'name' => $portfolio->name,
             'property_ids' => $ids->all(),
             'units_total' => (clone $units)->count(),
-            'units_occupied' => (clone $units)->where('status', 'occupied')->count(),
+            'units_occupied' => (clone $units)->whereRaw('('.Occupancy::SQL.") = 'occupied'", Occupancy::bindings())->count(),
         ];
     }
 

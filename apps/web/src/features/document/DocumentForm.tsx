@@ -53,9 +53,11 @@ export function DocumentForm({
   propertyId,
   ownerId,
   tenantId,
+  leaseId,
   units = [],
   done,
 }: {
+  leaseId?: string;
   ownerId?: string;
   tenantId?: string;
   units?: { id: string; number: string }[];
@@ -69,13 +71,14 @@ export function DocumentForm({
   const [file, setFile] = useState<File>();
   const [title, setTitle] = useState(document?.title ?? '');
   const [category, setCategory] = useState(
-    document?.category ?? (ownerId ? 'owner' : tenantId ? 'tenant' : 'property'),
+    document?.category ??
+      (ownerId ? 'owner' : tenantId ? 'tenant' : leaseId ? 'lease' : 'property'),
   );
   const [expires, setExpires] = useState(document?.expires_on ?? '');
   const [property, setProperty] = useState(propertyId ?? '');
   const [unit, setUnit] = useState('');
   const { failure, busy, submit } = useSubmit(done);
-  const person = ownerId ?? tenantId;
+  const person = ownerId ?? tenantId ?? leaseId;
   const choose = !document && !propertyId && !person;
   const properties = useQuery({
     queryKey: [company.id, 'properties', 1, '', false],
@@ -102,6 +105,7 @@ export function DocumentForm({
     form.set('unit_id', unit);
     if (ownerId) form.set('owner_id', ownerId);
     if (tenantId) form.set('tenant_id', tenantId);
+    if (leaseId) form.set('lease_id', leaseId);
     return unwrap(
       api.POST('/documents', {
         params: { header },

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { Pager } from '../../components/ui/Pager';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/states';
@@ -94,6 +95,14 @@ function Row({ application }: { application: Schemas['Application'] }) {
           {application.screening.is_test && <strong>{t('application.testDriver')} </strong>}
           {application.screening.summary}
         </p>
+      )}
+      {application.status === 'approved' && can(company, 'leases.manage') && (
+        <Link
+          className="text-brand underline"
+          to={`/leases?application=${application.id}&property=${application.property_id}&unit=${application.unit_id}&tenant=${application.tenant_id}`}
+        >
+          {t('lease.fromApplication')}
+        </Link>
       )}
       {open && can(company, 'applications.decide') && (
         <div className="flex flex-wrap gap-2">
