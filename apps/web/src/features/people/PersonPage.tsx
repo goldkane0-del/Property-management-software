@@ -10,6 +10,7 @@ import { t } from '../../lib/i18n';
 import { required } from '../auth/schemas';
 import { can, useCompany } from '../company/session';
 import { Documents } from '../document/Documents';
+import { LeaseList } from '../lease/LeaseList';
 import { ApplicationList } from './ApplicationList';
 import { personBody, personFields, personSchema, personValues, type Role } from './forms';
 
@@ -132,13 +133,21 @@ function PersonPage({ role }: { role: Role }) {
               </div>
             )}
           </div>
-          <div>
-            <h2 className="mb-2 text-lg font-semibold">{t('nav.applications')}</h2>
-            <ApplicationList tenantId={id} />
-          </div>
+          {can(company, 'applications.view') && (
+            <div>
+              <h2 className="mb-2 text-lg font-semibold">{t('nav.applications')}</h2>
+              <ApplicationList tenantId={id} />
+            </div>
+          )}
+          {can(company, 'leases.view') && (
+            <div>
+              <h2 className="mb-2 text-lg font-semibold">{t('nav.leases')}</h2>
+              <LeaseList tenantId={id} />
+            </div>
+          )}
         </>
       )}
-      {can(company, 'documents.view') && (
+      {can(company, 'documents.view') && (role === 'owners' || can(company, 'applications.view')) && (
         <div>
           <h2 className="mb-2 text-lg font-semibold">{t('nav.documents')}</h2>
           <Documents {...(role === 'owners' ? { ownerId: id } : { tenantId: id })} />
