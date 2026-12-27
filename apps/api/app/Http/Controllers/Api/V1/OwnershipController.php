@@ -11,6 +11,7 @@ use App\Support\Money\Money;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -209,8 +210,8 @@ final class OwnershipController
             ->when($to !== null, fn (Builder $q) => $q->where('starts_on', '<=', $to));
     }
 
-    /** @return \Illuminate\Support\Collection<int, \stdClass> */
-    private function list(string $table, Property $property): \Illuminate\Support\Collection
+    /** @return Collection<int, \stdClass> */
+    private function list(string $table, Property $property): Collection
     {
         return DB::table("{$table} as r")
             ->join('owners as o', 'o.id', '=', 'r.owner_id')->join('parties as p', 'p.id', '=', 'o.party_id')

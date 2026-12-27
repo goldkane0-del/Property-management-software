@@ -4,10 +4,9 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Support\Database\TenantContext;
-use App\Support\Security\Sessions;
 use App\Support\Screening\ScreeningProvider;
 use App\Support\Screening\TestScreeningProvider;
-use InvalidArgumentException;
+use App\Support\Security\Sessions;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -15,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
