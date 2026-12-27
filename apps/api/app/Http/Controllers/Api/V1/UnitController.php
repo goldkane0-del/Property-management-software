@@ -8,6 +8,7 @@ use App\Models\Unit;
 use App\Support\Access\PropertyScope;
 use App\Support\Audit\Audit;
 use App\Support\Database\TenantContext;
+use App\Support\Leasing\Occupancy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -69,6 +70,9 @@ final class UnitController
     {
         $unit = Unit::query()->whereNull('archived_at')->findOrFail($id);
         $this->open($request, $unit->property_id);
+        abort_if(DB::table('leases')->where('organisation_id', $this->context->organisationId())->where('unit_id', $unit->id)
+            ->where('status', '<>', 'draft')->whereRaw("coalesce(terminated_on, ends_on, 'infinity') >= ?", [now()->toDateString()])
+            ->exists(), 409, 'This unit has a current or future lease.');
         $unit->update(['archived_at' => now()]);
         $this->log($request, 'unit.archived', 'unit', $unit->id, ['number' => $unit->number], null);
 
@@ -89,7 +93,10 @@ final class UnitController
     /** @return array<string, mixed> */
     public static function present(Unit $unit): array
     {
-        return $unit->only(['id', 'property_id', 'building_id', 'number', 'type', 'size', 'size_unit', 'bedrooms', 'status']);
+        $status = Unit::query()->whereKey($unit->id)->selectRaw(Occupancy::SQL.' as effective', Occupancy::bindings())->value('effective');
+
+        return $unit->only(['id', 'property_id', 'building_id', 'number', 'type', 'size', 'size_unit', 'bedrooms', 'status'])
+            + ['occupancy' => (string) $status];
     }
 
     private function open(Request $request, string $propertyId): Property

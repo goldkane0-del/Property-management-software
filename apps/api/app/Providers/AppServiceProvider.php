@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Models\User;
 use App\Support\Database\TenantContext;
 use App\Support\Screening\ScreeningProvider;
+use App\Support\Signature\SignatureProvider;
+use App\Support\Signature\TestSignatureProvider;
 use App\Support\Screening\TestScreeningProvider;
 use App\Support\Security\Sessions;
 use Illuminate\Auth\Events\Login;
@@ -41,6 +43,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ScreeningProvider::class, fn () => match (config('screening.driver')) {
             'test' => new TestScreeningProvider,
             default => throw new InvalidArgumentException('Unknown screening driver.'),
+        });
+
+        $this->app->bind(SignatureProvider::class, fn () => match (config('signature.driver')) {
+            'test' => new TestSignatureProvider,
+            default => throw new InvalidArgumentException('Unknown signature driver.'),
         });
 
         RateLimiter::for('auth', function (Request $request) {
