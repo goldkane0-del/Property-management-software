@@ -1,8 +1,8 @@
 # Property Management System
 
-A multi-tenant property management SaaS. **Current stage: 4, ready for review** (see
-[summary](docs/stage-4-summary.md)). Companies can manage their team, properties, documents,
-owners, tenants, applications and leases; there is no accounting or payments yet.
+A multi-tenant property management SaaS. **Current stage: 5A, ready for review** (see
+[summary](docs/stage-5a-summary.md)). Companies can manage their team, properties, documents,
+owners, tenants, applications and leases; there is a ledger (not yet accountant-reviewed) but no invoicing or payments.
 
 ## Quick start
 
@@ -34,4 +34,5 @@ or two after the first start.
 - [Stage 2 summary](docs/stage-2-progress.md)
 - [Stage 3 summary](docs/stage-3-summary.md)
 - [Stage 4 summary](docs/stage-4-summary.md)
+- [Stage 5A summary](docs/stage-5a-summary.md)
 - [Contributing](CONTRIBUTING.md)

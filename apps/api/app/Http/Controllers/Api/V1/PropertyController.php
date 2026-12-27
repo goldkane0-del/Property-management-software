@@ -137,7 +137,8 @@ final class PropertyController
             || DB::table('ownerships')->where('property_id', $property->id)->exists()
             || DB::table('head_leases')->where('property_id', $property->id)->exists()
             || DB::table('applications')->where('property_id', $property->id)->exists()
-            || DB::table('leases')->where('property_id', $property->id)->exists(), 409, 'Archive this property instead: it has records.');
+            || DB::table('leases')->where('property_id', $property->id)->exists()
+            || DB::table('journal_lines')->where('property_id', $property->id)->exists(), 409, 'Archive this property instead: it has records.');
 
         foreach (['portfolio_properties', 'membership_scopes', 'amenity_links'] as $table) {
             DB::table($table)->where('organisation_id', $this->context->organisationId())->where('property_id', $property->id)->delete();
