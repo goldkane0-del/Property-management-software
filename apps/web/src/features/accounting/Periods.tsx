@@ -17,11 +17,8 @@ export function Periods({ books, manage }: ViewProps) {
   const periods = useQuery({
     queryKey: [company.id, 'periods', books.id],
     queryFn: async () =>
-      (
-        await unwrap(
-          api.GET('/books/{id}/periods', { params: { header, path: { id: books.id } } }),
-        )
-      ).data,
+      (await unwrap(api.GET('/books/{id}/periods', { params: { header, path: { id: books.id } } })))
+        .data,
   });
 
   const set = async (periodId: string, status: 'open' | 'closed') => {

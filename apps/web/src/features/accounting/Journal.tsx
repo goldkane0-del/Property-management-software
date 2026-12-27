@@ -238,7 +238,11 @@ function EntryForm({ books, onPosted }: { books: Books; onPosted: () => Promise<
           />
         </fieldset>
       ))}
-      <Button type="button" variant="secondary" onClick={() => setLines([...lines, blank('debit')])}>
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={() => setLines([...lines, blank('debit')])}
+      >
         {t('accounting.addLine')}
       </Button>
       {failure && (
