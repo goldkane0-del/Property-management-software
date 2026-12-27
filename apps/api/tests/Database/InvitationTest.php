@@ -60,7 +60,7 @@ it('lets an invited person create an account and join once', function () {
         ->assertOk()->assertJsonPath('data.organisation', 'Ada Homes')->assertJsonPath('data.has_account', false);
     $this->postJson('/api/v1/invitations/accept', newAccount($token))->assertNoContent();
     $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.organisations.0.name', 'Ada Homes');
-    $this->getJson('/api/v1/organisation', $this->headers)->assertOk()->assertJsonPath('data.permissions', ['legal_entities.view', 'properties.view', 'properties.all', 'portfolios.view', 'documents.view', 'documents.manage', 'valuations.view', 'owners.view', 'owners.manage', 'tenants.view', 'applications.view', 'leases.view', 'ledger.view', 'ledger.manage']);
+    $this->getJson('/api/v1/organisation', $this->headers)->assertOk()->assertJsonPath('data.permissions', ['legal_entities.view', 'properties.view', 'properties.all', 'portfolios.view', 'documents.view', 'documents.manage', 'valuations.view', 'owners.view', 'owners.manage', 'tenants.view', 'applications.view', 'leases.view', 'ledger.view', 'ledger.manage', 'invoices.view', 'invoices.manage']);
 
     signOut();
     $this->postJson('/api/v1/invitations/accept', newAccount($token))->assertNotFound();

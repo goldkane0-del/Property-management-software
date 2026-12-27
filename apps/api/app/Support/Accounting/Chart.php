@@ -50,6 +50,17 @@ final class Chart
         'company.gateway_fee' => ['gateway_fee_expense', 'gateway_clearing'],
         'owned.rent_invoiced' => ['tenant_receivable', 'rental_income'],
         'owned.rent_paid' => ['gateway_clearing', 'tenant_receivable'],
+        // Money recorded by staff goes straight to the bank, first as the tenant's credit.
+        'managed.payment_received' => ['trust_bank', 'tenant_credit'],
+        'managed.credit_applied' => ['tenant_credit', 'tenant_receivable'],
+        'managed.refund' => ['tenant_credit', 'trust_bank'],
+        'managed.deposit_returned' => ['deposits_held', 'trust_bank'],
+        'owned.payment_received' => ['operating_bank', 'tenant_credit'],
+        'owned.credit_applied' => ['tenant_credit', 'tenant_receivable'],
+        'owned.refund' => ['tenant_credit', 'operating_bank'],
+        'owned.deposit_invoiced' => ['tenant_receivable', 'deposit_uncollected'],
+        'owned.deposit_held' => ['deposit_uncollected', 'deposits_held'],
+        'owned.deposit_returned' => ['deposits_held', 'operating_bank'],
         'head_lease.rent_due' => ['rent_expense', 'accounts_payable'],
     ];
 }

@@ -11,6 +11,7 @@ import { api, ApiError, inCompany, unwrap, type Schemas } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import { formatMoney } from '../../lib/money';
 import { required } from '../auth/schemas';
+import { LeaseBilling } from '../billing/LeaseBilling';
 import { can, useCompany } from '../company/session';
 import { Documents } from '../document/Documents';
 import { blank } from '../people/forms';
@@ -189,6 +190,8 @@ export function LeasePage() {
       )}
 
       <ScheduleList id={id} />
+
+      {!draft && can(company, 'invoices.view') && <LeaseBilling leaseId={id} />}
 
       {can(company, 'documents.view') && (
         <div>

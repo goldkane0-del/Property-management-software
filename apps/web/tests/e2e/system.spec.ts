@@ -306,6 +306,19 @@ test('register, verify, invite, join, reset a password and use two steps', async
     await joining.getByRole('button', { name: view, exact: true }).click();
     await expectNoSidewaysScroll(joining);
   }
+
+  // They bill the lease, then record the rent received.
+  await go(joining, 'Billing');
+  await joining.getByRole('button', { name: 'Run billing' }).click();
+  await expect(joining.getByRole('status').filter({ hasText: 'Invoices created: 1' })).toBeVisible();
+  await joining.getByRole('button', { name: 'Record payment' }).click();
+  await entry.getByLabel('Lease').selectOption({ index: 1 });
+  await entry.getByLabel('Amount').fill('100000');
+  await entry.getByRole('button', { name: 'Record payment' }).click();
+  await expect(joining.getByText(/Settled/)).toBeVisible();
+  await joining.getByRole('button', { name: 'Payments', exact: true }).click();
+  await expect(joining.getByText(/RCT-000001/)).toBeVisible();
+  await expectNoSidewaysScroll(joining);
   await invitee.close();
 
   await page.reload();

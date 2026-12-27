@@ -10,6 +10,7 @@ import { ActivityPage } from '../features/company/ActivityPage';
 import { OnboardingPage } from '../features/company/OnboardingPage';
 import { OverviewPage } from '../features/company/OverviewPage';
 import { SettingsPage } from '../features/company/SettingsPage';
+import { BillingPage } from '../features/billing/BillingPage';
 import { DocumentsPage } from '../features/document/DocumentsPage';
 import { LeasePage } from '../features/lease/LeasePage';
 import { LeasesPage } from '../features/lease/LeasesPage';
@@ -62,6 +63,7 @@ export const router = createBrowserRouter([
           { path: 'leases', Component: LeasesPage },
           { path: 'leases/:id', Component: LeasePage },
           { path: 'accounting', Component: AccountingPage },
+          { path: 'billing', Component: BillingPage },
           { path: 'owners', Component: OwnersPage },
           { path: 'owners/:id', Component: OwnerPage },
           { path: 'tenants', Component: TenantsPage },
