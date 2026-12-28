@@ -133,7 +133,8 @@ final class JournalController
             'reversed' => DB::table('journal_entries')->where('organisation_id', $organisation)->where('reversal_of', $entry->id)->exists(),
             'lines' => $lines->map(fn (object $line) => [
                 'account_id' => $line->account_id, 'account' => "{$line->code} {$line->name}",
-                'side' => $line->amount > 0 ? 'debit' : 'credit',
+                // An exchange difference has no amount in its own currency, only in base.
+                'side' => ((int) $line->amount ?: (int) $line->base_amount) > 0 ? 'debit' : 'credit',
                 'amount' => ['amount' => abs((int) $line->amount), 'currency' => $line->currency],
                 'base' => ['amount' => abs((int) $line->base_amount), 'currency' => $books->base_currency],
             ]),

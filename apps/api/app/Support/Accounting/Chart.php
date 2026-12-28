@@ -61,6 +61,9 @@ final class Chart
         'owned.deposit_invoiced' => ['tenant_receivable', 'deposit_uncollected'],
         'owned.deposit_held' => ['deposit_uncollected', 'deposits_held'],
         'owned.deposit_returned' => ['deposits_held', 'operating_bank'],
+        // Money taken online waits with the provider until it is paid out to the bank.
+        'managed.gateway_received' => ['gateway_clearing', 'tenant_credit'],
+        'owned.gateway_received' => ['gateway_clearing', 'tenant_credit'],
         'head_lease.rent_due' => ['rent_expense', 'accounts_payable'],
     ];
 }

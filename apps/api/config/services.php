@@ -14,6 +14,12 @@ return [
     |
     */
 
+    // The platform's own Stripe Connect keys. Paystack uses each company's keys instead.
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET_KEY'),
+        'webhook_secret' => env('STRIPE_CONNECT_WEBHOOK_SECRET'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

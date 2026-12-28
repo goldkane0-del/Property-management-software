@@ -6,12 +6,13 @@ import { api, ApiError, inCompany, unwrap } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import { can, useCompany } from '../company/session';
 import { Accounts } from './Accounts';
+import { Gateways } from './Gateways';
 import { Journal } from './Journal';
 import { Periods } from './Periods';
 import { RatesAndTax } from './RatesAndTax';
 import { Rules } from './Rules';
 
-const VIEWS = ['journal', 'accounts', 'periods', 'rates', 'rules'] as const;
+const VIEWS = ['journal', 'accounts', 'periods', 'rates', 'rules', 'gateways'] as const;
 
 export function AccountingPage() {
   const { company } = useCompany();
@@ -111,6 +112,7 @@ export function AccountingPage() {
               {view === 'periods' && <Periods books={books.data} manage={manage} />}
               {view === 'rates' && <RatesAndTax books={books.data} manage={manage} />}
               {view === 'rules' && <Rules books={books.data} manage={manage} />}
+              {view === 'gateways' && <Gateways books={books.data} manage={manage} />}
             </div>
           )}
         </>

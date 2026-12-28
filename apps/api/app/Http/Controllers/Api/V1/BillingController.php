@@ -92,6 +92,9 @@ final class BillingController
         $skipped = [];
         foreach ($query->lockForUpdate()->get() as $lease) {
             $books = $this->billing->books($lease);
+            if (! is_string($books) && ! $this->billing->hasRate($books, $lease->currency, min($data['from'], $today))) {
+                $books = "Add a spot rate from {$lease->currency} to {$books->base_currency} on or before {$data['from']}.";
+            }
             if (is_string($books)) {
                 $skipped[] = ['lease_id' => $lease->id, 'reason' => $books];
 
@@ -125,7 +128,7 @@ final class BillingController
         $amount = $this->amount($data['amount'], $lease->currency);
         $line = ['description' => $data['description'], 'net' => $amount];
         if (! empty($data['tax_code_id'])) {
-            $line = $this->taxed($books, $line, $data['tax_code_id'], $today);
+            $line = $this->taxed($books, $line, $data['tax_code_id'], $today, $lease->currency);
         }
         $user = (string) $request->user()?->getAuthIdentifier();
         $id = $this->billing->issue($books, $lease, 'other', $today, max($data['due_on'], $today), [$line], $user);
@@ -227,7 +230,7 @@ final class BillingController
      * @param  array{description: string, net: int}  $line
      * @return array{description: string, net: int, tax: int, tax_code: string, tax_rate_bps: int}
      */
-    private function taxed(Books $books, array $line, string $codeId, string $date): array
+    private function taxed(Books $books, array $line, string $codeId, string $date, string $currency): array
     {
         $code = $this->billing->table('tax_codes')->where('books_id', $books->id)->where('id', $codeId)->first();
         abort_if($code === null, 404);
@@ -237,7 +240,7 @@ final class BillingController
             throw ValidationException::withMessages(['tax_code_id' => $rate === null
                 ? 'This tax code has no rate yet.' : 'This kind of tax is not supported on invoices yet.']);
         }
-        $result = TaxCalculator::calculate(Money::ofMinor($line['net'], $books->base_currency), [[
+        $result = TaxCalculator::calculate(Money::ofMinor($line['net'], $currency), [[
             'code' => (string) $code->code, 'kind' => (string) $code->kind, 'rate_bps' => (int) $rate,
             'inclusive' => (bool) $code->inclusive, 'compound' => false,
         ]]);

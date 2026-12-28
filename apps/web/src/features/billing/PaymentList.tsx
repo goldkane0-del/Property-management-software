@@ -62,7 +62,7 @@ export function PaymentList({ leaseId }: { leaseId?: string }) {
             </ul>
             {manage && !payment.reversed && (
               <div className="mt-2 flex flex-wrap gap-2">
-                {payment.unused.amount > 0 && (
+                {payment.unused.amount > 0 && !['stripe', 'paystack'].includes(payment.method) && (
                   <Button variant="secondary" onClick={() => setRefunding(payment)}>
                     {t('billing.refund')}
                   </Button>

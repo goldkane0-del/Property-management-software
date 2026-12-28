@@ -8,6 +8,7 @@ import { formatMoney, toDecimalString } from '../../lib/money';
 import { can, useCompany } from '../company/session';
 import { AmountForm } from './forms';
 import { InvoiceList } from './InvoiceList';
+import { PaymentLinks } from './PaymentLinks';
 import { PaymentList } from './PaymentList';
 
 /** A lease's account: what is owed, in credit and held, then its invoices and receipts. */
@@ -45,6 +46,9 @@ export function LeaseBilling({ leaseId }: { leaseId: string }) {
             <Button variant="secondary" onClick={() => setReturning(true)}>
               {t('billing.returnDeposit')}
             </Button>
+          )}
+          {can(company, 'invoices.manage') && (
+            <PaymentLinks leaseId={leaseId} owed={balance.data.outstanding} />
           )}
           {returning && (
             <AmountForm

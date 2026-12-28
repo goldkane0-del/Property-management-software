@@ -6475,6 +6475,337 @@ paths:
           description: Conflicts with what is already recorded
         '422':
           description: Invalid input
+  /gateway-accounts:
+    get:
+      operationId: listGatewayAccounts
+      summary: Connected payment providers
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GatewayAccount'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+        '502':
+          description: The provider could not be reached
+    post:
+      operationId: connectGateway
+      summary: Connect Stripe or Paystack
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - books_id
+              - provider
+              properties:
+                books_id:
+                  type: string
+                  format: uuid
+                provider:
+                  type: string
+                  enum:
+                  - stripe
+                  - paystack
+                secret_key:
+                  type:
+                  - string
+                  - 'null'
+                signing_secret:
+                  type:
+                  - string
+                  - 'null'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - id
+                    - onboarding_url
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      onboarding_url:
+                        type:
+                        - string
+                        - 'null'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+        '502':
+          description: The provider could not be reached
+  /gateway-accounts/{id}/check:
+    post:
+      operationId: checkGateway
+      summary: Ask Stripe whether the account is ready
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - ready
+                    properties:
+                      ready:
+                        type: boolean
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+        '502':
+          description: The provider could not be reached
+  /checkouts:
+    get:
+      operationId: listCheckouts
+      summary: Payment links for a lease
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: lease_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Checkout'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+        '502':
+          description: The provider could not be reached
+    post:
+      operationId: createCheckout
+      summary: Create a payment link
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - lease_id
+              - gateway_account_id
+              - amount
+              properties:
+                lease_id:
+                  type: string
+                  format: uuid
+                gateway_account_id:
+                  type: string
+                  format: uuid
+                amount:
+                  type: string
+                email:
+                  type:
+                  - string
+                  - 'null'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Checkout'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+        '502':
+          description: The provider could not be reached
+  /checkouts/{id}/check:
+    post:
+      operationId: checkCheckout
+      summary: Ask the provider whether a link was paid
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - status
+                    properties:
+                      status:
+                        type: string
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+        '502':
+          description: The provider could not be reached
+  /webhooks/stripe:
+    post:
+      operationId: stripeWebhook
+      summary: Stripe notifications
+      parameters: []
+      security: []
+      responses:
+        '200':
+          description: Received
+        '401':
+          description: Bad signature
+        '404':
+          description: Not found
+  /webhooks/paystack/{id}:
+    post:
+      operationId: paystackWebhook
+      summary: Paystack notifications
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security: []
+      responses:
+        '200':
+          description: Received
+        '401':
+          description: Bad signature
+        '404':
+          description: Not found
 components:
   schemas:
     CheckResult:
@@ -7938,6 +8269,8 @@ components:
           - cash
           - bank_transfer
           - cheque
+          - stripe
+          - paystack
         reference:
           type:
           - string
@@ -8011,3 +8344,73 @@ components:
                 format: uuid
               reason:
                 type: string
+    GatewayAccount:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - books_id
+      - entity
+      - provider
+      - mode
+      - ready
+      - webhook_url
+      properties:
+        id:
+          type: string
+          format: uuid
+        books_id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        provider:
+          type: string
+          enum:
+          - stripe
+          - paystack
+        mode:
+          type: string
+          enum:
+          - test
+          - live
+        ready:
+          type: boolean
+        webhook_url:
+          type:
+          - string
+          - 'null'
+    Checkout:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - amount
+      - status
+      - url
+      - problem
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        amount:
+          $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          enum:
+          - pending
+          - open
+          - paid
+          - review
+          - failed
+        url:
+          type:
+          - string
+          - 'null'
+        problem:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type: string

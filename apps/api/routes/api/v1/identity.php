@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\BooksController;
 use App\Http\Controllers\Api\V1\BranchController;
+use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\FeatureController;
+use App\Http\Controllers\Api\V1\GatewayController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\JournalController;
 use App\Http\Controllers\Api\V1\LeaseController;
@@ -26,10 +28,18 @@ use App\Http\Controllers\Api\V1\SecurityController;
 use App\Http\Controllers\Api\V1\StaffController;
 use App\Http\Controllers\Api\V1\TeamController;
 use App\Http\Controllers\Api\V1\UnitController;
+use App\Http\Controllers\Api\V1\WebhookController;
 use App\Http\Middleware\EnsureSessionCurrent;
 use App\Http\Middleware\RequireVerifiedEmail;
 use App\Support\Access\Permissions as P;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
+
+// Called by Stripe and Paystack, with no session. Each one checks the sender's signature.
+Route::withoutMiddleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
+    Route::post('/webhooks/stripe', [WebhookController::class, 'stripe']);
+    Route::post('/webhooks/paystack/{id}', [WebhookController::class, 'paystack'])->whereUuid('id');
+});
 
 Route::middleware('throttle:auth')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
@@ -76,6 +86,16 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
 
     Route::post('/leases/{id}/signature-requests', [LeaseController::class, 'requestSignature'])->whereUuid('id')
         ->middleware(['organisation:deferred', 'permission:'.P::LEASES_MANAGE, 'throttle:security']);
+
+    // Connecting a provider and making payment links call that provider, so no transaction is open.
+    Route::middleware(['organisation:deferred', 'permission:'.P::ORGANISATION_UPDATE, 'throttle:security'])->group(function () {
+        Route::post('/gateway-accounts', [GatewayController::class, 'store']);
+        Route::post('/gateway-accounts/{id}/check', [GatewayController::class, 'check'])->whereUuid('id');
+    });
+    Route::middleware(['organisation:deferred', 'permission:'.P::INVOICES_MANAGE])->group(function () {
+        Route::post('/checkouts', [CheckoutController::class, 'store']);
+        Route::post('/checkouts/{id}/check', [CheckoutController::class, 'check'])->whereUuid('id');
+    });
 
     // Everything below acts inside the organisation named by X-Organisation-Id.
     Route::middleware('organisation')->group(function () {
@@ -264,6 +284,9 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             Route::post('/payments/{id}/refunds', [PaymentController::class, 'refund'])->whereUuid('id');
             Route::post('/leases/{id}/deposit-returns', [PaymentController::class, 'returnDeposit'])->whereUuid('id');
         });
+
+        Route::middleware('permission:'.P::INVOICES_VIEW)->get('/checkouts', [CheckoutController::class, 'index']);
+        Route::middleware('permission:'.P::INVOICES_MANAGE)->get('/gateway-accounts', [GatewayController::class, 'index']);
 
         Route::get('/activity-logs', [StaffController::class, 'activity'])->middleware('permission:'.P::AUDIT_VIEW);
     });

@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AccountingPage } from '../features/accounting/AccountingPage';
+import { PaymentReturnPage } from '../features/billing/PaymentReturnPage';
 import { AcceptInvitationPage } from '../features/auth/AcceptInvitationPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordPages';
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
       { path: 'accept-invitation', Component: AcceptInvitationPage },
       { path: 'verify-email', Component: VerifyEmailPage },
       { path: 'status', Component: StatusPage },
+      { path: 'payment-return', Component: PaymentReturnPage },
       ...developmentRoutes,
       {
         Component: AppShell,
