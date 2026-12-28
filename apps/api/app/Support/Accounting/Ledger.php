@@ -18,7 +18,7 @@ final class Ledger
     public function __construct(private readonly TenantContext $context) {}
 
     /**
-     * @param  list<array{account_id: string, amount: int, property_id?: ?string, unit_id?: ?string, lease_id?: ?string, party_id?: ?string, currency?: ?string}>  $lines
+     * @param  list<array{account_id: string, amount: int, property_id?: ?string, unit_id?: ?string, lease_id?: ?string, party_id?: ?string, currency?: ?string, rate?: numeric-string, base_amount?: int}>  $lines
      *                                                                                                                                                                     Debits are positive, credits negative.
      * @param  array{type: string, id: string, event: string, hash?: ?string}  $source
      */
@@ -31,8 +31,9 @@ final class Ledger
         $baseSums = [];
         foreach ($lines as $line) {
             $currency = $line['currency'] ?? $books->base_currency;
-            $rate = $rates[$currency] ??= $this->rate($books, $currency, $date);
-            $base = Conversion::toBase($line['amount'], $currency, $books->base_currency, $rate, $books->rounding);
+            // A line settling an earlier record brings that record's rate and value with it.
+            $rate = $line['rate'] ?? ($rates[$currency] ??= $this->rate($books, $currency, $date));
+            $base = $line['base_amount'] ?? Conversion::toBase($line['amount'], $currency, $books->base_currency, $rate, $books->rounding);
             $sums[$currency] = ($sums[$currency] ?? 0) + $line['amount'];
             $baseSums[$currency] = ($baseSums[$currency] ?? 0) + $base;
             $rows[] = ['account_id' => $line['account_id'], 'currency' => $currency, 'amount' => $line['amount'],
@@ -136,7 +137,7 @@ final class Ledger
     }
 
     /** @return numeric-string The latest spot rate on or before the date. */
-    private function rate(Books $books, string $currency, string $date): string
+    public function rate(Books $books, string $currency, string $date): string
     {
         if ($currency === $books->base_currency) {
             return '1';

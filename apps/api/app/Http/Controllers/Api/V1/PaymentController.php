@@ -64,18 +64,10 @@ final class PaymentController
         $books = $this->books($lease);
         $amount = $this->amount($data['amount'], $lease->currency);
         $user = $this->user($request);
-        $managed = $this->billing->managed($lease, $data['received_on']);
-        $number = $this->billing->next($books, 'next_receipt');
-        $id = $this->billing->insert('payments', [
-            'books_id' => $books->id, 'lease_id' => $lease->id, 'number' => $number, 'managed' => $managed,
+        $id = $this->billing->receive($books, $lease, [
             'received_on' => $data['received_on'], 'method' => $data['method'], 'reference' => $data['reference'] ?? null,
-            'currency' => $lease->currency, 'amount' => $amount, 'request_key' => $key, 'request_hash' => $hash,
-            'created_by' => $user,
-        ]);
-        // First it is the tenant's credit; then it goes to what they owe.
-        $this->billing->event($books, $lease, $managed, 'payment_received', $amount, $data['received_on'],
-            $this->billing->label('RCT', $number), 'payment', $id, $user);
-        $this->billing->applyCredit($books, $lease, $data['received_on'], $user);
+            'amount' => $amount, 'request_key' => $key, 'request_hash' => $hash,
+        ], $user);
         $this->audit->record($user, 'payment.recorded', 'payment', $id, after: $data);
 
         return response()->json(['data' => $this->present($this->payment($id))], 201);
@@ -132,12 +124,17 @@ final class PaymentController
         if ($data['date'] < $payment->received_on) {
             throw ValidationException::withMessages(['date' => "A refund cannot be dated before {$payment->received_on}."]);
         }
+        abort_if(in_array($payment->method, ['stripe', 'paystack'], true), 409,
+            'Online payments cannot be refunded here yet. Refund with the provider, then reverse the payment.');
         $books = $this->books($lease);
         $user = $this->user($request);
+        $base = $this->billing->paymentBase($books, $lease, $payment, $amount);
         $refund = $this->billing->insert('refunds', ['books_id' => $books->id, 'lease_id' => $lease->id, 'payment_id' => $id,
+            'base_amount' => $base,
             'refunded_on' => $data['date'], 'currency' => $lease->currency, 'amount' => $amount, 'reason' => $data['reason'],
             'request_key' => $key, 'request_hash' => $hash, 'created_by' => $user]);
-        $this->billing->event($books, $lease, (bool) $payment->managed, 'refund', $amount, $data['date'],
+        $this->billing->event($books, $lease, (bool) $payment->managed, 'refund', $amount, $base,
+            $this->billing->numeric($payment->rate), $data['date'],
             'Refund of '.$this->billing->label('RCT', $payment->number), 'refund', $refund, $user);
         $this->audit->record($user, 'payment.refunded', 'payment', $id, after: $data);
 
@@ -160,10 +157,16 @@ final class PaymentController
         $user = $this->user($request);
         $invoice = $this->billing->table('invoices')->where('lease_id', $id)->where('kind', 'deposit')->first();
         abort_if($invoice === null, 409, 'No deposit was billed on this lease.');
+        // It leaves at the value it is carried at, so returning it makes no gain or loss.
+        $held = $this->billing->depositHeld($id);
+        $base = $amount === $held ? $this->billing->depositBase($id)
+            : intdiv(2 * $this->billing->depositBase($id) * $amount + $held, 2 * $held);
         $return = $this->billing->insert('deposit_returns', ['books_id' => $books->id, 'lease_id' => $id,
+            'base_amount' => $base,
             'returned_on' => $data['date'], 'currency' => $lease->currency, 'amount' => $amount, 'reason' => $data['reason'],
             'request_key' => $key, 'request_hash' => $hash, 'created_by' => $user]);
-        $this->billing->event($books, $lease, (bool) $invoice->managed, 'deposit_returned', $amount, $data['date'],
+        $this->billing->event($books, $lease, (bool) $invoice->managed, 'deposit_returned', $amount, $base,
+            $this->billing->numeric($invoice->rate), $data['date'],
             'Deposit returned', 'deposit_return', $return, $user);
         $this->audit->record($user, 'deposit.returned', 'lease', $id, after: $data);
 

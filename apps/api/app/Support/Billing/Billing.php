@@ -5,6 +5,7 @@ namespace App\Support\Billing;
 use App\Models\Books;
 use App\Models\Lease;
 use App\Models\Property;
+use App\Support\Accounting\Conversion;
 use App\Support\Accounting\Ledger;
 use App\Support\Database\TenantContext;
 use Illuminate\Database\Query\Builder;
@@ -33,11 +34,13 @@ final class Billing
         if ($books === null) {
             return 'Set up the books for this legal entity first.';
         }
-        if ($books->base_currency !== $lease->currency) {
-            return "Billing in {$lease->currency} is not supported yet: the books are kept in {$books->base_currency}.";
-        }
-
         return $books;
+    }
+
+    public function hasRate(Books $books, string $currency, string $date): bool
+    {
+        return $currency === $books->base_currency || $this->table('exchange_rates')->where('from_currency', $currency)
+            ->where('to_currency', $books->base_currency)->where('type', 'spot')->where('rate_date', '<=', $date)->exists();
     }
 
     /** Held for an owner if one is recorded; a head lease or no owner means the company's own income. */
@@ -61,7 +64,10 @@ final class Billing
         $managed = $this->managed($lease, $issuedOn);
         $party = $this->table('lease_tenants')->join('tenants', 'tenants.id', '=', 'lease_tenants.tenant_id')
             ->where('lease_tenants.lease_id', $lease->id)->where('lease_tenants.is_primary', true)->value('tenants.party_id');
+        $rate = $this->ledger->rate($books, $lease->currency, $issuedOn);
+        $base = $this->toBase($books, $lease, $net + $tax, $rate);
         $id = $this->insert('invoices', [
+            'rate' => $rate, 'base_amount' => $base,
             'books_id' => $books->id, 'lease_id' => $lease->id, 'property_id' => $lease->property_id,
             'unit_id' => $lease->unit_id, 'party_id' => $party, 'number' => $this->next($books, 'next_invoice'),
             'kind' => $kind, 'managed' => $managed, 'issued_on' => $issuedOn, 'due_on' => $dueOn,
@@ -72,7 +78,7 @@ final class Billing
         }
         $about = $this->about($lease, $party);
         $this->ledger->post($books, $issuedOn, $this->label('INV', $this->table('invoices')->where('id', $id)->value('number')),
-            $this->invoiceLines($books, $managed, $kind === 'deposit', $net, $tax, $issuedOn, $about),
+            $this->invoiceLines($books, $lease, $managed, $kind === 'deposit', $net + $tax, $tax, $base, $rate, $issuedOn, $about),
             ['type' => 'invoice', 'id' => $id, 'event' => 'issued'], $userId);
 
         return $id;
@@ -88,16 +94,19 @@ final class Billing
         if ($date < $invoice->issued_on) {
             throw ValidationException::withMessages(['date' => "A credit note cannot be dated before {$invoice->issued_on}."]);
         }
+        $base = $amount === $this->outstanding($invoice->id)
+            ? $this->baseOwed($invoice->id)
+            : $this->toBase($books, $lease, $amount, $this->numeric($invoice->rate));
         $number = $this->next($books, 'next_credit');
         $id = $this->insert('credit_notes', ['books_id' => $books->id, 'lease_id' => $lease->id, 'invoice_id' => $invoice->id,
             'number' => $number, 'issued_on' => $date, 'currency' => $invoice->currency, 'amount' => $amount,
-            'reason' => $reason, 'created_by' => $userId]);
+            'reason' => $reason, 'created_by' => $userId, 'base_amount' => $base]);
         // The same accounts as the invoice, the other way round, with tax in proportion.
         $totalTax = (int) $this->table('invoice_lines')->where('invoice_id', $invoice->id)->sum('tax');
         $tax = intdiv(2 * $amount * $totalTax + (int) $invoice->amount, 2 * (int) $invoice->amount);
-        $lines = array_map(fn (array $line) => ['amount' => -$line['amount']] + $line, $this->invoiceLines(
-            $books, (bool) $invoice->managed, $invoice->kind === 'deposit', $amount - $tax, $tax, $date,
-            $this->about($lease, $invoice->party_id)));
+        $lines = array_map(fn (array $line) => ['amount' => -$line['amount'], 'base_amount' => -$line['base_amount']] + $line, $this->invoiceLines(
+            $books, $lease, (bool) $invoice->managed, $invoice->kind === 'deposit', $amount, $tax, $base,
+            $this->numeric($invoice->rate), $date, $this->about($lease, $invoice->party_id)));
         $this->ledger->post($books, $date, $this->label('CN', $number), $lines,
             ['type' => 'credit_note', 'id' => $id, 'event' => 'issued'], $userId);
     }
@@ -171,11 +180,16 @@ final class Billing
             'party_id' => is_string($party) ? $party : null];
     }
 
-    /** Posts one of the two-sided accounting events. */
-    public function event(Books $books, Lease $lease, bool $managed, string $event, int $amount, string $date, string $label, string $type, string $id, string $userId): void
+    /** Posts one of the two-sided accounting events, at a value already decided. */
+    public function event(Books $books, Lease $lease, bool $managed, string $event, int $amount, int $base, string $rate, string $date, string $label, string $type, string $id, string $userId): void
     {
-        $this->ledger->postEvent($books, ($managed ? 'managed.' : 'owned.').$event, $amount, $lease->currency, $date,
-            $label, $this->about($lease), $type, $id, $userId);
+        $event = ($managed ? 'managed.' : 'owned.').$event;
+        [$debit, $credit] = $this->ledger->rule($books, $event, $date);
+        $line = ['currency' => $lease->currency, 'rate' => $this->numeric($rate)] + $this->about($lease);
+        $this->ledger->post($books, $date, $label, [
+            ['account_id' => $this->ledger->account($books, $debit, $date), 'amount' => $amount, 'base_amount' => $base] + $line,
+            ['account_id' => $this->ledger->account($books, $credit, $date), 'amount' => -$amount, 'base_amount' => -$base] + $line,
+        ], ['type' => $type, 'id' => $id, 'event' => $event], $userId);
     }
 
     public function next(Books $books, string $counter): int
@@ -201,21 +215,68 @@ final class Billing
         return $id;
     }
 
+    /** @return numeric-string */
+    public function numeric(mixed $value): string
+    {
+        return is_numeric($value) ? (string) $value : throw new \UnexpectedValueException('Not a rate.');
+    }
+
+    public function toBase(Books $books, Lease $lease, int $amount, string $rate): int
+    {
+        return Conversion::toBase($amount, $lease->currency, $books->base_currency, $this->numeric($rate), $books->rounding);
+    }
+
+    /**
+     * Settles part of an invoice with part of a payment. The invoice leaves at the rate it was
+     * raised and the money at the rate it arrived; the difference is an exchange gain or loss.
+     */
     private function allocate(Books $books, Lease $lease, object $payment, object $invoice, int $amount, string $date, string $userId): void
     {
         /** @var \stdClass $payment */
         /** @var \stdClass $invoice */
+        $invoiceBase = $amount === $this->outstanding($invoice->id)
+            ? $this->baseOwed($invoice->id)
+            : $this->toBase($books, $lease, $amount, $this->numeric($invoice->rate));
+        $paymentBase = $this->paymentBase($books, $lease, $payment, $amount);
         $id = $this->insert('payment_allocations', ['lease_id' => $lease->id, 'payment_id' => $payment->id,
-            'invoice_id' => $invoice->id, 'amount' => $amount, 'allocated_on' => $date]);
+            'invoice_id' => $invoice->id, 'amount' => $amount, 'allocated_on' => $date,
+            'invoice_base' => $invoiceBase, 'payment_base' => $paymentBase]);
         $managed = (bool) $invoice->managed;
+        $deposit = $invoice->kind === 'deposit';
         $label = $this->label('RCT', $payment->number).' → '.$this->label('INV', $invoice->number);
-        $this->event($books, $lease, $managed, 'credit_applied', $amount, $date, $label, 'allocation', $id, $userId);
+        // Where a second entry follows, its difference cancels this one through the clearing account.
+        $passes = $managed || $deposit;
+        $from = ['rate' => $this->numeric($payment->rate), 'base' => $paymentBase];
+        $to = ['rate' => $this->numeric($invoice->rate), 'base' => $invoiceBase];
+        $this->settle($books, $lease, $managed, 'credit_applied', $amount, $from, $to, $passes, $date, $label, $id, $userId);
         // Collected rent becomes the owner's money; a collected deposit becomes money held.
-        if ($invoice->kind === 'deposit') {
-            $this->event($books, $lease, $managed, 'deposit_held', $amount, $date, $label, 'allocation', $id, $userId);
-        } elseif ($managed) {
-            $this->event($books, $lease, true, 'rent_released', $amount, $date, $label, 'allocation', $id, $userId);
+        if ($passes) {
+            $this->settle($books, $lease, $managed, $deposit ? 'deposit_held' : 'rent_released', $amount, $to, $from, true, $date, $label, $id, $userId);
         }
+    }
+
+    /**
+     * @param  array{rate: numeric-string, base: int}  $debit
+     * @param  array{rate: numeric-string, base: int}  $credit
+     */
+    private function settle(Books $books, Lease $lease, bool $managed, string $event, int $amount, array $debit, array $credit, bool $clearing, string $date, string $label, string $id, string $userId): void
+    {
+        $event = ($managed ? 'managed.' : 'owned.').$event;
+        [$debitRole, $creditRole] = $this->ledger->rule($books, $event, $date);
+        $about = ['currency' => $lease->currency] + $this->about($lease);
+        $lines = [
+            ['account_id' => $this->ledger->account($books, $debitRole, $date), 'amount' => $amount,
+                'base_amount' => $debit['base'], 'rate' => $debit['rate']] + $about,
+            ['account_id' => $this->ledger->account($books, $creditRole, $date), 'amount' => -$amount,
+                'base_amount' => -$credit['base'], 'rate' => $credit['rate']] + $about,
+        ];
+        $difference = $credit['base'] - $debit['base'];
+        if ($difference !== 0) {
+            $role = $clearing ? 'fx_clearing' : ($difference > 0 ? 'fx_loss' : 'fx_gain');
+            $lines[] = ['account_id' => $this->ledger->account($books, $role, $date), 'amount' => 0,
+                'base_amount' => $difference, 'rate' => $debit['rate']] + $about;
+        }
+        $this->ledger->post($books, $date, $label, $lines, ['type' => 'allocation', 'id' => $id, 'event' => $event], $userId);
     }
 
     /**
@@ -223,18 +284,18 @@ final class Billing
      * income. Tax on the company's own income is owed to the tax authority.
      *
      * @param  array{property_id: string, unit_id: string, lease_id: string, party_id: ?string}  $about
-     * @return list<array{account_id: string, amount: int, property_id: string, unit_id: string, lease_id: string, party_id: ?string}>
+     * @return list<array{account_id: string, amount: int, base_amount: int, rate: numeric-string, currency: string, property_id: string, unit_id: string, lease_id: string, party_id: ?string}>
      */
-    private function invoiceLines(Books $books, bool $managed, bool $deposit, int $net, int $tax, string $date, array $about): array
+    private function invoiceLines(Books $books, Lease $lease, bool $managed, bool $deposit, int $total, int $tax, int $base, string $rate, string $date, array $about): array
     {
         [$debit, $credit] = $this->ledger->rule($books, ($managed ? 'managed.' : 'owned.').($deposit ? 'deposit' : 'rent').'_invoiced', $date);
         $split = ! $managed && ! $deposit && $tax > 0;
-        $lines = [
-            ['account_id' => $this->ledger->account($books, $debit, $date), 'amount' => $net + $tax] + $about,
-            ['account_id' => $this->ledger->account($books, $credit, $date), 'amount' => -($split ? $net : $net + $tax)] + $about,
-        ];
+        $taxBase = $split ? $this->toBase($books, $lease, $tax, $rate) : 0;
+        $line = fn (string $role, int $amount, int $value) => ['account_id' => $this->ledger->account($books, $role, $date),
+            'amount' => $amount, 'base_amount' => $value, 'rate' => $this->numeric($rate), 'currency' => $lease->currency] + $about;
+        $lines = [$line($debit, $total, $base), $line($credit, -($total - ($split ? $tax : 0)), -($base - $taxBase))];
         if ($split) {
-            $lines[] = ['account_id' => $this->ledger->account($books, 'tax_payable', $date), 'amount' => -$tax] + $about;
+            $lines[] = $line('tax_payable', -$tax, -$taxBase);
         }
 
         return array_values(array_filter($lines, fn (array $line) => $line['amount'] !== 0));

@@ -1,8 +1,9 @@
 # Property Management System
 
-A multi-tenant property management SaaS. **Current stage: 5B part 1, ready for review** (see
+A multi-tenant property management SaaS. **Current stage: 5B, ready for review** (see
 [summary](docs/stage-5b-summary.md)). Companies can manage their team, properties, documents,
-owners, tenants, applications and leases; there is a ledger and billing with manually recorded payments (not yet accountant-reviewed), but no online payments.
+owners, tenants, applications and leases; there is a ledger and billing, including foreign currencies and Stripe and Paystack payment links (not yet tested against
+the real services, and the accounting not yet accountant-reviewed).
 
 ## Quick start
 
