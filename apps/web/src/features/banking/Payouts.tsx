@@ -19,7 +19,8 @@ export function Payouts({ books, manage }: ViewProps) {
   const list = useQuery({
     queryKey: [company.id, 'payouts', books.id],
     queryFn: async () =>
-      (await unwrap(api.GET('/payouts', { params: { header, query: { books_id: books.id } } }))).data,
+      (await unwrap(api.GET('/payouts', { params: { header, query: { books_id: books.id } } })))
+        .data,
   });
   const properties = useQuery({
     queryKey: [company.id, 'properties', 'all'],

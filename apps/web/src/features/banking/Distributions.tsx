@@ -18,8 +18,11 @@ export function Distributions({ books, manage }: ViewProps) {
   const list = useQuery({
     queryKey: [company.id, 'distributions', books.id],
     queryFn: async () =>
-      (await unwrap(api.GET('/distributions', { params: { header, query: { books_id: books.id } } })))
-        .data,
+      (
+        await unwrap(
+          api.GET('/distributions', { params: { header, query: { books_id: books.id } } }),
+        )
+      ).data,
   });
 
   if (list.isPending) return <LoadingState />;
@@ -29,9 +32,7 @@ export function Distributions({ books, manage }: ViewProps) {
   const twoPerson = list.data.two_person;
   const decide = (id: string, action: 'approve' | 'cancel') =>
     attempt(() =>
-      unwrap(
-        api.POST(`/distributions/{id}/${action}`, { params: { header, path: { id } } }),
-      ),
+      unwrap(api.POST(`/distributions/{id}/${action}`, { params: { header, path: { id } } })),
     );
 
   return (
@@ -115,7 +116,10 @@ export function Distributions({ books, manage }: ViewProps) {
             </ul>
             {manage && row.status === 'prepared' && (
               <div className="mt-2 flex flex-wrap gap-2">
-                <Button disabled={twoPerson && row.mine} onClick={() => void decide(row.id, 'approve')}>
+                <Button
+                  disabled={twoPerson && row.mine}
+                  onClick={() => void decide(row.id, 'approve')}
+                >
                   {t('banking.approve')}
                 </Button>
                 <Button variant="secondary" onClick={() => void decide(row.id, 'cancel')}>

@@ -178,7 +178,9 @@ export function Revaluation({ books, manage }: ViewProps) {
           }}
         />
       )}
-      {lines !== undefined && <p role="status">{t(lines === 0 ? 'banking.noChange' : 'banking.revalued')}</p>}
+      {lines !== undefined && (
+        <p role="status">{t(lines === 0 ? 'banking.noChange' : 'banking.revalued')}</p>
+      )}
     </div>
   );
 }
