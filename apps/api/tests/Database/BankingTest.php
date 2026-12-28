@@ -3,6 +3,7 @@
 use App\Models\Books;
 use App\Models\User;
 use App\Support\Access\OrganisationProvisioner;
+use App\Support\Accounting\Ledger;
 use App\Support\Banking\Funds;
 use App\Support\Database\TenantContext;
 use Illuminate\Support\Facades\DB;
@@ -154,7 +155,7 @@ it('records a provider payout and its fee without disturbing client money', func
         $books = Books::query()->findOrFail($this->books);
         $funds = app(Funds::class);
         $line = fn (string $role, int $amount) => ['account_id' => (string) $funds->accounts($books, $role)->value('account_id'), 'amount' => $amount];
-        app(\App\Support\Accounting\Ledger::class)->post($books, '2027-03-10', 'Online rent', [
+        app(Ledger::class)->post($books, '2027-03-10', 'Online rent', [
             $line('gateway_clearing', 20000), $line('tenant_credit', -20000),
         ], ['type' => 'test', 'id' => (string) Str::uuid7(), 'event' => 'managed.gateway_received'], $this->owner->id);
     }, userId: $this->owner->id);

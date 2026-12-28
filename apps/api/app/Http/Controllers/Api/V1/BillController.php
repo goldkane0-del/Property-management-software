@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Api\V1\Concerns\HandlesMoney;
-use App\Models\Books;
 use App\Models\Property;
 use App\Support\Accounting\Conversion;
 use App\Support\Accounting\Ledger;
