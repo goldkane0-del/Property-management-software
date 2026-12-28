@@ -181,6 +181,63 @@ final class Billing
             'party_id' => is_string($party) ? $party : null];
     }
 
+    /** Value in base still owed on an invoice. */
+    public function baseOwed(string $invoiceId): int
+    {
+        $base = (int) $this->table('invoices')->where('id', $invoiceId)->value('base_amount');
+        $paid = (int) $this->table('payment_allocations')->where('invoice_id', $invoiceId)
+            ->whereNotIn('payment_id', $this->table('payment_reversals')->select('payment_id'))->sum('invoice_base');
+
+        return $base - $paid - (int) $this->table('credit_notes')->where('invoice_id', $invoiceId)->sum('base_amount');
+    }
+
+    /** Value in base of an unused part of a payment. Using all of it takes exactly what is left. */
+    public function paymentBase(Books $books, Lease $lease, object $payment, int $amount): int
+    {
+        /** @var \stdClass $payment */
+        if ($amount !== $this->unused($payment->id)) {
+            return $this->toBase($books, $lease, $amount, $this->numeric($payment->rate));
+        }
+
+        return (int) $payment->base_amount
+            - (int) $this->table('payment_allocations')->where('payment_id', $payment->id)->sum('payment_base')
+            - (int) $this->table('refunds')->where('payment_id', $payment->id)->sum('base_amount');
+    }
+
+    /** Value in base of the deposit held, at the rates it arrived at. */
+    public function depositBase(string $leaseId): int
+    {
+        $received = (int) $this->table('payment_allocations')
+            ->join('invoices', 'invoices.id', '=', 'payment_allocations.invoice_id')
+            ->where('payment_allocations.lease_id', $leaseId)->where('invoices.kind', 'deposit')
+            ->whereNotIn('payment_allocations.payment_id', $this->table('payment_reversals')->select('payment_id'))
+            ->sum('payment_allocations.payment_base');
+
+        return $received - (int) $this->table('deposit_returns')->where('lease_id', $leaseId)->sum('base_amount');
+    }
+
+    /**
+     * Records money received as the tenant's credit, then applies it to what they owe.
+     *
+     * @param  array{received_on: string, method: string, reference: ?string, amount: int, request_key: string, request_hash: string}  $data
+     */
+    public function receive(Books $books, Lease $lease, array $data, string $userId): string
+    {
+        $managed = $this->managed($lease, $data['received_on']);
+        $rate = $this->ledger->rate($books, $lease->currency, $data['received_on']);
+        $base = $this->toBase($books, $lease, $data['amount'], $rate);
+        $number = $this->next($books, 'next_receipt');
+        $id = $this->insert('payments', $data + ['books_id' => $books->id, 'lease_id' => $lease->id, 'number' => $number,
+            'managed' => $managed, 'currency' => $lease->currency, 'rate' => $rate, 'base_amount' => $base,
+            'created_by' => $userId]);
+        $online = in_array($data['method'], ['stripe', 'paystack'], true);
+        $this->event($books, $lease, $managed, $online ? 'gateway_received' : 'payment_received', $data['amount'], $base,
+            $rate, $data['received_on'], $this->label('RCT', $number), 'payment', $id, $userId);
+        $this->applyCredit($books, $lease, $data['received_on'], $userId);
+
+        return $id;
+    }
+
     /** Posts one of the two-sided accounting events, at a value already decided. */
     public function event(Books $books, Lease $lease, bool $managed, string $event, int $amount, int $base, string $rate, string $date, string $label, string $type, string $id, string $userId): void
     {

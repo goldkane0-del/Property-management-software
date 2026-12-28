@@ -63,7 +63,7 @@ final class CheckoutController
             $row = $this->billing->table('gateway_accounts')->where('id', $data['gateway_account_id'])->first();
             abort_if($row === null, 404);
             if ($earlier !== null && $earlier->url !== null) {
-                return [$earlier->id, null, 0, '', true];
+                return [$earlier->id, Account::from($row), 0, '', true];
             }
             abort_if($lease->status === 'draft', 409, 'A draft lease cannot take payments.');
             abort_unless((bool) $row->ready, 409, 'This provider account is not ready to take payments.');
@@ -95,7 +95,7 @@ final class CheckoutController
             return [$id, Account::from($row), $amount, $lease->currency, false];
         }, userId: $user);
 
-        if (! $done && $account !== null) {
+        if (! $done) {
             try {
                 $started = $this->checkouts->gateway($account->provider)->start($account, $id, $amount, $currency,
                     $data['email'] ?? null, rtrim((string) config('app.frontend_url'), '/').'/payment-return');
