@@ -69,7 +69,7 @@ final class ReconciliationController
         $lines = [];
         foreach (preg_split('/\R/', trim($data['lines'])) ?: [] as $number => $text) {
             $parts = array_map('trim', str_getcsv($text, ',', '"', ''));
-            $day = (string) ($parts[0] ?? '');
+            $day = (string) $parts[0];
             if (count($parts) < 3 || preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) !== 1 || $day > $data['date']) {
                 throw ValidationException::withMessages(['lines' => 'Line '.($number + 1).': use date, amount, description, dated on or before the statement.']);
             }

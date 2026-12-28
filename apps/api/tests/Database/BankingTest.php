@@ -27,7 +27,7 @@ beforeEach(function () {
     $this->postJson("/api/v1/properties/{$this->property}/ownerships",
         ['owner_id' => $this->landlord, 'share' => '100', 'starts_on' => '2026-01-01', 'ends_on' => null], $this->headers)->assertCreated();
     // Ten per cent of rent collected, keeping 100 back.
-    $this->postJson("/api/v1/properties/{$this->property}/management-agreements", ['owner_id' => $this->landlord,
+    $this->postJson("/api/v1/properties/{$this->property}/agreements", ['owner_id' => $this->landlord,
         'starts_on' => '2026-01-01', 'ends_on' => null, 'fee_basis' => 'rent_collected', 'fee_rate' => '10',
         'fee_amount' => null, 'reserve_amount' => '100', 'approval_limit' => null], $this->headers)->assertCreated();
     $unit = $this->getJson("/api/v1/properties/{$this->property}", $this->headers)->json('data.units.0.id');
