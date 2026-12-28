@@ -1,16 +1,15 @@
 <?php
 
-use App\Http\Controllers\Api\V1\WebhookController;
-use App\Http\Controllers\Api\V1\GatewayController;
-use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\AccountingSettingsController;
 use App\Http\Controllers\Api\V1\ApplicationController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\BooksController;
 use App\Http\Controllers\Api\V1\BranchController;
+use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\FeatureController;
+use App\Http\Controllers\Api\V1\GatewayController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\JournalController;
 use App\Http\Controllers\Api\V1\LeaseController;
@@ -29,6 +28,7 @@ use App\Http\Controllers\Api\V1\SecurityController;
 use App\Http\Controllers\Api\V1\StaffController;
 use App\Http\Controllers\Api\V1\TeamController;
 use App\Http\Controllers\Api\V1\UnitController;
+use App\Http\Controllers\Api\V1\WebhookController;
 use App\Http\Middleware\EnsureSessionCurrent;
 use App\Http\Middleware\RequireVerifiedEmail;
 use App\Support\Access\Permissions as P;

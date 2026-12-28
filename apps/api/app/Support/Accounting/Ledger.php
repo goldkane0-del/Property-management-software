@@ -19,7 +19,7 @@ final class Ledger
 
     /**
      * @param  list<array{account_id: string, amount: int, property_id?: ?string, unit_id?: ?string, lease_id?: ?string, party_id?: ?string, currency?: ?string, rate?: numeric-string, base_amount?: int}>  $lines
-     *                                                                                                                                                                     Debits are positive, credits negative.
+     *                                                                                                                                                                                                               Debits are positive, credits negative.
      * @param  array{type: string, id: string, event: string, hash?: ?string}  $source
      */
     public function post(Books $books, string $date, string $description, array $lines, array $source, string $userId): string

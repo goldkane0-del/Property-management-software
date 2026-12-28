@@ -34,6 +34,7 @@ final class Billing
         if ($books === null) {
             return 'Set up the books for this legal entity first.';
         }
+
         return $books;
     }
 

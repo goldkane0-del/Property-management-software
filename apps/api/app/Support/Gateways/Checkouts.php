@@ -7,6 +7,7 @@ use App\Support\Audit\Audit;
 use App\Support\Billing\Billing;
 use App\Support\Database\TenantContext;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /** Turns a provider's "it was paid" into a receipt, once, after asking the provider itself. */
 final class Checkouts
@@ -51,7 +52,7 @@ final class Checkouts
             $row = $this->billing->table('checkouts')->where('id', $checkout->id)->lockForUpdate()->first();
             /** @var \stdClass $row */
             if ($event !== null) {
-                DB::table('integration_events')->insertOrIgnore(['id' => (string) \Illuminate\Support\Str::uuid7(),
+                DB::table('integration_events')->insertOrIgnore(['id' => (string) Str::uuid7(),
                     'organisation_id' => $this->context->organisationId(), 'provider' => $account->provider,
                     'event_id' => $event['id'], 'type' => $event['type'], 'created_at' => now(), 'updated_at' => now()]);
             }
