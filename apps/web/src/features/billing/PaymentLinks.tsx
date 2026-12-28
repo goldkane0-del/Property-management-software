@@ -24,11 +24,8 @@ export function PaymentLinks({ leaseId, owed }: { leaseId: string; owed: Money }
   const links = useQuery({
     queryKey: [company.id, 'checkouts', leaseId],
     queryFn: async () =>
-      (
-        await unwrap(
-          api.GET('/checkouts', { params: { header, query: { lease_id: leaseId } } }),
-        )
-      ).data,
+      (await unwrap(api.GET('/checkouts', { params: { header, query: { lease_id: leaseId } } })))
+        .data,
   });
 
   if (accounts.isPending || links.isPending) return <LoadingState />;
