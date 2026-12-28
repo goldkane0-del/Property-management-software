@@ -89,6 +89,8 @@ final class BooksController
             'fiscal_year_start_month' => ['required', 'integer', 'between:1,12'],
             'rounding' => ['required', Rule::in(['half_up', 'half_even'])],
             'journal_prefix' => ['required', 'alpha_num', 'max:8'],
+            'two_person_distributions' => ['sometimes', 'boolean'],
+            'allow_negative_owner_funds' => ['sometimes', 'boolean'],
         ]);
         $books->update($data);
         $this->log($request, 'books.updated', $books, $data);
@@ -168,7 +170,9 @@ final class BooksController
     /** @return array<string, mixed> */
     private function present(Books $books): array
     {
-        return $books->only(['id', 'legal_entity_id', 'base_currency', 'fiscal_year_start_month', 'rounding', 'journal_prefix']);
+        return $books->only(['id', 'legal_entity_id', 'base_currency', 'fiscal_year_start_month', 'rounding', 'journal_prefix'])
+            + ['two_person_distributions' => (bool) $books->two_person_distributions,
+                'allow_negative_owner_funds' => (bool) $books->allow_negative_owner_funds];
     }
 
     private function row(string $table, Books $books): Builder

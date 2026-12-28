@@ -64,6 +64,8 @@ final class Chart
         // Money taken online waits with the provider until it is paid out to the bank.
         'managed.gateway_received' => ['gateway_clearing', 'tenant_credit'],
         'owned.gateway_received' => ['gateway_clearing', 'tenant_credit'],
+        'owned.vendor_paid' => ['accounts_payable', 'operating_bank'],
+        'owned.gateway_settlement' => ['operating_bank', 'gateway_clearing'],
         'head_lease.rent_due' => ['rent_expense', 'accounts_payable'],
     ];
 }

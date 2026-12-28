@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, stage-0, stage-1, stage-2, stage-3, stage-4, stage-5a, stage-5b, stage-5b-2]
+    branches: [main, stage-0, stage-1, stage-2, stage-3, stage-4, stage-5a, stage-5b, stage-5b-2, stage-5c]
   pull_request:
 
 permissions:
