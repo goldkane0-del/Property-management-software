@@ -3,10 +3,12 @@
 use App\Http\Controllers\Api\V1\AccountingSettingsController;
 use App\Http\Controllers\Api\V1\ApplicationController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BillController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\BooksController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\CheckoutController;
+use App\Http\Controllers\Api\V1\DistributionController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\FeatureController;
 use App\Http\Controllers\Api\V1\GatewayController;
@@ -14,15 +16,20 @@ use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\JournalController;
 use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
+use App\Http\Controllers\Api\V1\ManagementFeeController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\OrganisationController;
 use App\Http\Controllers\Api\V1\OwnershipController;
+use App\Http\Controllers\Api\V1\OwnerStatementController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\PayoutController;
 use App\Http\Controllers\Api\V1\PeopleController;
 use App\Http\Controllers\Api\V1\PhotoController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\PropertyController;
+use App\Http\Controllers\Api\V1\ReconciliationController;
+use App\Http\Controllers\Api\V1\RevaluationController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SecurityController;
 use App\Http\Controllers\Api\V1\StaffController;
@@ -244,6 +251,14 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
 
         Route::middleware('permission:'.P::LEDGER_VIEW)->group(function () {
             Route::get('/books', [BooksController::class, 'index']);
+            Route::get('/bills', [BillController::class, 'index']);
+            Route::get('/management-fees', [ManagementFeeController::class, 'index']);
+            Route::get('/distributions', [DistributionController::class, 'index']);
+            Route::get('/payouts', [PayoutController::class, 'index']);
+            Route::get('/bank-statements', [ReconciliationController::class, 'index']);
+            Route::get('/bank-statements/{id}', [ReconciliationController::class, 'show'])->whereUuid('id');
+            Route::get('/trust-reconciliation', [ReconciliationController::class, 'trust']);
+            Route::get('/owner-statement', [OwnerStatementController::class, 'show']);
             Route::get('/books/{id}', [BooksController::class, 'show'])->whereUuid('id');
             Route::get('/books/{id}/journal-entries', [JournalController::class, 'index'])->whereUuid('id');
             Route::get('/books/{id}/periods', [AccountingSettingsController::class, 'periods'])->whereUuid('id');
@@ -252,6 +267,20 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
         });
         Route::middleware('permission:'.P::LEDGER_MANAGE)->group(function () {
             Route::post('/books', [BooksController::class, 'store']);
+            Route::post('/bills', [BillController::class, 'store']);
+            Route::post('/bills/{id}/payments', [BillController::class, 'pay'])->whereUuid('id');
+            Route::post('/bills/{id}/void', [BillController::class, 'void'])->whereUuid('id');
+            Route::post('/management-fees', [ManagementFeeController::class, 'run']);
+            Route::post('/management-fees/{id}/reverse', [ManagementFeeController::class, 'reverse'])->whereUuid('id');
+            Route::post('/fee-transfers', [ManagementFeeController::class, 'transfer']);
+            Route::post('/distributions', [DistributionController::class, 'store']);
+            Route::post('/distributions/{id}/approve', [DistributionController::class, 'approve'])->whereUuid('id');
+            Route::post('/distributions/{id}/cancel', [DistributionController::class, 'cancel'])->whereUuid('id');
+            Route::post('/payouts', [PayoutController::class, 'store']);
+            Route::post('/bank-statements', [ReconciliationController::class, 'store']);
+            Route::put('/bank-statements/{id}/lines/{lineId}', [ReconciliationController::class, 'match'])->whereUuid('id')->whereUuid('lineId');
+            Route::post('/bank-statements/{id}/complete', [ReconciliationController::class, 'complete'])->whereUuid('id');
+            Route::post('/revaluations', [RevaluationController::class, 'store']);
             Route::patch('/books/{id}', [BooksController::class, 'update'])->whereUuid('id');
             Route::post('/books/{id}/accounts', [BooksController::class, 'storeAccount'])->whereUuid('id');
             Route::patch('/books/{id}/accounts/{accountId}', [BooksController::class, 'updateAccount'])

@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $fiscal_year_start_month
  * @property string $rounding
  * @property string $journal_prefix
+ * @property bool $two_person_distributions
+ * @property bool $allow_negative_owner_funds
  */
 class Books extends Model
 {
@@ -21,7 +23,9 @@ class Books extends Model
 
     protected $table = 'books';
 
-    protected $fillable = ['legal_entity_id', 'base_currency', 'fiscal_year_start_month', 'rounding', 'journal_prefix'];
+    protected $fillable = ['legal_entity_id', 'base_currency', 'fiscal_year_start_month', 'rounding', 'journal_prefix',
+        'two_person_distributions', 'allow_negative_owner_funds'];
 
-    protected $casts = ['fiscal_year_start_month' => 'integer'];
+    protected $casts = ['fiscal_year_start_month' => 'integer', 'two_person_distributions' => 'boolean',
+        'allow_negative_owner_funds' => 'boolean'];
 }

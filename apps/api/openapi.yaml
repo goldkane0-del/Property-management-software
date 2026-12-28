@@ -5058,6 +5058,10 @@ paths:
                   - half_even
                 journal_prefix:
                   type: string
+                two_person_distributions:
+                  type: boolean
+                allow_negative_owner_funds:
+                  type: boolean
       responses:
         '200':
           description: Done
@@ -6806,6 +6810,1044 @@ paths:
           description: Bad signature
         '404':
           description: Not found
+  /bills:
+    get:
+      operationId: listBills
+      summary: Bills
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: books_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Bill'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: createBill
+      summary: Record a bill
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - books_id
+              - payee
+              - description
+              - amount
+              - issued_on
+              - due_on
+              properties:
+                books_id:
+                  type: string
+                  format: uuid
+                property_id:
+                  type:
+                  - string
+                  - 'null'
+                account_id:
+                  type:
+                  - string
+                  - 'null'
+                payee:
+                  type: string
+                reference:
+                  type:
+                  - string
+                  - 'null'
+                description:
+                  type: string
+                amount:
+                  type: string
+                issued_on:
+                  type: string
+                due_on:
+                  type: string
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Bill'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /bills/{id}/payments:
+    post:
+      operationId: payBill
+      summary: Record a bill payment
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - amount
+              - date
+              properties:
+                amount:
+                  type: string
+                date:
+                  type: string
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Bill'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /bills/{id}/void:
+    post:
+      operationId: voidBill
+      summary: Void an unpaid bill
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - reason
+              properties:
+                reason:
+                  type: string
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /management-fees:
+    get:
+      operationId: listFees
+      summary: Management fees
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: books_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Fees'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: chargeFees
+      summary: Charge a month of fees
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - books_id
+              - month
+              properties:
+                books_id:
+                  type: string
+                  format: uuid
+                month:
+                  type: string
+                tax_code_id:
+                  type:
+                  - string
+                  - 'null'
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - created
+                    properties:
+                      created:
+                        type: integer
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /management-fees/{id}/reverse:
+    post:
+      operationId: reverseFee
+      summary: Reverse a fee
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - reason
+              properties:
+                reason:
+                  type: string
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /fee-transfers:
+    post:
+      operationId: transferFees
+      summary: Move fees out of trust
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - books_id
+              - currency
+              - amount
+              - date
+              properties:
+                books_id:
+                  type: string
+                  format: uuid
+                currency:
+                  type: string
+                amount:
+                  type: string
+                date:
+                  type: string
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /distributions:
+    get:
+      operationId: listDistributions
+      summary: Owner distributions
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: books_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Distributions'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: prepareDistribution
+      summary: Prepare a distribution
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - books_id
+              - property_id
+              - currency
+              - amount
+              - date
+              properties:
+                books_id:
+                  type: string
+                  format: uuid
+                property_id:
+                  type: string
+                  format: uuid
+                currency:
+                  type: string
+                amount:
+                  type: string
+                date:
+                  type: string
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - id
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /distributions/{id}/approve:
+    post:
+      operationId: approveDistribution
+      summary: Approve and post
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /distributions/{id}/cancel:
+    post:
+      operationId: cancelDistribution
+      summary: Cancel
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /payouts:
+    get:
+      operationId: listPayouts
+      summary: Provider payouts
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: books_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Payouts'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: recordPayout
+      summary: Record a provider payout
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - books_id
+              - provider
+              - client_money
+              - currency
+              - amount
+              - fee_bearer
+              - date
+              properties:
+                books_id:
+                  type: string
+                  format: uuid
+                provider:
+                  type: string
+                  enum:
+                  - stripe
+                  - paystack
+                client_money:
+                  type: boolean
+                currency:
+                  type: string
+                amount:
+                  type: string
+                fee:
+                  type:
+                  - string
+                  - 'null'
+                fee_bearer:
+                  type: string
+                  enum:
+                  - company
+                  - owner
+                property_id:
+                  type:
+                  - string
+                  - 'null'
+                date:
+                  type: string
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /bank-statements:
+    get:
+      operationId: listStatements
+      summary: Bank statements
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: books_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BankStatement'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: addStatement
+      summary: Add a bank statement
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - books_id
+              - account_id
+              - currency
+              - date
+              - closing_balance
+              - lines
+              properties:
+                books_id:
+                  type: string
+                  format: uuid
+                account_id:
+                  type: string
+                  format: uuid
+                currency:
+                  type: string
+                date:
+                  type: string
+                closing_balance:
+                  type: string
+                lines:
+                  type: string
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - id
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /bank-statements/{id}:
+    get:
+      operationId: getStatement
+      summary: One statement
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BankStatementDetail'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /bank-statements/{id}/lines/{lineId}:
+    put:
+      operationId: matchLine
+      summary: Match or unmatch a line
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: lineId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - journal_line_id
+              properties:
+                journal_line_id:
+                  type:
+                  - string
+                  - 'null'
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /bank-statements/{id}/complete:
+    post:
+      operationId: completeStatement
+      summary: Mark reconciled
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /trust-reconciliation:
+    get:
+      operationId: trustPosition
+      summary: Trust money against what is owed
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: books_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TrustPosition'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /owner-statement:
+    get:
+      operationId: ownerStatement
+      summary: Owner statement
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: books_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: owner_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OwnerStatementSection'
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /revaluations:
+    post:
+      operationId: revalue
+      summary: Revalue open foreign money
+      parameters:
+      - name: X-Organisation-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - books_id
+              - as_of
+              properties:
+                books_id:
+                  type: string
+                  format: uuid
+                as_of:
+                  type: string
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - lines
+                    properties:
+                      lines:
+                        type: integer
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
 components:
   schemas:
     CheckResult:
@@ -7939,6 +8981,8 @@ components:
       - fiscal_year_start_month
       - rounding
       - journal_prefix
+      - two_person_distributions
+      - allow_negative_owner_funds
       properties:
         id:
           type: string
@@ -7957,6 +9001,10 @@ components:
           - half_even
         journal_prefix:
           type: string
+        two_person_distributions:
+          type: boolean
+        allow_negative_owner_funds:
+          type: boolean
     BooksDetail:
       type: object
       additionalProperties: false
@@ -7970,6 +9018,8 @@ components:
       - accounts
       - mappings
       - rules
+      - two_person_distributions
+      - allow_negative_owner_funds
       properties:
         id:
           type: string
@@ -8059,6 +9109,10 @@ components:
                 type: string
               credit_role:
                 type: string
+        two_person_distributions:
+          type: boolean
+        allow_negative_owner_funds:
+          type: boolean
     JournalEntry:
       type: object
       additionalProperties: false
@@ -8414,3 +9468,370 @@ components:
           - 'null'
         created_at:
           type: string
+    Bill:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - payee
+      - reference
+      - description
+      - issued_on
+      - due_on
+      - managed
+      - property_id
+      - amount
+      - outstanding
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        payee:
+          type: string
+        reference:
+          type:
+          - string
+          - 'null'
+        description:
+          type: string
+        issued_on:
+          type: string
+        due_on:
+          type: string
+        managed:
+          type: boolean
+        property_id:
+          type:
+          - string
+          - 'null'
+        amount:
+          $ref: '#/components/schemas/Money'
+        outstanding:
+          $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          enum:
+          - open
+          - paid
+          - void
+    Fees:
+      type: object
+      additionalProperties: false
+      required:
+      - fees
+      - not_moved
+      properties:
+        fees:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - property
+            - month
+            - fee
+            - tax
+            - reversed
+            properties:
+              id:
+                type: string
+                format: uuid
+              property:
+                type: string
+              month:
+                type: string
+              fee:
+                $ref: '#/components/schemas/Money'
+              tax:
+                $ref: '#/components/schemas/Money'
+              reversed:
+                type: boolean
+        not_moved:
+          type: array
+          items:
+            $ref: '#/components/schemas/Money'
+    Distributions:
+      type: object
+      additionalProperties: false
+      required:
+      - two_person
+      - available
+      - distributions
+      properties:
+        two_person:
+          type: boolean
+        available:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - property_id
+            - property
+            - amount
+            properties:
+              property_id:
+                type: string
+                format: uuid
+              property:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+        distributions:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - property
+            - date
+            - amount
+            - status
+            - mine
+            - owners
+            properties:
+              id:
+                type: string
+                format: uuid
+              property:
+                type: string
+              date:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+              status:
+                type: string
+                enum:
+                - prepared
+                - approved
+                - cancelled
+              mine:
+                type: boolean
+              owners:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                  - name
+                  - amount
+                  properties:
+                    name:
+                      type: string
+                    amount:
+                      $ref: '#/components/schemas/Money'
+    Payouts:
+      type: object
+      additionalProperties: false
+      required:
+      - waiting
+      - payouts
+      properties:
+        waiting:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - client_money
+            - amount
+            properties:
+              client_money:
+                type: boolean
+              amount:
+                $ref: '#/components/schemas/Money'
+        payouts:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - date
+            - provider
+            - client_money
+            - amount
+            - fee
+            properties:
+              id:
+                type: string
+                format: uuid
+              date:
+                type: string
+              provider:
+                type: string
+              client_money:
+                type: boolean
+              amount:
+                $ref: '#/components/schemas/Money'
+              fee:
+                $ref: '#/components/schemas/Money'
+    BankStatement:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - account
+      - date
+      - closing_balance
+      - reconciled
+      properties:
+        id:
+          type: string
+          format: uuid
+        account:
+          type: string
+        date:
+          type: string
+        closing_balance:
+          $ref: '#/components/schemas/Money'
+        reconciled:
+          type: boolean
+    BankStatementDetail:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - date
+      - reconciled
+      - closing_balance
+      - book_balance
+      - difference
+      - lines
+      - unmatched
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+        reconciled:
+          type: boolean
+        closing_balance:
+          $ref: '#/components/schemas/Money'
+        book_balance:
+          $ref: '#/components/schemas/Money'
+        difference:
+          $ref: '#/components/schemas/Money'
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - date
+            - description
+            - amount
+            - matched
+            properties:
+              id:
+                type: string
+                format: uuid
+              date:
+                type: string
+              description:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+              matched:
+                type: boolean
+        unmatched:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - id
+            - date
+            - description
+            - amount
+            properties:
+              id:
+                type: string
+                format: uuid
+              date:
+                type: string
+              description:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+    TrustPosition:
+      type: object
+      additionalProperties: false
+      required:
+      - currency
+      - money
+      - owed
+      - difference
+      properties:
+        currency:
+          type: string
+        money:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - name
+            - amount
+            properties:
+              name:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+        owed:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - name
+            - amount
+            properties:
+              name:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+        difference:
+          $ref: '#/components/schemas/Money'
+    OwnerStatementSection:
+      type: object
+      additionalProperties: false
+      required:
+      - property
+      - share_percent
+      - opening
+      - entries
+      - closing
+      - paid_to_owner
+      properties:
+        property:
+          type: string
+        share_percent:
+          type: number
+        opening:
+          $ref: '#/components/schemas/Money'
+        entries:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - date
+            - description
+            - amount
+            properties:
+              date:
+                type: string
+              description:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+        closing:
+          $ref: '#/components/schemas/Money'
+        paid_to_owner:
+          $ref: '#/components/schemas/Money'

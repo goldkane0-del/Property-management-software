@@ -126,6 +126,7 @@ function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
     },
     { to: '/leases', label: t('nav.leases'), show: company && can(company, 'leases.view') },
     { to: '/billing', label: t('nav.billing'), show: company && can(company, 'invoices.view') },
+    { to: '/banking', label: t('nav.banking'), show: company && can(company, 'ledger.view') },
     { to: '/accounting', label: t('nav.accounting'), show: company && can(company, 'ledger.view') },
     {
       to: '/documents',

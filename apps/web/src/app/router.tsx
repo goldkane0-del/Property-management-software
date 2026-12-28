@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { BankingPage } from '../features/banking/BankingPage';
 import { AccountingPage } from '../features/accounting/AccountingPage';
 import { PaymentReturnPage } from '../features/billing/PaymentReturnPage';
 import { AcceptInvitationPage } from '../features/auth/AcceptInvitationPage';
@@ -66,6 +67,7 @@ export const router = createBrowserRouter([
           { path: 'leases/:id', Component: LeasePage },
           { path: 'accounting', Component: AccountingPage },
           { path: 'billing', Component: BillingPage },
+          { path: 'banking', Component: BankingPage },
           { path: 'owners', Component: OwnersPage },
           { path: 'owners/:id', Component: OwnerPage },
           { path: 'tenants', Component: TenantsPage },

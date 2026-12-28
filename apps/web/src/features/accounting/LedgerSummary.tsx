@@ -88,6 +88,37 @@ function EntityFigures({ id, name }: { id: string; name: string }) {
           );
         })}
       </dl>
+      <TrustStatus id={id} />
     </div>
+  );
+}
+
+/** Whether money held for others matches what is owed to them. */
+function TrustStatus({ id }: { id: string }) {
+  const { company } = useCompany();
+  const trust = useQuery({
+    queryKey: [company.id, 'trust', id],
+    queryFn: async () =>
+      (
+        await unwrap(
+          api.GET('/trust-reconciliation', {
+            params: { header: inCompany(company.id), query: { books_id: id } },
+          }),
+        )
+      ).data,
+  });
+  if (!Array.isArray(trust.data) || trust.data.length === 0) return null;
+  const out = trust.data.filter((position) => position.difference.amount !== 0);
+
+  return (
+    <p className="mt-2">
+      <Link className="underline" to="/banking">
+        {out.length === 0
+          ? t('accounting.trustAgrees')
+          : `${t('accounting.trustDiffers')} ${out
+              .map((position) => formatMoney(position.difference, navigator.language))
+              .join(', ')}`}
+      </Link>
+    </p>
   );
 }
