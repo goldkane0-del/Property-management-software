@@ -7848,6 +7848,1682 @@ paths:
           description: Conflicts with what is already recorded
         '422':
           description: Invalid input
+  /maintenance-summary:
+    get:
+      operationId: maintenanceSummary
+      summary: Maintenance figures
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/MaintenanceSummary'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /maintenance-requests:
+    get:
+      operationId: listMaintenanceRequests
+      summary: Reported problems
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: property_id
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: open
+        required: false
+        schema:
+          type: integer
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MaintenanceRequest'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: reportMaintenance
+      summary: Report a problem
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                property_id:
+                  type: string
+                  format: uuid
+                unit_id:
+                  type:
+                  - string
+                  - 'null'
+                tenant_id:
+                  type:
+                  - string
+                  - 'null'
+                title:
+                  type: string
+                description:
+                  type: string
+                category:
+                  type: string
+                  enum:
+                  - plumbing
+                  - electrical
+                  - hvac
+                  - appliance
+                  - structural
+                  - cleaning
+                  - pest
+                  - security
+                  - grounds
+                  - general
+                priority:
+                  type: string
+                  enum:
+                  - low
+                  - normal
+                  - high
+                  - urgent
+              required:
+              - property_id
+              - title
+              - description
+              - category
+              - priority
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                    required:
+                    - id
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /maintenance-requests/{id}:
+    patch:
+      operationId: updateMaintenanceRequest
+      summary: Change a request status
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - open
+                  - resolved
+                  - cancelled
+              required:
+              - status
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /work-orders:
+    get:
+      operationId: listWorkOrders
+      summary: Work orders
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: property_id
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: open
+        required: false
+        schema:
+          type: integer
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+      - in: query
+        name: mine
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WorkOrder'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: createWorkOrder
+      summary: Raise a work order
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                property_id:
+                  type: string
+                  format: uuid
+                unit_id:
+                  type:
+                  - string
+                  - 'null'
+                request_id:
+                  type:
+                  - string
+                  - 'null'
+                title:
+                  type: string
+                instructions:
+                  type:
+                  - string
+                  - 'null'
+                category:
+                  type: string
+                  enum:
+                  - plumbing
+                  - electrical
+                  - hvac
+                  - appliance
+                  - structural
+                  - cleaning
+                  - pest
+                  - security
+                  - grounds
+                  - general
+                priority:
+                  type: string
+                  enum:
+                  - low
+                  - normal
+                  - high
+                  - urgent
+                vendor_id:
+                  type:
+                  - string
+                  - 'null'
+                assignee_id:
+                  type:
+                  - string
+                  - 'null'
+                scheduled_on:
+                  type:
+                  - string
+                  - 'null'
+                estimate:
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - property_id
+              - title
+              - category
+              - priority
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkOrder'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /work-orders/{id}:
+    get:
+      operationId: getWorkOrder
+      summary: A work order and its history
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkOrderDetail'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /maintenance-assignees:
+    get:
+      operationId: listAssignees
+      summary: Who work can be given to
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                      required:
+                      - id
+                      - name
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /work-orders/{id}/assign:
+    put:
+      operationId: assignWorkOrder
+      summary: Assign, schedule and estimate
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                vendor_id:
+                  type:
+                  - string
+                  - 'null'
+                assignee_id:
+                  type:
+                  - string
+                  - 'null'
+                scheduled_on:
+                  type:
+                  - string
+                  - 'null'
+                estimate:
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - vendor_id
+              - assignee_id
+              - scheduled_on
+              - estimate
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/WorkOrder'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /work-orders/{id}/approve:
+    post:
+      operationId: approveWorkOrder
+      summary: Approve the estimate
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                note:
+                  type:
+                  - string
+                  - 'null'
+              required: []
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /work-orders/{id}/status:
+    post:
+      operationId: setWorkOrderStatus
+      summary: Start, complete or cancel
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - in_progress
+                  - completed
+                  - cancelled
+                note:
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - status
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /work-orders/{id}/review:
+    post:
+      operationId: reviewWorkOrder
+      summary: Rate completed contractor work
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                rating:
+                  type: integer
+                review:
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - rating
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /work-orders/{id}/bill:
+    post:
+      operationId: billWorkOrder
+      summary: Record the contractor invoice
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                amount:
+                  type: string
+                reference:
+                  type: string
+                account_id:
+                  type:
+                  - string
+                  - 'null'
+                issued_on:
+                  type: string
+                due_on:
+                  type: string
+              required:
+              - amount
+              - reference
+              - issued_on
+              - due_on
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      bill_id:
+                        type: string
+                        format: uuid
+                    required:
+                    - bill_id
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /vendors:
+    get:
+      operationId: listVendors
+      summary: Vendors
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Vendor'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: createVendor
+      summary: Add a vendor
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name:
+                  type: string
+                contact_name:
+                  type:
+                  - string
+                  - 'null'
+                email:
+                  type:
+                  - string
+                  - 'null'
+                phone:
+                  type:
+                  - string
+                  - 'null'
+                categories:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                    - plumbing
+                    - electrical
+                    - hvac
+                    - appliance
+                    - structural
+                    - cleaning
+                    - pest
+                    - security
+                    - grounds
+                    - general
+                notes:
+                  type:
+                  - string
+                  - 'null'
+                active:
+                  type: boolean
+              required:
+              - name
+              - categories
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Vendor'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /vendors/{id}:
+    get:
+      operationId: getVendor
+      summary: A vendor, its work and bills
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/VendorDetail'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    patch:
+      operationId: updateVendor
+      summary: Change a vendor
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name:
+                  type: string
+                contact_name:
+                  type:
+                  - string
+                  - 'null'
+                email:
+                  type:
+                  - string
+                  - 'null'
+                phone:
+                  type:
+                  - string
+                  - 'null'
+                categories:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                    - plumbing
+                    - electrical
+                    - hvac
+                    - appliance
+                    - structural
+                    - cleaning
+                    - pest
+                    - security
+                    - grounds
+                    - general
+                notes:
+                  type:
+                  - string
+                  - 'null'
+                active:
+                  type: boolean
+              required:
+              - name
+              - categories
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Vendor'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /maintenance-schedules:
+    get:
+      operationId: listSchedules
+      summary: Repeating maintenance
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MaintenanceSchedule'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: createSchedule
+      summary: Add repeating maintenance
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                property_id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                instructions:
+                  type:
+                  - string
+                  - 'null'
+                category:
+                  type: string
+                  enum:
+                  - plumbing
+                  - electrical
+                  - hvac
+                  - appliance
+                  - structural
+                  - cleaning
+                  - pest
+                  - security
+                  - grounds
+                  - general
+                priority:
+                  type: string
+                  enum:
+                  - low
+                  - normal
+                  - high
+                  - urgent
+                every_months:
+                  type: integer
+                next_on:
+                  type: string
+                vendor_id:
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - property_id
+              - title
+              - category
+              - priority
+              - every_months
+              - next_on
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                    required:
+                    - id
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /maintenance-schedules/{id}:
+    patch:
+      operationId: updateSchedule
+      summary: Pause or resume
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                active:
+                  type: boolean
+              required:
+              - active
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /maintenance-schedule-runs:
+    post:
+      operationId: runSchedules
+      summary: Raise work orders that are due
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      created:
+                        type: integer
+                    required:
+                    - created
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /inspection-templates:
+    get:
+      operationId: listInspectionTemplates
+      summary: Checklists
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InspectionTemplate'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: createInspectionTemplate
+      summary: Add a checklist
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name:
+                  type: string
+                items:
+                  type: string
+              required:
+              - name
+              - items
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                    required:
+                    - id
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /inspections:
+    get:
+      operationId: listInspections
+      summary: Inspections
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Inspection'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: scheduleInspection
+      summary: Schedule an inspection
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                property_id:
+                  type: string
+                  format: uuid
+                unit_id:
+                  type:
+                  - string
+                  - 'null'
+                kind:
+                  type: string
+                  enum:
+                  - move_in
+                  - move_out
+                  - routine
+                  - other
+                scheduled_on:
+                  type: string
+                assignee_id:
+                  type:
+                  - string
+                  - 'null'
+                template_id:
+                  type: string
+                  format: uuid
+              required:
+              - property_id
+              - kind
+              - scheduled_on
+              - template_id
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                    required:
+                    - id
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /inspections/{id}:
+    get:
+      operationId: getInspection
+      summary: An inspection report
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/InspectionDetail'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /inspections/{id}/items/{itemId}:
+    put:
+      operationId: recordInspectionItem
+      summary: Record a checklist item
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: itemId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                condition:
+                  type: string
+                  enum:
+                  - good
+                  - fair
+                  - poor
+                  - na
+                note:
+                  type:
+                  - string
+                  - 'null'
+                defect:
+                  type: boolean
+              required:
+              - condition
+              - defect
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /inspections/{id}/complete:
+    post:
+      operationId: completeInspection
+      summary: Finish the report
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                summary:
+                  type: string
+              required:
+              - summary
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /inspections/{id}/items/{itemId}/work-order:
+    post:
+      operationId: repairDefect
+      summary: Raise a repair from a defect
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: itemId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                    required:
+                    - id
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /{subject}/{id}/files:
+    get:
+      operationId: listMaintenanceFiles
+      summary: Photographs and documents
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: subject
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MaintenanceFile'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: uploadMaintenanceFile
+      summary: Attach a file
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: subject
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                file:
+                  type: string
+                  format: binary
+                kind:
+                  type: string
+                  enum:
+                  - before
+                  - after
+                  - photo
+                  - document
+              required:
+              - file
+              - kind
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                    required:
+                    - id
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /maintenance-files/{id}:
+    get:
+      operationId: downloadMaintenanceFile
+      summary: Download a file
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
 components:
   schemas:
     CheckResult:
@@ -9835,3 +11511,645 @@ components:
           $ref: '#/components/schemas/Money'
         paid_to_owner:
           $ref: '#/components/schemas/Money'
+    Vendor:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        contact_name:
+          type:
+          - string
+          - 'null'
+        email:
+          type:
+          - string
+          - 'null'
+        phone:
+          type:
+          - string
+          - 'null'
+        categories:
+          type: array
+          items:
+            type: string
+            enum:
+            - plumbing
+            - electrical
+            - hvac
+            - appliance
+            - structural
+            - cleaning
+            - pest
+            - security
+            - grounds
+            - general
+        notes:
+          type:
+          - string
+          - 'null'
+        active:
+          type: boolean
+        completed:
+          type: integer
+        rating:
+          type:
+          - number
+          - 'null'
+      required:
+      - id
+      - name
+      - contact_name
+      - email
+      - phone
+      - categories
+      - notes
+      - active
+      - completed
+      - rating
+    VendorDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        contact_name:
+          type:
+          - string
+          - 'null'
+        email:
+          type:
+          - string
+          - 'null'
+        phone:
+          type:
+          - string
+          - 'null'
+        categories:
+          type: array
+          items:
+            type: string
+            enum:
+            - plumbing
+            - electrical
+            - hvac
+            - appliance
+            - structural
+            - cleaning
+            - pest
+            - security
+            - grounds
+            - general
+        notes:
+          type:
+          - string
+          - 'null'
+        active:
+          type: boolean
+        completed:
+          type: integer
+        rating:
+          type:
+          - number
+          - 'null'
+        work:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              title:
+                type: string
+              status:
+                type: string
+                enum:
+                - awaiting_approval
+                - open
+                - assigned
+                - in_progress
+                - completed
+                - cancelled
+              rating:
+                type:
+                - integer
+                - 'null'
+              review:
+                type:
+                - string
+                - 'null'
+            required:
+            - id
+            - title
+            - status
+            - rating
+            - review
+        bills:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              reference:
+                type:
+                - string
+                - 'null'
+              date:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+              paid:
+                $ref: '#/components/schemas/Money'
+            required:
+            - id
+            - reference
+            - date
+            - amount
+            - paid
+      required:
+      - id
+      - name
+      - contact_name
+      - email
+      - phone
+      - categories
+      - notes
+      - active
+      - completed
+      - rating
+      - work
+      - bills
+    MaintenanceRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        property_id:
+          type: string
+          format: uuid
+        property:
+          type: string
+        unit_id:
+          type:
+          - string
+          - 'null'
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum:
+          - plumbing
+          - electrical
+          - hvac
+          - appliance
+          - structural
+          - cleaning
+          - pest
+          - security
+          - grounds
+          - general
+        priority:
+          type: string
+          enum:
+          - low
+          - normal
+          - high
+          - urgent
+        status:
+          type: string
+          enum:
+          - open
+          - in_progress
+          - resolved
+          - cancelled
+        reported_at:
+          type: string
+      required:
+      - id
+      - property_id
+      - property
+      - unit_id
+      - title
+      - description
+      - category
+      - priority
+      - status
+      - reported_at
+    WorkOrder:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        property_id:
+          type: string
+          format: uuid
+        property:
+          type: string
+        title:
+          type: string
+        instructions:
+          type:
+          - string
+          - 'null'
+        category:
+          type: string
+          enum:
+          - plumbing
+          - electrical
+          - hvac
+          - appliance
+          - structural
+          - cleaning
+          - pest
+          - security
+          - grounds
+          - general
+        priority:
+          type: string
+          enum:
+          - low
+          - normal
+          - high
+          - urgent
+        status:
+          type: string
+          enum:
+          - awaiting_approval
+          - open
+          - assigned
+          - in_progress
+          - completed
+          - cancelled
+        vendor_id:
+          type:
+          - string
+          - 'null'
+        assignee_id:
+          type:
+          - string
+          - 'null'
+        mine:
+          type: boolean
+        scheduled_on:
+          type:
+          - string
+          - 'null'
+        estimate:
+          oneOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        completion_note:
+          type:
+          - string
+          - 'null'
+        billed:
+          type: boolean
+        rating:
+          type:
+          - integer
+          - 'null'
+      required:
+      - id
+      - property_id
+      - property
+      - title
+      - instructions
+      - category
+      - priority
+      - status
+      - vendor_id
+      - assignee_id
+      - mine
+      - scheduled_on
+      - estimate
+      - completion_note
+      - billed
+      - rating
+    WorkOrderDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        property_id:
+          type: string
+          format: uuid
+        property:
+          type: string
+        title:
+          type: string
+        instructions:
+          type:
+          - string
+          - 'null'
+        category:
+          type: string
+          enum:
+          - plumbing
+          - electrical
+          - hvac
+          - appliance
+          - structural
+          - cleaning
+          - pest
+          - security
+          - grounds
+          - general
+        priority:
+          type: string
+          enum:
+          - low
+          - normal
+          - high
+          - urgent
+        status:
+          type: string
+          enum:
+          - awaiting_approval
+          - open
+          - assigned
+          - in_progress
+          - completed
+          - cancelled
+        vendor_id:
+          type:
+          - string
+          - 'null'
+        assignee_id:
+          type:
+          - string
+          - 'null'
+        mine:
+          type: boolean
+        scheduled_on:
+          type:
+          - string
+          - 'null'
+        estimate:
+          oneOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        completion_note:
+          type:
+          - string
+          - 'null'
+        billed:
+          type: boolean
+        rating:
+          type:
+          - integer
+          - 'null'
+        history:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              by:
+                type: string
+              action:
+                type: string
+              note:
+                type:
+                - string
+                - 'null'
+              at:
+                type: string
+            required:
+            - by
+            - action
+            - note
+            - at
+      required:
+      - id
+      - property_id
+      - property
+      - title
+      - instructions
+      - category
+      - priority
+      - status
+      - vendor_id
+      - assignee_id
+      - mine
+      - scheduled_on
+      - estimate
+      - completion_note
+      - billed
+      - rating
+      - history
+    MaintenanceSchedule:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        property:
+          type: string
+        title:
+          type: string
+        every_months:
+          type: integer
+        next_on:
+          type: string
+        active:
+          type: boolean
+      required:
+      - id
+      - property
+      - title
+      - every_months
+      - next_on
+      - active
+    InspectionTemplate:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        items:
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - name
+      - items
+    Inspection:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        property:
+          type: string
+        kind:
+          type: string
+          enum:
+          - move_in
+          - move_out
+          - routine
+          - other
+        scheduled_on:
+          type: string
+        status:
+          type: string
+          enum:
+          - scheduled
+          - completed
+        summary:
+          type:
+          - string
+          - 'null'
+        mine:
+          type: boolean
+      required:
+      - id
+      - property
+      - kind
+      - scheduled_on
+      - status
+      - summary
+      - mine
+    InspectionDetail:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        property:
+          type: string
+        kind:
+          type: string
+          enum:
+          - move_in
+          - move_out
+          - routine
+          - other
+        scheduled_on:
+          type: string
+        status:
+          type: string
+          enum:
+          - scheduled
+          - completed
+        summary:
+          type:
+          - string
+          - 'null'
+        mine:
+          type: boolean
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              condition:
+                type:
+                - string
+                - 'null'
+                enum:
+                - good
+                - fair
+                - poor
+                - na
+                - null
+              note:
+                type:
+                - string
+                - 'null'
+              defect:
+                type: boolean
+              work_order_id:
+                type:
+                - string
+                - 'null'
+            required:
+            - id
+            - name
+            - condition
+            - note
+            - defect
+            - work_order_id
+      required:
+      - id
+      - property
+      - kind
+      - scheduled_on
+      - status
+      - summary
+      - mine
+      - items
+    MaintenanceFile:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - before
+          - after
+          - photo
+          - document
+        name:
+          type: string
+      required:
+      - id
+      - kind
+      - name
+    MaintenanceSummary:
+      type: object
+      additionalProperties: false
+      properties:
+        open_requests:
+          type: integer
+        open_work_orders:
+          type: integer
+        urgent:
+          type: integer
+        awaiting_approval:
+          type: integer
+        assigned_to_me:
+          type: integer
+        my_inspections:
+          type: integer
+      required:
+      - open_requests
+      - open_work_orders
+      - urgent
+      - awaiting_approval
+      - assigned_to_me
+      - my_inspections

@@ -4,6 +4,7 @@ import { api, inCompany, unwrap } from '../../lib/api';
 import { formatInstant } from '../../lib/dates';
 import { actionLabel, t } from '../../lib/i18n';
 import { LedgerSummary } from '../accounting/LedgerSummary';
+import { MaintenanceSummary } from '../maintenance/MaintenanceSummary';
 import { PortfolioOverview } from './PortfolioOverview';
 import { can, useCompany } from './session';
 
@@ -167,8 +168,10 @@ export function OverviewPage() {
           )}
         </>
       ) : (
-        !can(company, 'properties.manage') && <p className="text-muted">{t('overview.later')}</p>
+        !can(company, 'properties.manage') &&
+        !can(company, 'maintenance.view') && <p className="text-muted">{t('overview.later')}</p>
       )}
+      {can(company, 'maintenance.view') && <MaintenanceSummary />}
       {can(company, 'ledger.view') && <LedgerSummary />}
       {properties.data && <PortfolioOverview vacant={properties.data.vacant_units} />}
     </section>
