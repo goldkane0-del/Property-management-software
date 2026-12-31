@@ -12,10 +12,14 @@ use App\Http\Controllers\Api\V1\DistributionController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\FeatureController;
 use App\Http\Controllers\Api\V1\GatewayController;
+use App\Http\Controllers\Api\V1\InspectionController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\JournalController;
 use App\Http\Controllers\Api\V1\LeaseController;
 use App\Http\Controllers\Api\V1\LegalEntityController;
+use App\Http\Controllers\Api\V1\MaintenanceFileController;
+use App\Http\Controllers\Api\V1\MaintenanceRequestController;
+use App\Http\Controllers\Api\V1\MaintenanceSummaryController;
 use App\Http\Controllers\Api\V1\ManagementFeeController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\OrganisationController;
@@ -31,11 +35,14 @@ use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\ReconciliationController;
 use App\Http\Controllers\Api\V1\RevaluationController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SecurityController;
 use App\Http\Controllers\Api\V1\StaffController;
 use App\Http\Controllers\Api\V1\TeamController;
 use App\Http\Controllers\Api\V1\UnitController;
+use App\Http\Controllers\Api\V1\VendorController;
 use App\Http\Controllers\Api\V1\WebhookController;
+use App\Http\Controllers\Api\V1\WorkOrderController;
 use App\Http\Middleware\EnsureSessionCurrent;
 use App\Http\Middleware\RequireVerifiedEmail;
 use App\Support\Access\Permissions as P;
@@ -102,6 +109,13 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
     Route::middleware(['organisation:deferred', 'permission:'.P::INVOICES_MANAGE])->group(function () {
         Route::post('/checkouts', [CheckoutController::class, 'store']);
         Route::post('/checkouts/{id}/check', [CheckoutController::class, 'check'])->whereUuid('id');
+    });
+
+    // Files for work orders, inspections and contractors: storage is used with no transaction open.
+    Route::middleware('organisation:deferred')->group(function () {
+        Route::post('/{subject}/{id}/files', [MaintenanceFileController::class, 'store'])
+            ->whereIn('subject', ['vendors', 'work-orders', 'inspections'])->whereUuid('id')->middleware('throttle:uploads');
+        Route::get('/maintenance-files/{id}', [MaintenanceFileController::class, 'show'])->whereUuid('id');
     });
 
     // Everything below acts inside the organisation named by X-Organisation-Id.
@@ -316,6 +330,50 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
 
         Route::middleware('permission:'.P::INVOICES_VIEW)->get('/checkouts', [CheckoutController::class, 'index']);
         Route::middleware('permission:'.P::INVOICES_MANAGE)->get('/gateway-accounts', [GatewayController::class, 'index']);
+
+        Route::get('/{subject}/{id}/files', [MaintenanceFileController::class, 'index'])
+            ->whereIn('subject', ['vendors', 'work-orders', 'inspections'])->whereUuid('id');
+        Route::middleware('permission:'.P::MAINTENANCE_VIEW)->group(function () {
+            Route::get('/maintenance-summary', MaintenanceSummaryController::class);
+            Route::get('/maintenance-requests', [MaintenanceRequestController::class, 'index']);
+            Route::get('/work-orders', [WorkOrderController::class, 'index']);
+            Route::get('/work-orders/{id}', [WorkOrderController::class, 'show'])->whereUuid('id');
+            Route::get('/vendors', [VendorController::class, 'index']);
+            Route::get('/vendors/{id}', [VendorController::class, 'show'])->whereUuid('id');
+            Route::get('/maintenance-schedules', [ScheduleController::class, 'index']);
+        });
+        Route::middleware('permission:'.P::MAINTENANCE_WORK)->group(function () {
+            Route::post('/maintenance-requests', [MaintenanceRequestController::class, 'store']);
+            Route::post('/work-orders/{id}/status', [WorkOrderController::class, 'status'])->whereUuid('id');
+        });
+        Route::middleware('permission:'.P::MAINTENANCE_MANAGE)->group(function () {
+            Route::patch('/maintenance-requests/{id}', [MaintenanceRequestController::class, 'update'])->whereUuid('id');
+            Route::get('/maintenance-assignees', [WorkOrderController::class, 'assignees']);
+            Route::post('/work-orders', [WorkOrderController::class, 'store']);
+            Route::put('/work-orders/{id}/assign', [WorkOrderController::class, 'assign'])->whereUuid('id');
+            Route::post('/work-orders/{id}/approve', [WorkOrderController::class, 'approve'])->whereUuid('id');
+            Route::post('/work-orders/{id}/review', [WorkOrderController::class, 'review'])->whereUuid('id');
+            Route::post('/vendors', [VendorController::class, 'store']);
+            Route::patch('/vendors/{id}', [VendorController::class, 'update'])->whereUuid('id');
+            Route::post('/maintenance-schedules', [ScheduleController::class, 'store']);
+            Route::patch('/maintenance-schedules/{id}', [ScheduleController::class, 'update'])->whereUuid('id');
+            Route::post('/maintenance-schedule-runs', [ScheduleController::class, 'run']);
+        });
+        // Putting a cost in the books needs the right to write to them.
+        Route::post('/work-orders/{id}/bill', [WorkOrderController::class, 'bill'])->whereUuid('id')->middleware('permission:'.P::LEDGER_MANAGE);
+        Route::middleware('permission:'.P::INSPECTIONS_VIEW)->group(function () {
+            Route::get('/inspections', [InspectionController::class, 'index']);
+            Route::get('/inspections/{id}', [InspectionController::class, 'show'])->whereUuid('id');
+            Route::get('/inspection-templates', [InspectionController::class, 'templates']);
+            // The controller allows managers, and staff on inspections assigned to them.
+            Route::put('/inspections/{id}/items/{itemId}', [InspectionController::class, 'recordItem'])->whereUuid('id')->whereUuid('itemId');
+            Route::post('/inspections/{id}/complete', [InspectionController::class, 'complete'])->whereUuid('id');
+        });
+        Route::middleware('permission:'.P::INSPECTIONS_MANAGE)->group(function () {
+            Route::post('/inspections', [InspectionController::class, 'store']);
+            Route::post('/inspection-templates', [InspectionController::class, 'storeTemplate']);
+            Route::post('/inspections/{id}/items/{itemId}/work-order', [InspectionController::class, 'repair'])->whereUuid('id')->whereUuid('itemId');
+        });
 
         Route::get('/activity-logs', [StaffController::class, 'activity'])->middleware('permission:'.P::AUDIT_VIEW);
     });

@@ -8,6 +8,7 @@ use App\Support\Accounting\Conversion;
 use App\Support\Accounting\Ledger;
 use App\Support\Audit\Audit;
 use App\Support\Banking\Funds;
+use App\Support\Banking\Payables;
 use App\Support\Billing\Billing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ final class BillController
         private readonly Ledger $ledger,
         private readonly Billing $billing,
         private readonly Audit $audit,
+        private readonly Payables $payables,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -57,37 +59,13 @@ final class BillController
         }
         $property = empty($data['property_id']) ? null : Property::query()
             ->where('legal_entity_id', $books->legal_entity_id)->findOrFail($data['property_id']);
-        $managed = $property !== null && $this->managed($property->id, $data['issued_on']);
         $currency = $property === null ? $books->base_currency : (string) $property->getAttribute('currency');
-        $amount = $this->amount('amount', $data['amount'], $currency);
-        $rate = $this->ledger->rate($books, $currency, $data['issued_on']);
-        $base = Conversion::toBase($amount, $currency, $books->base_currency, $rate, $books->rounding);
-
-        if ($managed) {
-            [$debit, $credit] = $this->ledger->rule($books, 'managed.repair_billed', $data['issued_on']);
-            $debit = $this->ledger->account($books, $debit, $data['issued_on']);
-            $account = null;
-        } else {
-            $account = $this->funds->table('accounts')->where('books_id', $books->id)->where('type', 'expense')
-                ->whereNull('archived_at')->where('id', (string) ($data['account_id'] ?? ''))->value('id');
-            if ($account === null) {
-                throw ValidationException::withMessages(['account_id' => 'Choose an expense account.']);
-            }
-            $debit = (string) $account;
-            $credit = 'accounts_payable';
-        }
-        $id = $this->funds->insert('bills', [
-            'books_id' => $books->id, 'property_id' => $property?->id, 'account_id' => $account, 'managed' => $managed,
+        $id = $this->payables->record($books, $property, [
             'payee' => $data['payee'], 'reference' => $data['reference'] ?? null, 'description' => $data['description'],
-            'dated_on' => $data['issued_on'], 'due_on' => $data['due_on'], 'currency' => $currency, 'amount' => $amount,
-            'base_amount' => $base, 'rate' => $rate, 'request_key' => $key, 'request_hash' => $hash,
-            'created_by' => $this->user($request),
-        ]);
-        $line = ['currency' => $currency, 'rate' => $rate, 'property_id' => $property?->id];
-        $this->ledger->post($books, $data['issued_on'], mb_substr("Bill from {$data['payee']}: {$data['description']}", 0, 240), [
-            ['account_id' => $debit, 'amount' => $amount, 'base_amount' => $base] + $line,
-            ['account_id' => $this->ledger->account($books, $credit, $data['issued_on']), 'amount' => -$amount, 'base_amount' => -$base] + $line,
-        ], ['type' => 'bill', 'id' => $id, 'event' => $managed ? 'managed.repair_billed' : 'owned.bill'], $this->user($request));
+            'amount' => $this->amount('amount', $data['amount'], $currency), 'currency' => $currency,
+            'issued_on' => $data['issued_on'], 'due_on' => $data['due_on'], 'account_id' => $data['account_id'] ?? null,
+            'request_key' => $key, 'request_hash' => $hash,
+        ], $this->user($request));
         $this->audit->record($this->user($request), 'bill.recorded', 'bill', $id, after: $data);
 
         return response()->json(['data' => $this->present($this->bill($id))], 201);
@@ -164,14 +142,6 @@ final class BillController
         $this->audit->record($this->user($request), 'bill.voided', 'bill', $id, after: $data);
 
         return response()->json(null, 204);
-    }
-
-    private function managed(string $property, string $date): bool
-    {
-        $current = fn (string $table) => $this->funds->table($table)->where('property_id', $property)->where('starts_on', '<=', $date)
-            ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $date))->exists();
-
-        return ! $current('head_leases') && ($current('ownerships') || $current('management_agreements'));
     }
 
     /** @return \stdClass */

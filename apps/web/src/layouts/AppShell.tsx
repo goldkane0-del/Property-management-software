@@ -125,6 +125,16 @@ function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
       show: company && can(company, 'applications.view'),
     },
     { to: '/leases', label: t('nav.leases'), show: company && can(company, 'leases.view') },
+    {
+      to: '/maintenance',
+      label: t('nav.maintenance'),
+      show: company && can(company, 'maintenance.view'),
+    },
+    {
+      to: '/inspections',
+      label: t('nav.inspections'),
+      show: company && can(company, 'inspections.view'),
+    },
     { to: '/billing', label: t('nav.billing'), show: company && can(company, 'invoices.view') },
     { to: '/banking', label: t('nav.banking'), show: company && can(company, 'ledger.view') },
     { to: '/accounting', label: t('nav.accounting'), show: company && can(company, 'ledger.view') },
@@ -143,7 +153,7 @@ function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
 
   return (
     <div className="min-h-screen md:flex">
-      <header className="border-b border-line bg-surface md:w-60 md:shrink-0 md:border-r md:border-b-0">
+      <header className="print:hidden border-b border-line bg-surface md:w-60 md:shrink-0 md:border-r md:border-b-0">
         <div className="flex items-center justify-between p-4">
           <span className="font-semibold">{t('app.name')}</span>
           <button
