@@ -177,7 +177,11 @@ export function Files(props: {
       <ul className="space-y-1">
         {list.data?.map((file) => (
           <li key={file.id}>
-            <button type="button" className="underline" onClick={() => void download(file.id, file.name)}>
+            <button
+              type="button"
+              className="underline"
+              onClick={() => void download(file.id, file.name)}
+            >
               {t(`maint.file.${file.kind}`)}: {file.name}
             </button>
           </li>

@@ -68,7 +68,11 @@ export function WorkOrders() {
       <ul className="space-y-2">
         {list.data.data.map((order) => (
           <li key={order.id} className={card}>
-            <button type="button" className="font-medium underline" onClick={() => setOpen(order.id)}>
+            <button
+              type="button"
+              className="font-medium underline"
+              onClick={() => setOpen(order.id)}
+            >
               {order.title}
             </button>
             <p className="text-sm text-muted">
@@ -87,10 +91,7 @@ export function WorkOrders() {
   );
 }
 
-export function NewWorkOrder(props: {
-  from?: Schemas['MaintenanceRequest'];
-  onClose: () => void;
-}) {
+export function NewWorkOrder(props: { from?: Schemas['MaintenanceRequest']; onClose: () => void }) {
   const { company } = useCompany();
   const refresh = useRefresh();
   const { from } = props;

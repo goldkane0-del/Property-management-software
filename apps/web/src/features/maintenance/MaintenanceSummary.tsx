@@ -19,11 +19,8 @@ export function MaintenanceSummary() {
   const summary = useQuery({
     queryKey: [company.id, 'maintenance-summary'],
     queryFn: async () =>
-      (
-        await unwrap(
-          api.GET('/maintenance-summary', { params: { header: inCompany(company.id) } }),
-        )
-      ).data,
+      (await unwrap(api.GET('/maintenance-summary', { params: { header: inCompany(company.id) } })))
+        .data,
   });
 
   if (summary.isPending) return <LoadingState />;
