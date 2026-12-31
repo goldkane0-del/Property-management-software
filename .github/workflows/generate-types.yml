@@ -1,0 +1,26 @@
+# One-off: takes the security fixes for packages flagged by the audit.
+name: Update flagged packages
+on:
+  push:
+    branches: ['stage-6']
+    paths: [.github/workflows/generate-types.yml]
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, intl, mbstring, pdo_pgsql, redis, zip
+          tools: composer:v2
+      - run: composer update egulias/email-validator league/commonmark nette/utils --with-dependencies --no-interaction && composer audit --locked
+        working-directory: apps/api
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/api/composer.lock
+          git commit -m "fix(deps): update packages with security advisories"
+          git push

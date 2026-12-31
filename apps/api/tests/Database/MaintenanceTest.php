@@ -3,7 +3,6 @@
 use App\Mail\WorkAssigned;
 use App\Models\User;
 use App\Support\Access\OrganisationProvisioner;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -114,7 +113,7 @@ it('keeps a completed inspection as it was and raises repairs from defects', fun
 it('stores photographs against a work order and hides them from outsiders', function () {
     Storage::fake('s3');
     $id = order()->json('data.id');
-    $file = $this->post("/api/v1/work-orders/{$id}/files", ['kind' => 'before', 'file' => UploadedFile::fake()->image('before.jpg')], $this->headers)
+    $file = $this->post("/api/v1/work-orders/{$id}/files", ['kind' => 'before', 'file' => png('before.png')], $this->headers)
         ->assertCreated()->json('data.id');
     api('get', "work-orders/{$id}/files")->assertJsonCount(1, 'data');
     $this->get("/api/v1/maintenance-files/{$file}", $this->headers)->assertOk();
