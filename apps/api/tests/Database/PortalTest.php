@@ -38,11 +38,13 @@ function joinPortal(string $people, string $id, string $email, array $rights = [
     });
     $token = explode('#', (string) $url)[1];
     auth()->guard('web')->logout();
-    test()->withHeader('Origin', config('app.url'))->postJson('/api/v1/portal-invitations/accept', [
+    test()->withHeader('Origin', 'http://localhost:5173')->postJson('/api/v1/portal-invitations/accept', [
         'token' => $token, 'name' => 'Portal Person', 'password' => 'a-long-password-1', 'password_confirmation' => 'a-long-password-1',
     ])->assertNoContent();
     // The token works once.
-    test()->withHeader('Origin', config('app.url'))->postJson('/api/v1/portal-invitations/preview', ['token' => $token])->assertNotFound();
+    test()->withHeader('Origin', 'http://localhost:5173')->postJson('/api/v1/portal-invitations/preview', ['token' => $token])->assertNotFound();
+    // Later calls are made as whoever the test names, with no browser session.
+    test()->flushHeaders()->flushSession();
 
     return User::query()->where('email', $email)->firstOrFail();
 }
