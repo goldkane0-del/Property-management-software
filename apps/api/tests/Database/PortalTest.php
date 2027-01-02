@@ -12,6 +12,8 @@ beforeEach(function () {
     $this->travelTo('2027-03-20 12:00:00');
     Mail::fake();
     $this->owner = User::create(['name' => 'Ada', 'email' => 'ada@example.test', 'password' => 'correct horse battery']);
+    // Inviting anyone needs a verified address.
+    $this->owner->forceFill(['email_verified_at' => now()])->save();
     $this->organisation = app(OrganisationProvisioner::class)->create('Ada Homes', $this->owner->id);
     $this->headers = ['X-Organisation-Id' => $this->organisation->id, 'Accept' => 'application/json'];
     $this->actingAs($this->owner);
@@ -50,7 +52,10 @@ it('lets a tenant see only their own lease and report a problem on it', function
     step($lease, 'activate')->assertSuccessful();
     // Somebody else's current lease, in another house.
     $tenant = $this->tenant;
-    $this->unit = api('get', 'properties/'.house())->json('data.units.0.id');
+    $second = api('post', 'properties', ['legal_entity_id' => $this->entity, 'name' => 'Annex', 'type' => 'single_family',
+        'branch_id' => null, 'address_line' => '2 Road', 'city' => 'Ikeja', 'region' => null, 'country' => 'NG',
+        'postal_code' => null, 'description' => null])->assertCreated()->json('data.id');
+    $this->unit = api('get', "properties/{$second}")->json('data.units.0.id');
     $this->tenant = api('post', 'tenants', ['kind' => 'individual', 'name' => 'Uche', 'email' => null, 'phone' => null, 'address' => null])->json('data.id');
     $other = draft('2027-01-01', null);
     step($other, 'activate')->assertSuccessful();
