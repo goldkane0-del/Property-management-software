@@ -3,6 +3,7 @@
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\RequirePermission;
 use App\Http\Middleware\ResolveOrganisation;
+use App\Http\Middleware\ResolvePortal;
 use App\Http\ProblemDetails;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->alias([
             'organisation' => ResolveOrganisation::class,
+            'portal' => ResolvePortal::class,
             'permission' => RequirePermission::class,
         ]);
     })

@@ -44,6 +44,7 @@ export function AppShell() {
   }
   if (me.isPending) return <LoadingState />;
   if (!me.data) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  if (!companyId && me.data.portals.length > 0) return <Navigate to="/portal" replace />;
   if (!companyId) return <NoCompany />;
   // Another session or a manager ended this one.
   if (company.error instanceof ApiError && company.error.status === 401) {
@@ -144,6 +145,7 @@ function Frame({ me, company, companyId, failed, retry, choose }: FrameProps) {
       show: company && can(company, 'documents.view'),
     },
     { to: '/team', label: t('nav.team'), show: company && can(company, 'team.view') },
+    { to: '/portal', label: t('portal.mine'), show: me.portals.length > 0 },
     { to: '/settings', label: t('nav.settings'), show: true },
     { to: '/activity', label: t('nav.activity'), show: company && can(company, 'audit.view') },
     { to: '/security', label: t('nav.security'), show: true },

@@ -7,6 +7,6 @@ return [
     'global_tables' => ['migrations', 'failed_jobs', 'users', 'password_reset_tokens', 'gateway_routes'],
 
     // Read-only exceptions that apply before an organisation has been chosen.
-    'read_policies' => ['memberships' => 'own_rows', 'organisations' => 'member_read'],
+    'read_policies' => ['memberships' => 'own_rows', 'organisations' => 'member_read', 'portal_accounts' => 'own_rows'],
 
 ];

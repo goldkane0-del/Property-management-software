@@ -30,6 +30,11 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PayoutController;
 use App\Http\Controllers\Api\V1\PeopleController;
 use App\Http\Controllers\Api\V1\PhotoController;
+use App\Http\Controllers\Api\V1\Portal\OwnerPortalController;
+use App\Http\Controllers\Api\V1\Portal\PortalDocumentController;
+use App\Http\Controllers\Api\V1\Portal\TenantPortalController;
+use App\Http\Controllers\Api\V1\PortalAccessController;
+use App\Http\Controllers\Api\V1\PortalInvitationController;
 use App\Http\Controllers\Api\V1\PortfolioController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\ReconciliationController;
@@ -62,6 +67,8 @@ Route::middleware('throttle:auth')->group(function () {
     Route::post('/auth/password/reset', [PasswordController::class, 'reset']);
     Route::post('/invitations/preview', [InvitationController::class, 'preview']);
     Route::post('/invitations/accept', [InvitationController::class, 'accept']);
+    Route::post('/portal-invitations/preview', [PortalInvitationController::class, 'preview']);
+    Route::post('/portal-invitations/accept', [PortalInvitationController::class, 'accept']);
     Route::post('/auth/email/verify', [SecurityController::class, 'verifyEmail']);
     Route::post('/auth/mfa/challenge', [SecurityController::class, 'challenge']);
 });
@@ -117,6 +124,32 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             ->whereIn('subject', ['vendors', 'work-orders', 'inspections'])->whereUuid('id')->middleware('throttle:uploads');
         Route::get('/maintenance-files/{id}', [MaintenanceFileController::class, 'show'])->whereUuid('id');
     });
+
+    // Tenant and owner portals. A portal account grants nothing on any staff route.
+    Route::prefix('/portal/tenant')->group(function () {
+        Route::middleware('portal:tenant')->group(function () {
+            Route::get('/overview', [TenantPortalController::class, 'overview']);
+            Route::get('/leases/{id}', [TenantPortalController::class, 'account'])->whereUuid('id');
+            Route::get('/requests', [TenantPortalController::class, 'requests']);
+            Route::post('/requests', [TenantPortalController::class, 'report'])->middleware('throttle:uploads');
+        });
+        Route::middleware(['portal:tenant,deferred', 'throttle:security'])->group(function () {
+            Route::post('/checkouts', [TenantPortalController::class, 'pay']);
+            Route::post('/checkouts/{id}/check', [TenantPortalController::class, 'check'])->whereUuid('id');
+        });
+    });
+    Route::prefix('/portal/owner')->middleware('portal:owner')->group(function () {
+        Route::get('/overview', [OwnerPortalController::class, 'overview']);
+        Route::get('/statement', [OwnerPortalController::class, 'statement']);
+        Route::get('/work-orders', [OwnerPortalController::class, 'workOrders']);
+        Route::post('/work-orders/{id}/approve', [OwnerPortalController::class, 'approve'])->whereUuid('id');
+    });
+    foreach (['tenant', 'owner'] as $kind) {
+        Route::get("/portal/{$kind}/documents", [PortalDocumentController::class, 'index'])
+            ->middleware("portal:{$kind}");
+        Route::get("/portal/{$kind}/documents/{id}/download", [PortalDocumentController::class, 'download'])
+            ->whereUuid('id')->middleware("portal:{$kind},deferred");
+    }
 
     // Everything below acts inside the organisation named by X-Organisation-Id.
     Route::middleware('organisation')->group(function () {
@@ -211,6 +244,7 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
         });
         Route::middleware('permission:'.P::DOCUMENTS_MANAGE)->group(function () {
             Route::patch('/documents/{id}', [DocumentController::class, 'update'])->whereUuid('id');
+            Route::put('/documents/{id}/sharing', [DocumentController::class, 'share'])->whereUuid('id');
             Route::delete('/documents/{id}', [DocumentController::class, 'archive'])->whereUuid('id');
         });
 
@@ -222,6 +256,16 @@ Route::middleware(['auth:sanctum', EnsureSessionCurrent::class])->group(function
             Route::middleware('permission:'.$manage)->group(function () use ($people) {
                 Route::post("/{$people}", [PeopleController::class, 'store']);
                 Route::patch("/{$people}/{id}", [PeopleController::class, 'update'])->whereUuid('id');
+            });
+        }
+        foreach (['owners' => P::OWNERS_MANAGE, 'tenants' => P::TENANTS_MANAGE] as $people => $manage) {
+            Route::middleware('permission:'.$manage)->group(function () use ($people) {
+                $base = "/{$people}/{id}";
+                Route::get("{$base}/portal-access", [PortalAccessController::class, 'show'])->whereUuid('id');
+                Route::post("{$base}/portal-invitations", [PortalAccessController::class, 'invite'])
+                    ->whereUuid('id')->middleware([RequireVerifiedEmail::class, 'throttle:security']);
+                Route::put("{$base}/portal-access/{accountId}", [PortalAccessController::class, 'update'])
+                    ->whereUuid('id')->whereUuid('accountId');
             });
         }
         Route::middleware('permission:'.P::TENANTS_MANAGE)->group(function () {

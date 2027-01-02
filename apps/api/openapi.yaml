@@ -9524,6 +9524,942 @@ paths:
           description: Conflicts with what is already recorded
         '422':
           description: Invalid input
+  /portal-invitations/preview:
+    post:
+      operationId: previewPortalInvitation
+      summary: What a portal invitation is for
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                token:
+                  type: string
+              required:
+              - token
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      organisation:
+                        type: string
+                      email:
+                        type: string
+                      has_account:
+                        type: boolean
+                    required:
+                    - organisation
+                    - email
+                    - has_account
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal-invitations/accept:
+    post:
+      operationId: acceptPortalInvitation
+      summary: Accept a portal invitation
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                token:
+                  type: string
+                name:
+                  type: string
+                password:
+                  type: string
+                password_confirmation:
+                  type: string
+              required:
+              - token
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /tenants/{id}/portal-access:
+    get:
+      operationId: getTenantPortalAccess
+      summary: Who can sign in
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PortalAccess'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /tenants/{id}/portal-invitations:
+    post:
+      operationId: inviteTenantToPortal
+      summary: Invite to the portal
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                sees_tenants:
+                  type: boolean
+                can_approve:
+                  type: boolean
+              required:
+              - email
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /tenants/{id}/portal-access/{accountId}:
+    put:
+      operationId: setTenantPortalAccess
+      summary: Suspend or restore access
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: accountId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - active
+                  - suspended
+              required:
+              - status
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /owners/{id}/portal-access:
+    get:
+      operationId: getOwnerPortalAccess
+      summary: Who can sign in
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PortalAccess'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /owners/{id}/portal-invitations:
+    post:
+      operationId: inviteOwnerToPortal
+      summary: Invite to the portal
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                sees_tenants:
+                  type: boolean
+                can_approve:
+                  type: boolean
+              required:
+              - email
+      responses:
+        '201':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /owners/{id}/portal-access/{accountId}:
+    put:
+      operationId: setOwnerPortalAccess
+      summary: Suspend or restore access
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: accountId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - active
+                  - suspended
+              required:
+              - status
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /documents/{id}/sharing:
+    put:
+      operationId: shareDocument
+      summary: Show a document in the portal
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                shared:
+                  type: boolean
+              required:
+              - shared
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/tenant/overview:
+    get:
+      operationId: tenantOverview
+      summary: A tenant’s profile and leases
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TenantOverview'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/tenant/leases/{id}:
+    get:
+      operationId: tenantAccount
+      summary: Invoices and receipts of a lease
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TenantAccount'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/tenant/requests:
+    get:
+      operationId: tenantRequests
+      summary: Problems the tenant reported
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TenantRequest'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+    post:
+      operationId: tenantReport
+      summary: Report a problem
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                lease_id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                description:
+                  type: string
+                category:
+                  type: string
+                  enum:
+                  - plumbing
+                  - electrical
+                  - hvac
+                  - appliance
+                  - structural
+                  - cleaning
+                  - pest
+                  - security
+                  - grounds
+                  - general
+                priority:
+                  type: string
+                  enum:
+                  - low
+                  - normal
+                  - high
+                  - urgent
+              required:
+              - lease_id
+              - title
+              - description
+              - category
+              - priority
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                    required:
+                    - id
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/tenant/checkouts:
+    post:
+      operationId: tenantPay
+      summary: Make a payment link
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                lease_id:
+                  type: string
+                  format: uuid
+                amount:
+                  type: string
+              required:
+              - lease_id
+              - amount
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      url:
+                        type:
+                        - string
+                        - 'null'
+                      status:
+                        type: string
+                    required:
+                    - id
+                    - url
+                    - status
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/tenant/checkouts/{id}/check:
+    post:
+      operationId: tenantCheckPayment
+      summary: Ask the provider about a payment
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      status:
+                        type: string
+                    required:
+                    - status
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/owner/overview:
+    get:
+      operationId: ownerOverview
+      summary: An owner’s properties
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OwnerOverview'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/owner/statement:
+    get:
+      operationId: ownerPortalStatement
+      summary: Income, expenses and payments
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: from
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: to
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OwnerSection'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/owner/work-orders:
+    get:
+      operationId: ownerWorkOrders
+      summary: Maintenance on the owner’s properties
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OwnerWorkOrder'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/owner/work-orders/{id}/approve:
+    post:
+      operationId: ownerApprove
+      summary: Approve an estimate
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                note:
+                  type:
+                  - string
+                  - 'null'
+              required: []
+      responses:
+        '204':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/tenant/documents:
+    get:
+      operationId: listTenantPortalDocuments
+      summary: Shared documents
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PortalDocument'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/tenant/documents/{id}/download:
+    get:
+      operationId: downloadTenantPortalDocument
+      summary: Download a shared document
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/owner/documents:
+    get:
+      operationId: listOwnerPortalDocuments
+      summary: Shared documents
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PortalDocument'
+                required:
+                - data
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
+  /portal/owner/documents/{id}/download:
+    get:
+      operationId: downloadOwnerPortalDocument
+      summary: Download a shared document
+      parameters:
+      - in: header
+        name: X-Organisation-Id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+        '403':
+          description: Not allowed
+        '404':
+          description: Not found
+        '409':
+          description: Conflicts with what is already recorded
+        '422':
+          description: Invalid input
 components:
   schemas:
     CheckResult:
@@ -9602,6 +10538,7 @@ components:
       - organisations
       - email_verified
       - mfa_enabled
+      - portals
       properties:
         id:
           type: string
@@ -9617,6 +10554,26 @@ components:
           type: boolean
         mfa_enabled:
           type: boolean
+        portals:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              organisation_id:
+                type: string
+                format: uuid
+              organisation:
+                type: string
+              kind:
+                type: string
+                enum:
+                - tenant
+                - owner
+            required:
+            - organisation_id
+            - organisation
+            - kind
     Organisation:
       type: object
       required:
@@ -9986,6 +10943,7 @@ components:
       - owner_id
       - tenant_id
       - lease_id
+      - shared
       properties:
         id:
           type: string
@@ -10025,6 +10983,8 @@ components:
           type:
           - string
           - 'null'
+        shared:
+          type: boolean
     DocumentDetail:
       allOf:
       - $ref: '#/components/schemas/Document'
@@ -12153,3 +13113,409 @@ components:
       - awaiting_approval
       - assigned_to_me
       - my_inspections
+    PortalAccess:
+      type: object
+      additionalProperties: false
+      properties:
+        accounts:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              email:
+                type: string
+              status:
+                type: string
+                enum:
+                - active
+                - suspended
+              sees_tenants:
+                type: boolean
+              can_approve:
+                type: boolean
+            required:
+            - id
+            - email
+            - status
+            - sees_tenants
+            - can_approve
+        invitation:
+          oneOf:
+          - type: object
+            additionalProperties: false
+            properties:
+              email:
+                type: string
+              expires_at:
+                type: string
+            required:
+            - email
+            - expires_at
+          - type: 'null'
+      required:
+      - accounts
+      - invitation
+    TenantOverview:
+      type: object
+      additionalProperties: false
+      properties:
+        profile:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              name:
+                type: string
+              email:
+                type:
+                - string
+                - 'null'
+              phone:
+                type:
+                - string
+                - 'null'
+              address:
+                type:
+                - string
+                - 'null'
+            required:
+            - name
+            - email
+            - phone
+            - address
+        leases:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              property:
+                type: string
+              unit:
+                type: string
+              status:
+                type: string
+              starts_on:
+                type: string
+              ends_on:
+                type:
+                - string
+                - 'null'
+              rent:
+                $ref: '#/components/schemas/Money'
+              frequency:
+                type: string
+              deposit:
+                $ref: '#/components/schemas/Money'
+              deposit_held:
+                $ref: '#/components/schemas/Money'
+              outstanding:
+                $ref: '#/components/schemas/Money'
+              credit:
+                $ref: '#/components/schemas/Money'
+              can_pay_online:
+                type: boolean
+            required:
+            - id
+            - property
+            - unit
+            - status
+            - starts_on
+            - ends_on
+            - rent
+            - frequency
+            - deposit
+            - deposit_held
+            - outstanding
+            - credit
+            - can_pay_online
+      required:
+      - profile
+      - leases
+    TenantAccount:
+      type: object
+      additionalProperties: false
+      properties:
+        invoices:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              number:
+                type: string
+              due_on:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+              outstanding:
+                $ref: '#/components/schemas/Money'
+              status:
+                type: string
+                enum:
+                - settled
+                - open
+                - overdue
+              description:
+                type: string
+            required:
+            - id
+            - number
+            - due_on
+            - amount
+            - outstanding
+            - status
+            - description
+        payments:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              number:
+                type: string
+              received_on:
+                type: string
+              method:
+                type: string
+              reference:
+                type:
+                - string
+                - 'null'
+              amount:
+                $ref: '#/components/schemas/Money'
+            required:
+            - id
+            - number
+            - received_on
+            - method
+            - reference
+            - amount
+        checkouts:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              status:
+                type: string
+              url:
+                type:
+                - string
+                - 'null'
+              amount:
+                $ref: '#/components/schemas/Money'
+            required:
+            - id
+            - status
+            - url
+            - amount
+      required:
+      - invoices
+      - payments
+      - checkouts
+    TenantRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum:
+          - plumbing
+          - electrical
+          - hvac
+          - appliance
+          - structural
+          - cleaning
+          - pest
+          - security
+          - grounds
+          - general
+        priority:
+          type: string
+          enum:
+          - low
+          - normal
+          - high
+          - urgent
+        status:
+          type: string
+          enum:
+          - open
+          - in_progress
+          - resolved
+          - cancelled
+        reported_at:
+          type: string
+        visit_on:
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - title
+      - description
+      - category
+      - priority
+      - status
+      - reported_at
+      - visit_on
+    OwnerOverview:
+      type: object
+      additionalProperties: false
+      properties:
+        properties:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              share_percent:
+                type: number
+              units:
+                type: integer
+              occupied:
+                type: integer
+              tenants:
+                type: array
+                items:
+                  type: string
+            required:
+            - id
+            - name
+            - share_percent
+            - units
+            - occupied
+            - tenants
+      required:
+      - properties
+    OwnerSection:
+      type: object
+      additionalProperties: false
+      properties:
+        property:
+          type: string
+        share_percent:
+          type: number
+        opening:
+          $ref: '#/components/schemas/Money'
+        entries:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              date:
+                type: string
+              description:
+                type: string
+              amount:
+                $ref: '#/components/schemas/Money'
+            required:
+            - date
+            - description
+            - amount
+        closing:
+          $ref: '#/components/schemas/Money'
+        paid_to_owner:
+          $ref: '#/components/schemas/Money'
+        money_in:
+          $ref: '#/components/schemas/Money'
+        money_out:
+          $ref: '#/components/schemas/Money'
+      required:
+      - property
+      - share_percent
+      - opening
+      - entries
+      - closing
+      - paid_to_owner
+      - money_in
+      - money_out
+    OwnerWorkOrder:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        property:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+          enum:
+          - awaiting_approval
+          - open
+          - assigned
+          - in_progress
+          - completed
+          - cancelled
+        scheduled_on:
+          type:
+          - string
+          - 'null'
+        completed_at:
+          type:
+          - string
+          - 'null'
+        estimate:
+          oneOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        can_approve:
+          type: boolean
+      required:
+      - id
+      - property
+      - title
+      - status
+      - scheduled_on
+      - completed_at
+      - estimate
+      - can_approve
+    PortalDocument:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        category:
+          type: string
+      required:
+      - id
+      - title
+      - category

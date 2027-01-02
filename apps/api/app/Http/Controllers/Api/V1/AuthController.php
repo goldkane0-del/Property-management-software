@@ -101,11 +101,17 @@ final class AuthController
         $user = $request->user();
 
         // Row level security limits both queries to this user's own memberships.
-        $organisations = $context->asUser($user->id, function () use ($user) {
+        [$organisations, $portals] = $context->asUser($user->id, function () use ($user) {
             $ids = Membership::withoutGlobalScope('organisation')
                 ->where('user_id', $user->id)->where('status', 'active')->pluck('organisation_id');
 
-            return Organisation::query()->whereIn('id', $ids)->orderBy('name')->get(['id', 'name']);
+            $accounts = DB::table('portal_accounts')->where('user_id', $user->id)->where('status', 'active')->get();
+            $names = Organisation::query()->whereIn('id', $accounts->pluck('organisation_id'))->pluck('name', 'id');
+            $portals = $accounts->map(fn (\stdClass $a) => ['organisation_id' => $a->organisation_id,
+                'organisation' => (string) $names[$a->organisation_id], 'kind' => $a->tenant_id !== null ? 'tenant' : 'owner'])
+                ->unique(fn (array $p) => $p['organisation_id'].$p['kind'])->sortBy(['organisation', 'kind'])->values();
+
+            return [Organisation::query()->whereIn('id', $ids)->orderBy('name')->get(['id', 'name']), $portals];
         });
 
         return response()->json(['data' => [
@@ -115,6 +121,7 @@ final class AuthController
             'email_verified' => $user->email_verified_at !== null,
             'mfa_enabled' => $user->two_factor_confirmed_at !== null,
             'organisations' => $organisations,
+            'portals' => $portals,
         ]]);
     }
 }

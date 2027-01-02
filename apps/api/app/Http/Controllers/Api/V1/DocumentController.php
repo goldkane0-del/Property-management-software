@@ -154,6 +154,17 @@ final class DocumentController
         return response()->json(['data' => $this->present($document->refresh())]);
     }
 
+    /** Whether the tenant or owner it concerns can see it in their portal. */
+    public function share(Request $request, string $id): JsonResponse
+    {
+        $document = $this->visible($request)->whereNull('archived_at')->findOrFail($id);
+        $data = $request->validate(['shared' => ['required', 'boolean']]);
+        $document->update($data);
+        $this->audit->record((string) $request->user()?->getAuthIdentifier(), 'document.shared', 'document', $document->id, after: $data);
+
+        return response()->json(null, 204);
+    }
+
     /** Documents are kept: archiving hides them. */
     public function archive(Request $request, string $id): JsonResponse
     {
@@ -321,6 +332,7 @@ final class DocumentController
             'file_name' => (string) ($latest->file_name ?? ''),
             'mime_type' => (string) ($latest->mime_type ?? ''),
             'size' => (int) ($latest->size ?? 0),
+            'shared' => (bool) $document->getAttribute('shared'),
         ];
     }
 

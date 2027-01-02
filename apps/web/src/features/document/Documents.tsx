@@ -121,6 +121,20 @@ export function Documents({
     }
   };
 
+  const share = async (id: string, shared: boolean) => {
+    try {
+      await unwrap(
+        api.PUT('/documents/{id}/sharing', {
+          params: { header, path: { id } },
+          body: { shared },
+        }),
+      );
+      await queryClient.invalidateQueries({ queryKey: [company.id] });
+    } catch (error) {
+      fail(error);
+    }
+  };
+
   const archive = async (id: string) => {
     try {
       await unwrap(api.DELETE('/documents/{id}', { params: { header, path: { id } } }));
@@ -224,6 +238,9 @@ export function Documents({
                         onClick={() => setOpen({ kind: 'edit', document: d })}
                       >
                         {t('company.edit')}
+                      </Button>
+                      <Button variant="secondary" onClick={() => void share(d.id, !d.shared)}>
+                        {t(d.shared ? 'document.unshare' : 'document.share')}
                       </Button>
                       <Button variant="secondary" onClick={() => void archive(d.id)}>
                         {t('property.archive')}

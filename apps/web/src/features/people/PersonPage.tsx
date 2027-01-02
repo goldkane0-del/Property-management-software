@@ -12,6 +12,7 @@ import { can, useCompany } from '../company/session';
 import { Documents } from '../document/Documents';
 import { LeaseList } from '../lease/LeaseList';
 import { ApplicationList } from './ApplicationList';
+import { PortalAccess } from './PortalAccess';
 import { personBody, personFields, personSchema, personValues, type Role } from './forms';
 
 export const OwnerPage = () => <PersonPage role="owners" />;
@@ -74,6 +75,7 @@ function PersonPage({ role }: { role: Role }) {
           </div>
         </details>
       )}
+      {manage && <PortalAccess role={role} id={id} email={person.data.email} />}
       {role === 'tenants' && (
         <>
           <div>
