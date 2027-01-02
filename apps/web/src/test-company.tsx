@@ -14,6 +14,7 @@ export function renderInCompany(element: ReactElement, permissions: string[]) {
       email_verified: true,
       mfa_enabled: false,
       organisations: [{ id: 'c1', name: 'Ada Homes' }],
+      portals: [],
     },
     company: {
       id: 'c1',

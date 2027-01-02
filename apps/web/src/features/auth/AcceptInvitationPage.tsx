@@ -11,7 +11,12 @@ import { useMe } from '../company/session';
 import { AuthPage } from './AuthPage';
 import { matching, password, required } from './schemas';
 
-export function AcceptInvitationPage() {
+export const AcceptPortalInvitationPage = () => <Accept portal />;
+export const AcceptInvitationPage = () => <Accept />;
+
+/** Staff and portal invitations are accepted the same way. */
+function Accept({ portal = false }) {
+  const base = (portal ? '/portal-invitations' : '/invitations') as '/invitations';
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -19,16 +24,16 @@ export function AcceptInvitationPage() {
   const me = useMe();
   const [failure, setFailure] = useState<string>();
   const preview = useQuery({
-    queryKey: ['invitation', token],
-    queryFn: () => unwrap(api.POST('/invitations/preview', { body: { token } })),
+    queryKey: ['invitation', portal, token],
+    queryFn: () => unwrap(api.POST(`${base}/preview` as '/invitations/preview', { body: { token } })),
     enabled: token !== '',
     retry: false,
   });
 
   const accept = async (extra: Record<string, string> = {}) => {
-    await unwrap(api.POST('/invitations/accept', { body: { token, ...extra } }));
+    await unwrap(api.POST(`${base}/accept` as '/invitations/accept', { body: { token, ...extra } }));
     queryClient.clear();
-    await navigate('/');
+    await navigate(portal ? '/portal' : '/');
   };
 
   if (token === '' || preview.isError) {

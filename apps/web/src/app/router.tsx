@@ -5,7 +5,8 @@ import { MaintenancePage } from '../features/maintenance/MaintenancePage';
 import { BankingPage } from '../features/banking/BankingPage';
 import { AccountingPage } from '../features/accounting/AccountingPage';
 import { PaymentReturnPage } from '../features/billing/PaymentReturnPage';
-import { AcceptInvitationPage } from '../features/auth/AcceptInvitationPage';
+import { PortalPage } from '../features/portal/PortalPage';
+import { AcceptInvitationPage, AcceptPortalInvitationPage } from '../features/auth/AcceptInvitationPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordPages';
 import { RegisterPage } from '../features/auth/RegisterPage';
@@ -53,6 +54,8 @@ export const router = createBrowserRouter([
       { path: 'forgot-password', Component: ForgotPasswordPage },
       { path: 'reset-password', Component: ResetPasswordPage },
       { path: 'accept-invitation', Component: AcceptInvitationPage },
+      { path: 'accept-portal-invitation', Component: AcceptPortalInvitationPage },
+      { path: 'portal', Component: PortalPage },
       { path: 'verify-email', Component: VerifyEmailPage },
       { path: 'status', Component: StatusPage },
       { path: 'payment-return', Component: PaymentReturnPage },
