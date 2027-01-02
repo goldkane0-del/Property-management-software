@@ -6,7 +6,10 @@ import { BankingPage } from '../features/banking/BankingPage';
 import { AccountingPage } from '../features/accounting/AccountingPage';
 import { PaymentReturnPage } from '../features/billing/PaymentReturnPage';
 import { PortalPage } from '../features/portal/PortalPage';
-import { AcceptInvitationPage, AcceptPortalInvitationPage } from '../features/auth/AcceptInvitationPage';
+import {
+  AcceptInvitationPage,
+  AcceptPortalInvitationPage,
+} from '../features/auth/AcceptInvitationPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { ForgotPasswordPage, ResetPasswordPage } from '../features/auth/PasswordPages';
 import { RegisterPage } from '../features/auth/RegisterPage';

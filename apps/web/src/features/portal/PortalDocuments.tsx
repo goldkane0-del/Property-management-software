@@ -30,10 +30,13 @@ export function PortalDocuments({
     setFailed(false);
     try {
       const file = await unwrap(
-        api.GET(`/portal/${kind}/documents/{id}/download` as '/portal/tenant/documents/{id}/download', {
-          params: { header, path: { id } },
-          parseAs: 'blob',
-        }),
+        api.GET(
+          `/portal/${kind}/documents/{id}/download` as '/portal/tenant/documents/{id}/download',
+          {
+            params: { header, path: { id } },
+            parseAs: 'blob',
+          },
+        ),
       );
       const url = URL.createObjectURL(file as unknown as Blob);
       const link = window.document.createElement('a');

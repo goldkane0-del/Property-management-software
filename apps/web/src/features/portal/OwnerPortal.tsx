@@ -73,7 +73,12 @@ function Statement({ organisation }: { organisation: string }) {
       <div className="flex flex-wrap gap-3 print:hidden">
         <label>
           {t('portal.from')}
-          <input type="date" className={input} value={from} onChange={(e) => setFrom(e.target.value)} />
+          <input
+            type="date"
+            className={input}
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
         </label>
         <label>
           {t('portal.to')}

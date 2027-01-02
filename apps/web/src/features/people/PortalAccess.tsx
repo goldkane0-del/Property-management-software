@@ -11,7 +11,15 @@ import { useCompany } from '../company/session';
 import type { Role } from './forms';
 
 /** Who can sign in to this person's portal. */
-export function PortalAccess({ role, id, email }: { role: Role; id: string; email: string | null }) {
+export function PortalAccess({
+  role,
+  id,
+  email,
+}: {
+  role: Role;
+  id: string;
+  email: string | null;
+}) {
   const { company } = useCompany();
   const header = inCompany(company.id);
   const [rights, setRights] = useState({ sees_tenants: false, can_approve: false });

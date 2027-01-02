@@ -117,8 +117,8 @@ function LeaseCard({ organisation, lease }: { organisation: string; lease: Lease
           <ul className="text-sm">
             {account.data.invoices.map((invoice) => (
               <li key={invoice.id}>
-                {invoice.number} · {invoice.due_on} · {invoice.description} · {money(invoice.amount)}{' '}
-                · {t(`portal.invoice.${invoice.status}`)}
+                {invoice.number} · {invoice.due_on} · {invoice.description} ·{' '}
+                {money(invoice.amount)} · {t(`portal.invoice.${invoice.status}`)}
               </li>
             ))}
           </ul>
@@ -136,7 +136,11 @@ function LeaseCard({ organisation, lease }: { organisation: string; lease: Lease
         </div>
       )}
       {receipt && (
-        <Modal open title={`${t('portal.receipt')} ${receipt.number}`} onClose={() => setReceipt(undefined)}>
+        <Modal
+          open
+          title={`${t('portal.receipt')} ${receipt.number}`}
+          onClose={() => setReceipt(undefined)}
+        >
           <p>
             {lease.property} · {t('unit.number')} {lease.unit}
           </p>

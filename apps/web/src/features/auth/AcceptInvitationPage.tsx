@@ -25,13 +25,16 @@ function Accept({ portal = false }) {
   const [failure, setFailure] = useState<string>();
   const preview = useQuery({
     queryKey: ['invitation', portal, token],
-    queryFn: () => unwrap(api.POST(`${base}/preview` as '/invitations/preview', { body: { token } })),
+    queryFn: () =>
+      unwrap(api.POST(`${base}/preview` as '/invitations/preview', { body: { token } })),
     enabled: token !== '',
     retry: false,
   });
 
   const accept = async (extra: Record<string, string> = {}) => {
-    await unwrap(api.POST(`${base}/accept` as '/invitations/accept', { body: { token, ...extra } }));
+    await unwrap(
+      api.POST(`${base}/accept` as '/invitations/accept', { body: { token, ...extra } }),
+    );
     queryClient.clear();
     await navigate(portal ? '/portal' : '/');
   };
